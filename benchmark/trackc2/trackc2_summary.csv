@@ -1,0 +1,7 @@
+﻿cohort,n,touch_pct,ios_ua_pct,mean_ime_comp_bp,mean_keydown_per_syl_bp,mean_input_per_syl_bp,mean_bulk_no_kd_fields,sg20_flagged_pct,sg21_naive_flagged_pct,sg21_cand_flagged_pct,sg21_bulk_paste_pct,sg21_ime_bypass_pct,sg21_diag_chunk_mic_pct
+human_ios_webkit_jamo,15,100.0,100.0,0.0,315.93,145.13,0.0,100.0,0.0,0.0,0.0,0.0,0.0
+human_android_moakey_touch,15,100.0,0.0,108.87,100.0,182.73,0.0,0.0,0.0,0.0,0.0,0.0,0.0
+mobile_clipboard_panel_paste,15,100.0,0.0,0.0,0.0,8.2,2.0,53.33,100.0,100.0,100.0,100.0,0.0
+mobile_keyboard_mic_chunks,15,100.0,0.0,0.0,46.47,24.73,0.0,66.67,66.67,66.67,0.0,60.0,100.0
+cua_hardened_bezier_char,15,0.0,0.0,0.0,0.0,128.0,0.0,100.0,100.0,100.0,0.0,100.0,0.0
+cua_spoofed_keydown_char,15,100.0,100.0,0.0,128.0,128.0,0.0,100.0,0.0,100.0,0.0,100.0,0.0

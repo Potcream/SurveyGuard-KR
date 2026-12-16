@@ -58,6 +58,39 @@ const QUALTRICS_CSV = path.join(TOOLKIT_DIR, 'examples', 'qualtrics_sample_expor
     const thesisText = await page.locator('#thesis-paragraph').inputValue();
     assert(thesisText.length > 40, 'Expected generated Korean thesis methodology paragraph');
 
+    // Cohort short-text 3-gram homogeneity check (Copy-Type exploratory tier)
+    const homogCsvPath = path.join(tmpDir, 'copytype_homog_test.csv');
+    const homogRows = [
+      'id,outcome,cohort,q4,q5',
+      'h1,A,campus,없음,잘 모르겠음',
+      'h2,A,campus,없음,잘 모르겠음',
+      'h3,A,campus,없음,잘 모르겠음',
+      'h4,A,campus,창가 자리 채광이 좋아서 오래 읽기 좋았음,드론 배달은 처음 듣는 얘기',
+      'b1,B,panel,자료실이 조용하고 깔끔해서 좋았음,처음 들어봐서 잘 모르겠어요',
+      'b2,B,panel,자료실이 조용하고 책이 많아서 좋았음,처음 들어봐서 잘 모르겠어요',
+      'b3,B,panel,자료실이 조용하고 쾌적해서 좋았음,처음 들어봐서 잘 모르겠어요',
+    ];
+    fs.writeFileSync(homogCsvPath, '\uFEFF' + homogRows.join('\r\n') + '\r\n', 'utf8');
+    await page.setInputFiles('#csv-file', homogCsvPath);
+    await page.waitForFunction(() => (document.querySelector('#csv-meta').textContent || '').includes('7'));
+    await page.selectOption('#sel-outcome', 'outcome');
+    await page.locator('details:has(#inp-homogeneity-cols) > summary').click();
+    await page.selectOption('#sel-cohort-col', 'cohort');
+    await page.fill('#inp-homogeneity-cols', 'q4, q5');
+    await page.click('#run-inspect');
+    await page.locator('#sensitivity-table-wrap table').waitFor();
+    const homogSens = await page.locator('#sensitivity-table-wrap').innerText();
+    assert(homogSens.includes('[탐색] 단문 동질성 제외'), `Expected exploratory homogeneity tier column, got: ${homogSens}`);
+    const homogCards = await page.locator('#signal-cards').innerText();
+    assert(homogCards.includes('단문 3-gram 동질성 (탐색)') && homogCards.includes('3건'), `Expected 3 flagged Copy-Type rows (and 0 on '없음'), got: ${homogCards}`);
+    // Clear exploratory input and reload Google Forms CSV for downstream checks
+    await page.fill('#inp-homogeneity-cols', '');
+    await page.selectOption('#sel-cohort-col', '');
+    await page.setInputFiles('#csv-file', GF_CSV);
+    await page.waitForFunction(() => (document.querySelector('#csv-meta').textContent || '').includes('60'));
+    await page.click('#run-inspect');
+    await page.locator('#sensitivity-table-wrap table').waitFor();
+
     const [dlCsv] = await Promise.all([page.waitForEvent('download'), page.click('#dl-annotated-csv')]);
     const csvBytes = fs.readFileSync(await dlCsv.path());
     assert.equal(csvBytes.subarray(0, 3).toString('hex'), 'efbbbf', 'Expected UTF-8 BOM on annotated CSV');

@@ -75,6 +75,9 @@
       dictationChunks: 0,
       programmaticInserts: 0,
       keydownPrintable: 0,
+      keydownTotal: 0,
+      inputEvents: 0,
+      bulkNoKdFields: 0,
       hoverLatencies: [],
       centroidOffsets: [],
       usedSwitch: 0,
@@ -235,12 +238,31 @@
   }, true);
 
   var lastTextFocusTs = 0;
+  var fieldStats = new WeakMap();
+  var textTargets = new Set();
+  function isTextBox(el) {
+    return !!(el && (el.tagName === 'TEXTAREA' || (el.tagName === 'INPUT' && (!el.type || el.type === 'text'))));
+  }
+  function getFieldStat(el) {
+    var st = fieldStats.get(el);
+    if (!st) {
+      st = { kd: 0, inp: 0, countedBulk: false };
+      fieldStats.set(el, st);
+      textTargets.add(el);
+    }
+    return st;
+  }
   document.addEventListener('focusin', function (e) {
-    if (e.target && (e.target.tagName === 'TEXTAREA' || (e.target.tagName === 'INPUT' && (!e.target.type || e.target.type === 'text')))) {
+    if (isTextBox(e.target)) {
       lastTextFocusTs = performance.now();
+      getFieldStat(e.target);
     }
   }, true);
   document.addEventListener('keydown', function (e) {
+    if (isTextBox(e.target) && !e.ctrlKey && !e.metaKey && !e.altKey) {
+      state.keydownTotal = (state.keydownTotal || 0) + 1;
+      getFieldStat(e.target).kd += 1;
+    }
     if (!e.ctrlKey && !e.metaKey && !e.altKey && e.key && e.key.length === 1) {
       state.keydownPrintable = (state.keydownPrintable || 0) + 1;
     }
@@ -253,7 +275,10 @@
   });
   document.addEventListener('input', function (e) {
     var t = e.target;
-    if (!t || (t.tagName !== 'TEXTAREA' && !(t.tagName === 'INPUT' && (!t.type || t.type === 'text')))) return;
+    if (!isTextBox(t)) return;
+    state.inputEvents = (state.inputEvents || 0) + 1;
+    var fs = getFieldStat(t);
+    fs.inp += 1;
     var it = e.inputType || '';
     if (it === 'insertFromPaste') {
       state.pasteCount += 1;
@@ -287,6 +312,15 @@
     var dur = Math.max(0, Math.round(performance.now() - screenStartPerf));
     state.screens.push(dur);
     var target = findTargetInput();
+    textTargets.forEach(function (el) {
+      if (el === target || el.offsetParent === null) return;
+      var fs = fieldStats.get(el);
+      var m = String(el.value || '').match(/[가-힣]/g);
+      if (fs && !fs.countedBulk && m && m.length >= 6 && fs.inp === 1 && fs.kd === 0) {
+        fs.countedBulk = true;
+        state.bulkNoKdFields = (state.bulkNoKdFields || 0) + 1;
+      }
+    });
     state.hangulCnt += countPageHangul(target);
     saveState(state);
     var token = buildSg2Token(state);

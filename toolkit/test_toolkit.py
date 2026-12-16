@@ -375,6 +375,45 @@ class BuildAndCliTests(unittest.TestCase):
         self.assertIn('aria-hidden="true"', html_hp)
         self.assertIn("optional_tail", html_hp)
 
+    def test_cohort_homogeneity_exploratory_flag_exempts_boilerplate_and_flags_copytype(self) -> None:
+        loaded = {
+            "platform": "standalone",
+            "encoding": "utf-8",
+            "headers": ["id", "outcome", "cohort", "q4", "q5"],
+            "aliases": {},
+            "meta": {},
+            "rows": [
+                {"id": "h1", "outcome": "A", "cohort": "campus", "q4": "없음", "q5": "잘 모르겠음"},
+                {"id": "h2", "outcome": "A", "cohort": "campus", "q4": "없음", "q5": "잘 모르겠음"},
+                {"id": "h3", "outcome": "A", "cohort": "campus", "q4": "없음", "q5": "잘 모르겠음"},
+                {"id": "h4", "outcome": "A", "cohort": "campus", "q4": "창가 자리 햇살이 따뜻해서 좋았습니다", "q5": "드론 사업은 금시초문이라 모름"},
+                {"id": "b1", "outcome": "B", "cohort": "panel", "q4": "자료실이 조용하고 깔끔해서 좋았음", "q5": "처음 들어봐서 잘 모르겠어요"},
+                {"id": "b2", "outcome": "B", "cohort": "panel", "q4": "자료실이 조용하고 책이 많아서 좋았음", "q5": "처음 들어봐서 잘 모르겠어요"},
+                {"id": "b3", "outcome": "B", "cohort": "panel", "q4": "자료실이 조용하고 쾌적해서 좋았음", "q5": "처음 들어봐서 잘 모르겠어요"},
+            ],
+        }
+        res = inspect_survey_rows(
+            loaded,
+            outcome_col="outcome",
+            cohort_col="cohort",
+            homogeneity_cols=["q4", "q5"],
+            homogeneity_threshold=0.28,
+        )
+        self.assertTrue(res["has_exploratory"])
+        self.assertEqual(res["exploratory_flagged_count"], 3)
+        by_id = {r["id"]: r for r in res["annotated_rows"]}
+        for hid in ("h1", "h2", "h3", "h4"):
+            self.assertEqual(by_id[hid]["sg_exploratory_flag"], "0")
+            self.assertEqual(by_id[hid]["sg_review_tier"], "clean")
+        for bid in ("b1", "b2", "b3"):
+            self.assertEqual(by_id[bid]["sg_exploratory_flag"], "1")
+            self.assertIn("cohort_homogeneity:", by_id[bid]["sg_exploratory_reason"])
+            # Exploratory homogeneity must NEVER contaminate core sg_signal_count
+            self.assertEqual(by_id[bid]["sg_signal_count"], "0")
+        exp_cat = [r for r in res["sensitivity_rows"] if r["analysis_scope"] == "exploratory" and r["outcome_type"] == "categorical"]
+        self.assertEqual(len(exp_cat), 1)
+        self.assertEqual(exp_cat[0]["n"], 4)
+
     def test_cli_verify_token_and_build(self) -> None:
         valid_tok = encode_sg1_token(elapsed_ms=22000, min_screen_ms=1600, cv_screen_ms=0.25, pointer_moves=50)
         p_ok = subprocess.run(

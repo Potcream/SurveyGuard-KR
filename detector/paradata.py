@@ -140,6 +140,103 @@ def score_paradata_v2_row(
     }
 
 
+def score_paradata_v21_candidate_row(
+    row: dict,
+    *,
+    min_total_ms: int = 15000,
+    min_screen_floor_ms: int = 350,
+    flat_cv_threshold: float = 0.08,
+    flat_cv_max_ms: int = 35000,
+    straightline_min: int = 5,
+    ime_comp_floor_bp: int = 50,
+    ios_keydown_floor_bp: int = 180,
+    bulk_paste_min_hangul: int = 6,
+    hover_floor_ms: int = 20,
+    centroid_floor_px: float = 2.0,
+) -> dict:
+    """Compute Track C-2 SG2.1-candidate signals incorporating n=19 real human findings.
+
+    Keeps score_paradata_v2_row (SG2.0) intact; evaluates iOS jamo-keydown exemption
+    and clipboard-panel bulk-insert detection ahead of the n>=30 promotion gate.
+    """
+    v2 = score_paradata_v2_row(
+        row,
+        min_total_ms=min_total_ms,
+        min_screen_floor_ms=min_screen_floor_ms,
+        flat_cv_threshold=flat_cv_threshold,
+        flat_cv_max_ms=flat_cv_max_ms,
+        straightline_min=straightline_min,
+        ime_comp_floor_bp=30,
+        hover_floor_ms=hover_floor_ms,
+        centroid_floor_px=centroid_floor_px,
+    )
+    touch_session = _as_int(v2.get("touch_session"))
+    voice_dictation = _as_int(v2.get("voice_dictation"))
+    hangul_cnt = _as_int(row.get("hangul_cnt"))
+    ime_comp_bp = _as_int(row.get("ime_comp_bp"))
+    paste_cnt = _as_int(row.get("paste_count"))
+    ua_ios_webkit = _as_int(row.get("ua_ios_webkit"))
+    keydown_total = _as_int(row.get("keydown_total"))
+    input_events = _as_int(row.get("input_events"))
+    bulk_no_kd_fields = _as_int(row.get("bulk_no_kd_fields"))
+    chunk_dictation_candidates = _as_int(row.get("chunk_dictation_candidates"))
+
+    raw_kd_bp = row.get("keydown_per_syl_bp")
+    if raw_kd_bp not in (None, ""):
+        keydown_per_syl_bp = _as_int(raw_kd_bp)
+    elif hangul_cnt > 0:
+        keydown_per_syl_bp = int(round((keydown_total / hangul_cnt) * 100.0))
+    else:
+        keydown_per_syl_bp = 0
+
+    sig_bulk_paste_or_fill = int(
+        paste_cnt > 0
+        or bulk_no_kd_fields > 0
+        or (hangul_cnt >= bulk_paste_min_hangul and input_events <= 1 and keydown_total == 0)
+    )
+    ios_jamo_direct_ok = int(
+        touch_session == 1
+        and ua_ios_webkit == 1
+        and ime_comp_bp == 0
+        and keydown_per_syl_bp >= ios_keydown_floor_bp
+        and sig_bulk_paste_or_fill == 0
+    )
+    sig_ime_bypass_v21 = int(
+        hangul_cnt >= 4
+        and ime_comp_bp < ime_comp_floor_bp
+        and not (voice_dictation == 1 and sig_bulk_paste_or_fill == 0)
+        and not ios_jamo_direct_ok
+    )
+    # Observational tag only until n>=30 real voice baselines establish spoof-resistant bounds.
+    diag_chunk_dictation_candidate = int(chunk_dictation_candidates > 0 and sig_bulk_paste_or_fill == 0)
+    sig_sg21_behavior = int(
+        bool(
+            v2["sig_pointer_v2"]
+            or sig_bulk_paste_or_fill
+            or v2["sig_cadence"]
+            or sig_ime_bypass_v21
+            or v2["sig_instant_click"]
+            or v2["sig_centroid_lock"]
+        )
+    )
+    sig_sg21_all = int(bool(v2["sig_env"] or sig_sg21_behavior))
+
+    return {
+        **v2,
+        "ua_ios_webkit": ua_ios_webkit,
+        "keydown_total": keydown_total,
+        "keydown_per_syl_bp": keydown_per_syl_bp,
+        "input_events": input_events,
+        "bulk_no_kd_fields": bulk_no_kd_fields,
+        "sig_bulk_paste_or_fill": sig_bulk_paste_or_fill,
+        "ios_jamo_direct_ok": ios_jamo_direct_ok,
+        "sig_ime_bypass_v21": sig_ime_bypass_v21,
+        "diag_chunk_dictation_candidate": diag_chunk_dictation_candidate,
+        "sig_sg21_behavior": sig_sg21_behavior,
+        "sig_sg21_all": sig_sg21_all,
+    }
+
+
 def summarize_paradata(rows: list[dict], group_key: str = "cohort") -> list[dict]:
     annotated = [score_paradata_row(r) for r in rows]
     groups: list[str] = []

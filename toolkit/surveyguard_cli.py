@@ -771,6 +771,96 @@ def evaluate_exploratory_rules(
     return (1 if reasons else 0), ";".join(reasons)
 
 
+HOMOG_NON_ALNUM_HANGUL_RE = re.compile(r"[^0-9A-Za-z가-힣]+")
+HOMOG_NON_ANSWERS: frozenset[str] = frozenset(
+    {
+        "없음", "없습니다", "없어요", "딱히없음", "별도없음", "특이사항없음", "해당없음",
+        "모름", "잘모름", "잘모르겠음", "잘모르겠습니다", "모르겠음", "모르겠어요", "모르겠습니다",
+        "기억안남", "기억나지않음", "기억나지않습니다", "무응답",
+    }
+)
+
+
+def compute_cohort_homogeneity(
+    rows: list[dict[str, Any]],
+    text_cols: list[str],
+    *,
+    cohort_col: str | None = None,
+    jaccard_threshold: float = 0.28,
+    min_norm_chars: int = 10,
+    min_neighbors: int = 2,
+) -> list[dict[str, Any]]:
+    """Compute within-cohort character 3-gram Jaccard convergence across open-text columns."""
+    n = len(rows)
+    if n == 0 or not text_cols:
+        return [
+            {"flagged": 0, "max_jaccard": 0.0, "neighbors": 0, "cluster_id": ""}
+            for _ in range(n)
+        ]
+
+    prep: list[dict[str, Any]] = []
+    buckets: dict[str, list[int]] = {}
+    for idx, row in enumerate(rows):
+        field_norms = [HOMOG_NON_ALNUM_HANGUL_RE.sub("", str(row.get(c) or "").lower()) for c in text_cols]
+        comb_norm = "".join(field_norms)
+        exempt = (
+            len(comb_norm) < min_norm_chars
+            or comb_norm in HOMOG_NON_ANSWERS
+            or all((not fn or fn in HOMOG_NON_ANSWERS or len(fn) <= 2) for fn in field_norms)
+        )
+        grams: set[str] = set()
+        if not exempt:
+            for c_idx, fn in enumerate(field_norms):
+                if len(fn) >= 3 and fn not in HOMOG_NON_ANSWERS:
+                    grams.update(f"{c_idx}:{fn[k : k + 3]}" for k in range(len(fn) - 2))
+        grp = (str(row.get(cohort_col) or "").strip() if cohort_col else "all") or "all"
+        prep.append({"exempt": exempt, "grams": grams, "group": grp})
+        buckets.setdefault(grp, []).append(idx)
+
+    out = [{"flagged": 0, "max_jaccard": 0.0, "neighbors": 0, "cluster_id": ""} for _ in range(n)]
+    cseq = 0
+    for grp, idxs in buckets.items():
+        active = [i for i in idxs if not prep[i]["exempt"] and prep[i]["grams"]]
+        adj: dict[int, set[int]] = {i: set() for i in active}
+        max_s: dict[int, float] = {i: 0.0 for i in active}
+        for pa in range(len(active)):
+            ia = active[pa]
+            ga = prep[ia]["grams"]
+            for pb in range(pa + 1, len(active)):
+                ib = active[pb]
+                gb = prep[ib]["grams"]
+                sim = len(ga & gb) / len(ga | gb) if (ga and gb) else 0.0
+                if sim > max_s[ia]:
+                    max_s[ia] = sim
+                if sim > max_s[ib]:
+                    max_s[ib] = sim
+                if sim >= jaccard_threshold:
+                    adj[ia].add(ib)
+                    adj[ib].add(ia)
+        for i in active:
+            nc = len(adj[i])
+            out[i]["max_jaccard"] = round(max_s[i], 4)
+            out[i]["neighbors"] = nc
+            if nc >= min_neighbors:
+                out[i]["flagged"] = 1
+        seen: set[int] = set()
+        for i in active:
+            if out[i]["flagged"] != 1 or i in seen:
+                continue
+            cseq += 1
+            cid = f"{grp}#C{cseq}"
+            stack = [i]
+            seen.add(i)
+            while stack:
+                cur = stack.pop()
+                out[cur]["cluster_id"] = cid
+                for nxt in adj[cur]:
+                    if out[nxt]["flagged"] == 1 and nxt not in seen:
+                        seen.add(nxt)
+                        stack.append(nxt)
+    return out
+
+
 def inspect_survey_rows(
     loaded: dict[str, Any],
     *,
@@ -797,6 +887,8 @@ def inspect_survey_rows(
     recall_col: str | None = None,
     recall_ans: str | None = None,
     optional_cols: list[str] | None = None,
+    homogeneity_cols: list[str] | None = None,
+    homogeneity_threshold: float = 0.28,
 ) -> dict[str, Any]:
     """Annotate rows non-destructively and compute universal sensitivity summaries."""
     headers: list[str] = loaded["headers"]
@@ -816,6 +908,7 @@ def inspect_survey_rows(
         for a, b in (pairs or [])
     ]
     r_cohort = _resolve_col(cohort_col, headers, aliases)
+    r_homog = [_resolve_col(c, headers, aliases) or c for c in (homogeneity_cols or []) if c]
     excl_set = {v.strip() for v in (exclude_cohorts or []) if v.strip()}
 
     finished_col = _find_first_header(headers, ("Finished", "finished"))
@@ -1003,10 +1096,25 @@ def inspect_survey_rows(
         )
 
     complete_rows = [r for r in annotated if r["sg_completed"] == "1"]
+    if r_homog:
+        homog_res = compute_cohort_homogeneity(
+            complete_rows,
+            r_homog,
+            cohort_col=r_cohort,
+            jaccard_threshold=homogeneity_threshold,
+        )
+        for cr, hinfo in zip(complete_rows, homog_res):
+            cr["sg_homogeneity_jaccard"] = f"{hinfo['max_jaccard']:.4f}"
+            cr["sg_homogeneity_cluster"] = hinfo["cluster_id"]
+            if hinfo["flagged"] == 1:
+                cr["sg_exploratory_flag"] = "1"
+                tag = f"cohort_homogeneity:max={hinfo['max_jaccard']:.2f};peers={hinfo['neighbors']}"
+                cr["sg_exploratory_reason"] = f"{cr['sg_exploratory_reason']};{tag}" if cr["sg_exploratory_reason"] else tag
+
     excl_watch_rows = [r for r in complete_rows if int(r["sg_signal_count"]) == 0]
     excl_high_rows = [r for r in complete_rows if int(r["sg_signal_count"]) < 2]
 
-    has_exploratory = bool(custom_anchors or custom_crosses or (r_cohort and excl_set))
+    has_exploratory = bool(custom_anchors or custom_crosses or (r_cohort and excl_set) or r_homog)
     exploratory_clean_rows = [
         r for r in complete_rows if int(r["sg_signal_count"]) == 0 and r["sg_exploratory_flag"] == "0"
     ]
@@ -1334,7 +1442,7 @@ def _render_quality_report_ko(result: dict[str, Any]) -> str:
             [
                 "## 3. [탐색용 사용자 기준 — 실증 승격 전 참고 전용]",
                 "",
-                f"- 사용자 지정 규칙(`--custom-anchor`/`--custom-cross`/`--exclude-cohort`)에 의해 탐색 플래그가 부여된 완료 응답: `{result['exploratory_flagged_count']}건`",
+                f"- 사용자 지정 규칙(`--custom-anchor`/`--custom-cross`/`--exclude-cohort`/`--homogeneity-cols`)에 의해 탐색 플래그가 부여된 완료 응답: `{result['exploratory_flagged_count']}건`",
                 "- 아래 수치는 연구자·실무자의 가설 탐색 전용이며, 핵심 실증 검토 등급(`sg_review_tier`)에 합산되지 않습니다.",
                 "",
             ]
@@ -1548,12 +1656,14 @@ const panel=document.querySelector('#panel');
 const qs=data.questions;
 let idx=0,answers=new Array(qs.length).fill(''),screenMs=new Array(qs.length).fill(0);
 let altUsed={},inSurvey=false,flowStart=0,screenStart=0,startedIso='',lastLabelTs=0,lastTextFocusTs=0,hoverMap=new WeakMap();
-let meta={pointerMoves:0,trustedClicks:0,zeroCoordClicks:0,pasteCount:0,compUpdates:0,touchSession:0,dictationChunks:0,programmaticInserts:0,keydownPrintable:0,hoverLatencies:[],centroidOffsets:[],webdriver:navigator.webdriver?1:0,uaHeadless:/HeadlessChrome|HeadlessEdg/i.test(navigator.userAgent||'')?1:0,deviceMismatch:detectDeviceMismatch()};
+let meta={pointerMoves:0,trustedClicks:0,zeroCoordClicks:0,pasteCount:0,compUpdates:0,touchSession:0,dictationChunks:0,programmaticInserts:0,keydownPrintable:0,keydownTotal:0,inputEvents:0,bulkNoKdFields:0,hoverLatencies:[],centroidOffsets:[],webdriver:navigator.webdriver?1:0,uaHeadless:/HeadlessChrome|HeadlessEdg/i.test(navigator.userAgent||'')?1:0,deviceMismatch:detectDeviceMismatch()};
+const isTxtBox=el=>!!(el&&(el.tagName==='TEXTAREA'||(el.tagName==='INPUT'&&(!el.type||el.type==='text'))));
+let curFieldStat=null;
 function medianArr(a){if(!a.length)return 0;const s=[...a].sort((x,y)=>x-y),m=Math.floor(s.length/2);return s.length%2===1?s[m]:(s[m-1]+s[m])/2;}
 
 const kstIso=()=>new Date(Date.now()+32400000).toISOString().slice(0,19)+'+09:00';
-document.addEventListener('focusin',e=>{if(inSurvey&&e.target&&(e.target.tagName==='TEXTAREA'||(e.target.tagName==='INPUT'&&(!e.target.type||e.target.type==='text'))))lastTextFocusTs=performance.now();},true);
-document.addEventListener('keydown',e=>{if(inSurvey&&!e.ctrlKey&&!e.metaKey&&!e.altKey&&e.key&&e.key.length===1)meta.keydownPrintable++;},true);
+document.addEventListener('focusin',e=>{if(inSurvey&&isTxtBox(e.target)){lastTextFocusTs=performance.now();curFieldStat={el:e.target,kd:0,inp:0};}},true);
+document.addEventListener('keydown',e=>{if(inSurvey&&isTxtBox(e.target)&&!e.ctrlKey&&!e.metaKey&&!e.altKey){meta.keydownTotal++;if(curFieldStat&&curFieldStat.el===e.target)curFieldStat.kd++;}if(inSurvey&&!e.ctrlKey&&!e.metaKey&&!e.altKey&&e.key&&e.key.length===1)meta.keydownPrintable++;},true);
 document.addEventListener('pointerdown',e=>{if(inSurvey&&e.pointerType==='touch')meta.touchSession=1;},{passive:true});
 document.addEventListener('pointerenter',e=>{if(!inSurvey)return;const el=e.target&&e.target.closest?e.target.closest('label,button'):null;if(el&&(e.target===el||!el.contains(e.relatedTarget)))hoverMap.set(el,performance.now());},true);
 panel.addEventListener('click',e=>{
@@ -1569,7 +1679,10 @@ document.addEventListener('compositionupdate',()=>{if(inSurvey)meta.compUpdates+
 document.addEventListener('paste',()=>{if(inSurvey) meta.pasteCount++;});
 document.addEventListener('input',e=>{
  if(!inSurvey) return;
- const t=e.target;if(!t||(t.tagName!=='TEXTAREA'&&!(t.tagName==='INPUT'&&(!t.type||t.type==='text'))))return;
+ const t=e.target;if(!isTxtBox(t))return;
+ meta.inputEvents++;
+ if(!curFieldStat||curFieldStat.el!==t) curFieldStat={el:t,kd:0,inp:0};
+ curFieldStat.inp++;
  const it=e.inputType||'';
  if(it==='insertFromPaste'){meta.pasteCount++;return;}
  if(it==='insertDictationResult'){if(e.isTrusted)meta.dictationChunks++;else meta.programmaticInserts++;return;}
@@ -1622,6 +1735,7 @@ function renderQ(){
  }
  document.querySelector('#prev').onclick=()=>{screenMs[idx]+=performance.now()-screenStart;if(idx>0){idx--;renderQ();}else showIntro();};
  document.querySelector('#next').onclick=()=>{
+  if(isOpenText&&curFieldStat&&curFieldStat.el===document.querySelector('#txt-ans')){const hm=String(answers[idx]||'').match(/[가-힣]/g);if(hm&&hm.length>=6&&curFieldStat.inp===1&&curFieldStat.kd===0)meta.bulkNoKdFields++;curFieldStat=null;}
   if(q.type!=='optional_tail'&&!String(answers[idx]||'').trim()){document.querySelector('#err').textContent='응답을 입력하거나 선택해 주세요.';return;}
   screenMs[idx]+=performance.now()-screenStart;
   if(++idx>=qs.length) finish(); else renderQ();
@@ -1872,6 +1986,8 @@ def build_arg_parser() -> argparse.ArgumentParser:
     p_insp.add_argument("--recall-col", default=None)
     p_insp.add_argument("--recall-ans", default=None)
     p_insp.add_argument("--optional-cols", default=None)
+    p_insp.add_argument("--homogeneity-cols", default=None, help="Comma-separated open-text columns for cohort 3-gram Copy-Type check (exploratory)")
+    p_insp.add_argument("--homogeneity-threshold", type=float, default=0.28)
     p_insp.add_argument("--out-dir", type=Path, default=None)
 
     # build
@@ -1901,6 +2017,7 @@ def main(argv: list[str] | None = None) -> int:
         loaded = load_any_survey_csv(args.csv_path)
         likert_cols = [c.strip() for c in args.likert.split(",") if c.strip()] if args.likert else []
         opt_cols = [c.strip() for c in args.optional_cols.split(",") if c.strip()] if args.optional_cols else []
+        homog_cols = [c.strip() for c in args.homogeneity_cols.split(",") if c.strip()] if args.homogeneity_cols else []
         excl_cohorts: list[str] = []
         for item in args.exclude_cohort:
             excl_cohorts.extend(v.strip() for v in item.split(",") if v.strip())
@@ -1929,6 +2046,8 @@ def main(argv: list[str] | None = None) -> int:
             recall_col=args.recall_col,
             recall_ans=args.recall_ans,
             optional_cols=opt_cols,
+            homogeneity_cols=homog_cols,
+            homogeneity_threshold=args.homogeneity_threshold,
         )
         out_dir = args.out_dir or (args.csv_path.parent / f"{args.csv_path.stem}_sg_out")
         paths = write_inspect_outputs(res, out_dir)

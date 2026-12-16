@@ -1,0 +1,8 @@
+﻿stratum,n_represented,sample_type,ime_comp_bp,keydown_per_syl_bp,sg20_flagged,sg21_cand_flagged,sg21_bulk_paste,sg21_ios_direct_ok
+ios_iphone_min_bound,13,real_peer_min,0,240,1,0,0,1
+ios_iphone_max_bound,13,real_peer_max,0,700,1,0,0,1
+pc_2beolsik_min_bound,3,real_peer_min,300,300,0,0,0,0
+android_cheonjiin_self,1,researcher_self,331,331,0,0,0,0
+android_qwerty_self,1,researcher_self,265,265,0,0,0,0
+android_moakey_self,1,researcher_self,114,150,0,0,0,0
+q2_clipboard_panel_paste,1,real_peer_q2,0,0,1,1,1,0

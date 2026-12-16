@@ -1,0 +1,4 @@
+﻿condition,n_bots,sg21_paradata_pct,open_text_trap_b1_semb2_pct,b4a_unchosen_recall_pct,within_vendor_mean_jaccard,homogeneity_single_vendor_7_7pct_inflow_pct,open_text_combined_single_vendor_pct,full_combined_single_vendor_pct,homogeneity_mixed_vendor_20pct_inflow_pct,open_text_combined_mixed_vendor_pct,human_pool_fpr_pct
+dom_naive,15,0.0,100.0,100.0,0.1426,0.0,100.0,100.0,0.0,100.0,0.0
+dom_adversarial,15,0.0,0.0,6.67,0.2881,53.33,53.33,53.33,66.67,66.67,0.0
+ct_paraphrase_evasive,15,0.0,20.0,93.33,0.0883,0.0,20.0,93.33,0.0,20.0,0.0

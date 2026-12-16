@@ -8,7 +8,12 @@ import unittest
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
-from paradata import score_paradata_row, score_paradata_v2_row, summarize_paradata  # noqa: E402
+from paradata import (  # noqa: E402
+    score_paradata_row,
+    score_paradata_v21_candidate_row,
+    score_paradata_v2_row,
+    summarize_paradata,
+)
 
 
 class ParadataDetectorTests(unittest.TestCase):
@@ -168,6 +173,58 @@ class ParadataDetectorTests(unittest.TestCase):
         self.assertEqual(pasted["sig_pointer_v2"], 1)
         self.assertEqual(pasted["sig_ime_bypass"], 1)
         self.assertEqual(pasted["sig_sg2_all"], 1)
+
+    def test_sg21_candidate_resolves_ios_and_clipboard_panel_holes_and_resists_keydown_spoof(self) -> None:
+        base = {
+            "id": "v21-base",
+            "variant": "D",
+            "check_status": "pass",
+            "consistency": "ok",
+            "used_switch": "0",
+            "elapsed_ms": "23500",
+            "min_screen_ms": "2150",
+            "cv_screen_ms": "0.28",
+            "pointer_moves": "0",
+            "touch_session": "1",
+            "trusted_clicks": "8",
+            "zero_coord_clicks": "0",
+            "paste_count": "0",
+            "webdriver": "0",
+            "ua_headless": "0",
+            "device_mismatch": "0",
+            "response": "[]",
+            "hangul_cnt": "20",
+            "ime_comp_bp": "0",
+            "hover_ms_med": "0",
+            "mean_centroid_px": "8.4",
+            "ua_ios_webkit": "1",
+        }
+        # 1. Real iOS WebKit typist: comp=0, keydown=240..700 bp -> SG2.0 false-flags, SG2.1 clears
+        ios_human = score_paradata_v21_candidate_row({**base, "keydown_total": "64", "keydown_per_syl_bp": "320", "input_events": "52", "bulk_no_kd_fields": "0"})
+        self.assertEqual(ios_human["sig_sg2_all"], 1)
+        self.assertEqual(ios_human["ios_jamo_direct_ok"], 1)
+        self.assertEqual(ios_human["sig_sg21_all"], 0)
+
+        # 2. Android MoaKey layout: comp=114 bp -> stays clean under SG2.1 even with floor=50 bp
+        moakey = score_paradata_v21_candidate_row({**base, "ua_ios_webkit": "0", "ime_comp_bp": "114", "keydown_total": "40", "input_events": "28"})
+        self.assertEqual(moakey["sig_ime_bypass_v21"], 0)
+        self.assertEqual(moakey["sig_sg21_all"], 0)
+
+        # 3. Mobile clipboard panel paste: paste_count=0, bulk_no_kd_fields=1 -> caught by sig_bulk_paste_or_fill
+        clip_panel = score_paradata_v21_candidate_row({**base, "keydown_total": "0", "keydown_per_syl_bp": "0", "input_events": "2", "bulk_no_kd_fields": "1"})
+        self.assertEqual(clip_panel["sig_bulk_paste_or_fill"], 1)
+        self.assertEqual(clip_panel["sig_sg21_all"], 1)
+
+        # 4. Adaptive CUA spoofing iOS UA + 1 keydown per completed syllable (100 bp < 180 bp) -> blocked!
+        spoof_cua = score_paradata_v21_candidate_row({**base, "keydown_total": "20", "keydown_per_syl_bp": "100", "input_events": "20", "bulk_no_kd_fields": "0"})
+        self.assertEqual(spoof_cua["ios_jamo_direct_ok"], 0)
+        self.assertEqual(spoof_cua["sig_ime_bypass_v21"], 1)
+        self.assertEqual(spoof_cua["sig_sg21_all"], 1)
+
+        # 5. Keyboard mic without insertDictationResult -> tagged diagnostically without premature exemption
+        kb_mic = score_paradata_v21_candidate_row({**base, "ua_ios_webkit": "0", "keydown_total": "7", "hangul_cnt": "14", "input_events": "4", "chunk_dictation_candidates": "2"})
+        self.assertEqual(kb_mic["diag_chunk_dictation_candidate"], 1)
+        self.assertEqual(kb_mic["sig_sg21_all"], 1)
 
 
 if __name__ == "__main__":

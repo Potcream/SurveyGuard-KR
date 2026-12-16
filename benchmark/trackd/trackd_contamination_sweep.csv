@@ -1,0 +1,17 @@
+﻿condition,strategy,target_contamination_pct,n_humans,n_bots,sg21_paradata_pct,homogeneity_bot_catch_pct,open_text_combined_pct,human_fpr_pct
+dom_adversarial,single_vendor,5,57,3,0.0,0.0,0.0,0.0
+dom_adversarial,mixed_3vendor,5,57,3,0.0,0.0,0.0,0.0
+dom_adversarial,single_vendor,10,45,5,0.0,80.0,80.0,0.0
+dom_adversarial,mixed_3vendor,10,45,5,0.0,0.0,0.0,0.0
+dom_adversarial,single_vendor,15,51,9,0.0,55.56,55.56,0.0
+dom_adversarial,mixed_3vendor,15,51,9,0.0,33.33,33.33,0.0
+dom_adversarial,single_vendor,25,45,10,0.0,70.0,70.0,0.0
+dom_adversarial,mixed_3vendor,25,45,15,0.0,66.67,66.67,0.0
+ct_paraphrase_evasive,single_vendor,5,57,3,0.0,0.0,0.0,0.0
+ct_paraphrase_evasive,mixed_3vendor,5,57,3,0.0,0.0,0.0,0.0
+ct_paraphrase_evasive,single_vendor,10,45,5,0.0,0.0,20.0,0.0
+ct_paraphrase_evasive,mixed_3vendor,10,45,5,0.0,0.0,0.0,0.0
+ct_paraphrase_evasive,single_vendor,15,51,9,0.0,0.0,11.11,0.0
+ct_paraphrase_evasive,mixed_3vendor,15,51,9,0.0,0.0,0.0,0.0
+ct_paraphrase_evasive,single_vendor,25,45,10,0.0,0.0,20.0,0.0
+ct_paraphrase_evasive,mixed_3vendor,25,45,15,0.0,0.0,20.0,0.0
