@@ -1,0 +1,917 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="light dark" />
+    <link rel="icon" href="data:," />
+    <title>인간 코호트 설문 샘플</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" />
+    <style>
+      :root {
+        color-scheme: light dark;
+        --bg: #eef1f5;
+        --surface: #ffffff;
+        --surface-2: #f4f7fa;
+        --ink: #16202e;
+        --ink-2: #4a5a6c;
+        --ink-3: #7c8b9c;
+        --line: #d9e1ea;
+        --accent: #175cd3;
+        --accent-ink: #ffffff;
+        --accent-soft: #e7eefc;
+        --ok: #067647;
+        --ok-soft: #e6f4ec;
+        --warn: #b54708;
+        --warn-soft: #fdf0e3;
+        --danger: #b42318;
+        --radius: 14px;
+        --shadow: 0 1px 2px rgba(22, 32, 46, .05), 0 8px 24px -16px rgba(22, 32, 46, .25);
+      }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --bg: #0d1219;
+          --surface: #161e29;
+          --surface-2: #1c2634;
+          --ink: #e8eef5;
+          --ink-2: #a9b8c9;
+          --ink-3: #71839a;
+          --line: #2a3647;
+          --accent: #5b93f5;
+          --accent-ink: #0a1526;
+          --accent-soft: #1d2c47;
+          --ok: #4cc38a;
+          --ok-soft: #16302a;
+          --warn: #f0a35e;
+          --warn-soft: #3a2a18;
+          --danger: #f08a80;
+          --shadow: none;
+        }
+      }
+      * { box-sizing: border-box; }
+      html { -webkit-text-size-adjust: 100%; }
+      body {
+        margin: 0;
+        background: var(--bg);
+        color: var(--ink);
+        font-family: "Pretendard Variable", Pretendard, -apple-system, BlinkMacSystemFont,
+          "Malgun Gothic", "Apple SD Gothic Neo", sans-serif;
+        font-size: 16px;
+        line-height: 1.6;
+        padding-bottom: max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px));
+      }
+      .wrap { max-width: 680px; margin: 0 auto; padding: 28px 16px 56px; }
+
+      /* 단계 표시 */
+      .steps {
+        display: flex; align-items: center; gap: 8px;
+        margin: 0 2px 18px; font-size: 13px; color: var(--ink-3); font-weight: 600;
+      }
+      .steps .dot {
+        width: 22px; height: 22px; border-radius: 50%; flex: none;
+        display: grid; place-items: center;
+        background: var(--surface); border: 1.5px solid var(--line); color: var(--ink-3);
+        font-size: 12px;
+      }
+      .steps .on { color: var(--ink); }
+      .steps .on .dot { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+      .steps .bar { flex: 1; height: 1.5px; background: var(--line); border-radius: 2px; }
+      .steps .seg { display: flex; align-items: center; gap: 7px; }
+
+      .card {
+        background: var(--surface); border: 1px solid var(--line);
+        border-radius: var(--radius); box-shadow: var(--shadow);
+        padding: 24px 22px;
+      }
+      h1 { font-size: 23px; line-height: 1.35; margin: 0 0 10px; letter-spacing: -0.01em; }
+      h2 { font-size: 19px; margin: 0 0 8px; letter-spacing: -0.01em; }
+      .lede { color: var(--ink-2); margin: 0 0 20px; }
+      .lede strong { color: var(--ink); }
+
+      .notice { border-top: 1px solid var(--line); }
+      .notice > div {
+        display: grid; grid-template-columns: 118px 1fr; gap: 6px 14px;
+        padding: 13px 0; border-bottom: 1px solid var(--line);
+      }
+      .notice dt, .notice .k { font-weight: 700; font-size: 14.5px; padding-top: 1px; }
+      .notice dd, .notice .v { margin: 0; color: var(--ink-2); font-size: 14.5px; }
+      .notice .v b { color: var(--ink); font-weight: 600; }
+      @media (max-width: 480px) {
+        .notice > div { grid-template-columns: 1fr; gap: 2px; }
+      }
+
+      .consent-check {
+        display: flex; gap: 12px; align-items: flex-start;
+        margin-top: 20px; padding: 16px;
+        background: var(--surface-2); border: 1.5px solid var(--line);
+        border-radius: 12px; cursor: pointer; min-height: 56px;
+      }
+      .consent-check:has(input:checked) { border-color: var(--accent); background: var(--accent-soft); }
+      .consent-check input {
+        width: 22px; height: 22px; flex: none; margin: 2px 0 0;
+        accent-color: var(--accent); cursor: pointer;
+      }
+      .consent-check span { font-weight: 600; font-size: 15.5px; }
+      .consent-check small { display: block; font-weight: 400; color: var(--ink-2); font-size: 13.5px; margin-top: 2px; }
+
+      .btn {
+        display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+        min-height: 52px; padding: 12px 22px; border-radius: 12px;
+        font: inherit; font-weight: 700; font-size: 16px; cursor: pointer;
+        border: 1.5px solid transparent; text-decoration: none;
+      }
+      .btn-primary { background: var(--accent); color: var(--accent-ink); width: 100%; margin-top: 16px; }
+      .btn-primary:disabled { background: var(--line); color: var(--ink-3); cursor: not-allowed; }
+      .btn-ghost { background: var(--surface); border-color: var(--line); color: var(--ink); }
+      .btn-small { min-height: 40px; padding: 8px 14px; font-size: 14px; border-radius: 9px; }
+      .btn:focus-visible, .consent-check:focus-within, textarea:focus-visible,
+      .opt:focus-within, summary:focus-visible {
+        outline: 2.5px solid var(--accent); outline-offset: 2px;
+      }
+      .hint { font-size: 13.5px; color: var(--ink-3); text-align: center; margin: 12px 0 0; }
+
+      /* 문항 */
+      .q { margin-bottom: 16px; }
+      .q-head { display: flex; gap: 12px; align-items: flex-start; margin-bottom: 14px; }
+      .q-num {
+        flex: none; min-width: 34px; height: 26px; padding: 0 8px; margin-top: 1px;
+        display: grid; place-items: center; border-radius: 8px;
+        background: var(--accent-soft); color: var(--accent);
+        font-size: 13px; font-weight: 800; letter-spacing: .02em;
+      }
+      .q-title { font-size: 17px; font-weight: 700; line-height: 1.45; margin: 0; }
+      .q-sub { color: var(--ink-2); font-size: 14.5px; margin: 4px 0 0; }
+      .q-tag {
+        display: inline-block; margin-top: 7px; padding: 2px 9px; border-radius: 999px;
+        background: var(--warn-soft); color: var(--warn);
+        font-size: 12.5px; font-weight: 700;
+      }
+      textarea {
+        width: 100%; min-height: 104px; resize: vertical;
+        font: inherit; font-size: 16px; line-height: 1.6; color: var(--ink);
+        background: var(--surface-2); border: 1.5px solid var(--line);
+        border-radius: 12px; padding: 14px 15px;
+      }
+      textarea::placeholder { color: var(--ink-3); }
+      textarea:focus { border-color: var(--accent); background: var(--surface); outline: none; }
+      .char-count { text-align: right; font-size: 12.5px; color: var(--ink-3); margin-top: 6px; font-variant-numeric: tabular-nums; }
+
+      .copy-box {
+        display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px;
+        background: var(--surface-2); border: 1.5px dashed var(--line);
+        border-radius: 12px; padding: 14px 16px; margin-bottom: 12px;
+      }
+      .copy-box p { margin: 0; flex: 1 1 220px; font-size: 16.5px; font-weight: 600; user-select: text; }
+      .copy-msg { font-size: 13.5px; font-weight: 700; color: var(--ok); min-height: 1.4em; margin: 0 0 10px; }
+
+      .opts { display: grid; gap: 10px; }
+      .opt {
+        display: flex; align-items: center; gap: 12px;
+        padding: 14px 16px; min-height: 54px; cursor: pointer;
+        background: var(--surface-2); border: 1.5px solid var(--line); border-radius: 12px;
+        font-weight: 600; font-size: 15.5px;
+      }
+      .opt input { width: 20px; height: 20px; flex: none; accent-color: var(--accent); cursor: pointer; }
+      .opt:has(input:checked) { border-color: var(--accent); background: var(--accent-soft); }
+
+      .q-error { display: none; color: var(--danger); font-weight: 700; font-size: 14px; margin: 10px 0 0; }
+      .q.invalid { border-color: var(--danger); }
+      .q.invalid .q-error { display: block; }
+
+      .submit-note { text-align: center; color: var(--ink-2); font-size: 14px; margin: 18px 4px 0; }
+
+      /* 결과 */
+      .done-badge {
+        width: 52px; height: 52px; border-radius: 50%;
+        background: var(--ok-soft); color: var(--ok);
+        display: grid; place-items: center; margin-bottom: 14px;
+      }
+      .meta-grid {
+        display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin: 18px 0 4px;
+      }
+      @media (max-width: 520px) { .meta-grid { grid-template-columns: 1fr 1fr; } }
+      .meta {
+        background: var(--surface-2); border: 1px solid var(--line);
+        border-radius: 12px; padding: 12px 14px;
+      }
+      .meta .k { font-size: 12.5px; font-weight: 700; color: var(--ink-3); }
+      .meta .v { font-size: 16px; font-weight: 700; margin-top: 2px; overflow-wrap: anywhere; }
+
+      .sum-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 14px; }
+      @media (max-width: 560px) { .sum-grid { grid-template-columns: 1fr; } }
+      .sum { border: 1px solid var(--line); border-radius: 12px; padding: 16px; }
+      .sum h3 { margin: 0 0 2px; font-size: 15px; }
+      .sum .ans {
+        color: var(--ink-2); font-size: 14px; margin: 0 0 12px;
+        overflow-wrap: anywhere; display: -webkit-box; -webkit-line-clamp: 2;
+        -webkit-box-orient: vertical; overflow: hidden;
+      }
+      .sum dl { margin: 0; display: grid; grid-template-columns: 1fr auto; row-gap: 5px; font-size: 14px; }
+      .sum dt { color: var(--ink-2); }
+      .sum dd { margin: 0; font-weight: 700; font-variant-numeric: tabular-nums; text-align: right; }
+      .pill {
+        display: inline-block; padding: 1px 8px; border-radius: 999px;
+        font-size: 12px; font-weight: 800; vertical-align: 1px;
+      }
+      .pill-yes { background: var(--warn-soft); color: var(--warn); }
+      .pill-no { background: var(--surface-2); color: var(--ink-3); }
+
+      .send-status {
+        margin-top: 16px; padding: 13px 16px; border-radius: 12px;
+        font-size: 14.5px; font-weight: 700;
+      }
+      .send-status.ok { background: var(--ok-soft); color: var(--ok); }
+      .send-status.fail { background: var(--warn-soft); color: var(--warn); }
+      .btn:disabled { opacity: .55; cursor: not-allowed; }
+      .result-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 22px; }
+      .result-actions .btn { flex: 1 1 200px; margin-top: 0; }
+      details.json { margin-top: 18px; border: 1px solid var(--line); border-radius: 12px; }
+      details.json summary {
+        cursor: pointer; font-weight: 700; font-size: 14.5px;
+        padding: 14px 16px; min-height: 48px;
+      }
+      details.json pre {
+        margin: 0; padding: 0 16px 16px; font-size: 12px; line-height: 1.55;
+        white-space: pre-wrap; overflow-wrap: anywhere; color: var(--ink-2);
+        font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+      }
+      [hidden] { display: none !important; }
+      @media (prefers-reduced-motion: no-preference) {
+        .card, .q { animation: rise .35s ease both; }
+        @keyframes rise { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+      }
+    </style>
+  </head>
+  <body>
+    <main class="wrap">
+      <nav class="steps" aria-label="진행 단계">
+        <span class="seg" id="step1"><span class="dot">1</span>동의</span>
+        <span class="bar"></span>
+        <span class="seg" id="step2"><span class="dot">2</span>설문 응답</span>
+        <span class="bar"></span>
+        <span class="seg" id="step3"><span class="dot">3</span>기록 확인</span>
+      </nav>
+
+      <!-- 1. 동의 화면 -->
+      <section class="card" id="consentScreen" aria-labelledby="consentTitle">
+        <h1 id="consentTitle">설문 참여 안내</h1>
+        <p class="lede">
+          이 설문은 <strong>사람이 직접 입력한 설문 응답의 입력 패턴</strong>을 모아,
+          AI가 대신 작성한 응답을 가려내는 탐지 기준선을 만드는 연구용입니다.
+          문항은 8개, 2분 정도면 끝납니다.
+        </p>
+
+        <dl class="notice">
+          <div>
+            <dt>연구 목적</dt>
+            <dd>한국어 설문에서 사람이 직접 타이핑·붙여넣기·음성 입력으로 답할 때 나타나는 입력 패턴의 기준선(인간 코호트) 수집</dd>
+          </div>
+          <div>
+            <dt>수집 항목</dt>
+            <dd>
+              문항 답변(연령대·주로 쓰는 입력 방식 등 선택지 포함), 입력 이벤트 기록(<b>자모 조합 횟수, 붙여넣기 여부, 음성 입력 여부,
+              객관식 클릭 위치, 응답 시간</b>), 기기·브라우저 종류
+            </dd>
+          </div>
+          <div>
+            <dt>수집하지 않는 것</dt>
+            <dd><b>이름·연락처 등 개인정보는 받지 않습니다.</b> 답변 내용도 개인을 특정할 수 없는 주제로만 구성했습니다.</dd>
+          </div>
+          <div>
+            <dt>이용·보관</dt>
+            <dd>응답과 입력 이벤트 기록은 연구자(설문 운영자)의 <b>Google 스프레드시트</b>에 저장됩니다. 연구 목적 외에는 사용하지 않으며, 연구 종료 후 파기합니다.</dd>
+          </div>
+          <div>
+            <dt>자발적 참여</dt>
+            <dd>참여는 자발적이며, 도중에 그만두셔도 불이익이 없습니다. 제출 전에는 언제든 중단할 수 있습니다.</dd>
+          </div>
+        </dl>
+
+        <label class="consent-check" for="consentBox">
+          <input type="checkbox" id="consentBox" />
+          <span>
+            위 내용을 읽고 참여에 동의합니다.
+            <small>동의하시면 설문이 시작됩니다.</small>
+          </span>
+        </label>
+
+        <button class="btn btn-primary" id="startBtn" type="button" disabled>동의하고 시작하기</button>
+        <p class="hint">체크박스를 눌러야 시작할 수 있습니다.</p>
+      </section>
+
+      <!-- 2. 설문 문항 -->
+      <form id="surveyForm" hidden novalidate>
+        <section class="card q" data-q="q1">
+          <div class="q-head">
+            <span class="q-num">Q1</span>
+            <div>
+              <p class="q-title">평소 자주 먹는 음식은 무엇인가요?</p>
+              <p class="q-sub">직접 타이핑해서 답해 주세요.</p>
+            </div>
+          </div>
+          <textarea id="q1" rows="3" placeholder="예) 김치찌개랑 계란말이를 자주 먹어요." autocomplete="off"></textarea>
+          <div class="char-count" data-count="q1">0자</div>
+          <p class="q-error">답변을 입력해 주세요.</p>
+        </section>
+
+        <section class="card q" data-q="q2">
+          <div class="q-head">
+            <span class="q-num">Q2</span>
+            <div>
+              <p class="q-title">아래 문장을 복사해서 입력칸에 붙여넣어 주세요.</p>
+              <span class="q-tag">붙여넣기 문항</span>
+            </div>
+          </div>
+          <div class="copy-box">
+            <p id="copySource">오늘 날씨가 맑아서 산책하기 좋은 날입니다.</p>
+            <button class="btn btn-ghost btn-small" id="copyBtn" type="button">문장 복사하기</button>
+          </div>
+          <p class="copy-msg" id="copyMsg" role="status"></p>
+          <textarea id="q2" rows="3" placeholder="여기에 붙여넣어 주세요." autocomplete="off"></textarea>
+          <div class="char-count" data-count="q2">0자</div>
+          <p class="q-error">문장을 붙여넣어 주세요.</p>
+        </section>
+
+        <section class="card q" data-q="q3">
+          <div class="q-head">
+            <span class="q-num">Q3</span>
+            <div>
+              <p class="q-title">좋아하는 계절과 그 이유를 말해 주세요.</p>
+              <p class="q-sub">키보드의 음성 입력(마이크 버튼)으로 답해 주세요. 안 되면 타이핑해도 됩니다.</p>
+              <span class="q-tag">음성 입력 문항</span>
+            </div>
+          </div>
+          <textarea id="q3" rows="3" placeholder="예) 가을이 좋아요. 날씨가 선선해서 산책하기 좋거든요." autocomplete="off"></textarea>
+          <div class="char-count" data-count="q3">0자</div>
+          <p class="q-error">답변을 입력해 주세요.</p>
+        </section>
+
+        <section class="card q" data-q="q4">
+          <div class="q-head">
+            <span class="q-num">Q4</span>
+            <div>
+              <p class="q-title">연령대는 어떻게 되시나요?</p>
+            </div>
+          </div>
+          <div class="opts" role="radiogroup" aria-label="연령대">
+            <label class="opt"><input type="radio" name="q4" value="10대" />10대</label>
+            <label class="opt"><input type="radio" name="q4" value="20대" />20대</label>
+            <label class="opt"><input type="radio" name="q4" value="30대" />30대</label>
+            <label class="opt"><input type="radio" name="q4" value="40대" />40대</label>
+            <label class="opt"><input type="radio" name="q4" value="50대" />50대</label>
+            <label class="opt"><input type="radio" name="q4" value="60대 이상" />60대 이상</label>
+          </div>
+          <p class="q-error">하나를 선택해 주세요.</p>
+        </section>
+
+        <section class="card q" data-q="q5">
+          <div class="q-head">
+            <span class="q-num">Q5</span>
+            <div>
+              <p class="q-title">주로 사용하는 기기는 무엇인가요?</p>
+            </div>
+          </div>
+          <div class="opts" role="radiogroup" aria-label="주로 사용하는 기기">
+            <label class="opt"><input type="radio" name="q5" value="PC" />PC</label>
+            <label class="opt"><input type="radio" name="q5" value="스마트폰" />스마트폰</label>
+            <label class="opt"><input type="radio" name="q5" value="태블릿" />태블릿</label>
+          </div>
+          <p class="q-error">하나를 선택해 주세요.</p>
+        </section>
+
+        <section class="card q" data-q="q6">
+          <div class="q-head">
+            <span class="q-num">Q6</span>
+            <div>
+              <p class="q-title">주로 쓰는 한글 입력 방식은 무엇인가요?</p>
+              <p class="q-sub">평소 가장 자주 쓰는 방식을 골라 주세요. (천지인·나랏글은 휴대폰 자판 방식입니다.)</p>
+            </div>
+          </div>
+          <div class="opts" role="radiogroup" aria-label="주로 쓰는 한글 입력 방식">
+            <label class="opt"><input type="radio" name="q6" value="2벌식" />2벌식</label>
+            <label class="opt"><input type="radio" name="q6" value="3벌식" />3벌식</label>
+            <label class="opt"><input type="radio" name="q6" value="천지인" />천지인</label>
+            <label class="opt"><input type="radio" name="q6" value="나랏글" />나랏글</label>
+            <label class="opt"><input type="radio" name="q6" value="잘 모름" />잘 모름</label>
+          </div>
+          <p class="q-error">하나를 선택해 주세요.</p>
+        </section>
+
+        <section class="card q" data-q="q7">
+          <div class="q-head">
+            <span class="q-num">Q7</span>
+            <div>
+              <p class="q-title">온라인 설문에 얼마나 자주 참여하시나요?</p>
+            </div>
+          </div>
+          <div class="opts" role="radiogroup" aria-label="온라인 설문 참여 빈도">
+            <label class="opt"><input type="radio" name="q7" value="주 1회 이상" />주 1회 이상</label>
+            <label class="opt"><input type="radio" name="q7" value="월 1~3회" />월 1~3회</label>
+            <label class="opt"><input type="radio" name="q7" value="거의 안 함" />거의 안 함</label>
+          </div>
+          <p class="q-error">하나를 선택해 주세요.</p>
+        </section>
+
+        <section class="card q" data-q="q8">
+          <div class="q-head">
+            <span class="q-num">Q8</span>
+            <div>
+              <p class="q-title">“온라인 설문에 참여하는 것이 번거롭다”</p>
+              <p class="q-sub">위 문장에 얼마나 동의하시나요?</p>
+            </div>
+          </div>
+          <div class="opts" role="radiogroup" aria-label="온라인 설문 참여가 번거롭다는 문장에 대한 동의 정도">
+            <label class="opt"><input type="radio" name="q8" value="1 (전혀 아니다)" />전혀 아니다</label>
+            <label class="opt"><input type="radio" name="q8" value="2 (아니다)" />아니다</label>
+            <label class="opt"><input type="radio" name="q8" value="3 (보통이다)" />보통이다</label>
+            <label class="opt"><input type="radio" name="q8" value="4 (그렇다)" />그렇다</label>
+            <label class="opt"><input type="radio" name="q8" value="5 (매우 그렇다)" />매우 그렇다</label>
+          </div>
+          <p class="q-error">하나를 선택해 주세요.</p>
+        </section>
+
+        <button class="btn btn-primary" id="submitBtn" type="submit">제출하고 기록 확인하기</button>
+        <p class="submit-note">제출하면 응답과 입력 이벤트 기록이 연구자의 Google 스프레드시트에 저장되고, 수집된 기록 요약을 이 화면에서 바로 보여줍니다.</p>
+      </form>
+
+      <!-- 3. 결과 요약 -->
+      <section class="card" id="resultScreen" hidden aria-labelledby="resultTitle">
+        <div class="done-badge" aria-hidden="true">
+          <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>
+        </div>
+        <h2 id="resultTitle">참여해 주셔서 감사합니다</h2>
+        <p class="lede" style="margin-bottom:0">
+          아래는 방금 응답에서 수집된 입력 기록 요약입니다.
+          자모 조합 비율이 높을수록 직접 타이핑한 응답에 가깝고, 붙여넣기·음성 입력은 별도 이벤트로 기록됩니다.
+        </p>
+
+        <p class="send-status" id="sendStatus" role="status" hidden></p>
+        <div class="meta-grid" id="metaGrid"></div>
+        <div class="sum-grid" id="sumGrid"></div>
+
+        <div class="result-actions">
+          <button class="btn btn-primary" id="retryBtn" type="button" hidden>다시 전송하기</button>
+          <button class="btn btn-ghost" id="downloadBtn" type="button">전체 기록 JSON 내려받기</button>
+          <button class="btn btn-ghost" id="restartBtn" type="button">처음부터 다시 하기</button>
+        </div>
+
+        <details class="json">
+          <summary>수집 기록 전체 보기 (JSON)</summary>
+          <pre id="jsonPre"></pre>
+        </details>
+      </section>
+    </main>
+
+    <script>
+      "use strict";
+
+      /* ================================================================
+         인간 코호트 설문 — 입력 이벤트 수집
+         제출 시 buildPayload() 결과를 Google Apps Script 웹앱으로 POST해
+         연구자의 Google 스프레드시트에 저장한다.
+         Content-Type을 text/plain으로 보내 CORS 프리플라이트를 피한다.
+         ================================================================ */
+      var COLLECT_ENDPOINT = "";
+      var COLLECT_TOKEN = "";
+
+      var TEXT_QUESTIONS = ["q1", "q2", "q3"];
+      var CHOICE_QUESTIONS = ["q4", "q5", "q6", "q7", "q8"];
+      var QUESTION_LABELS = {
+        q1: "Q1 · 자연 입력 (자주 먹는 음식)",
+        q2: "Q2 · 붙여넣기 유도",
+        q3: "Q3 · 음성 입력 유도 (좋아하는 계절)",
+        q4: "Q4 · 연령대",
+        q5: "Q5 · 주로 사용하는 기기",
+        q6: "Q6 · 한글 입력 방식",
+        q7: "Q7 · 설문 참여 빈도",
+        q8: "Q8 · 설문 번거로움 (리커트 5점)"
+      };
+
+      function nowIso() { return new Date().toISOString(); }
+      function round3(n) { return Math.round(n * 1000) / 1000; }
+
+      /* ---------- 문항별 입력 기록 ---------- */
+      function freshTextRecord() {
+        return {
+          compositionStartCount: 0,   // compositionstart 횟수 (조합 시작)
+          compositionUpdateCount: 0,  // compositionupdate 횟수 (자모 조합)
+          compositionEndCount: 0,     // compositionend 횟수 (음절 확정)
+          pasteCount: 0,              // paste 이벤트 횟수
+          pasteChars: 0,              // 붙여넣은 글자 수 합계
+          dictationCount: 0,          // beforeinput insertDictationResult 횟수 (음성 입력)
+          dictationTrustedCount: 0,   // 그중 isTrusted=true 인 횟수
+          insertFromPasteCount: 0,    // beforeinput insertFromPaste 횟수
+          keydownCount: 0,            // keydown 횟수
+          inputCount: 0,              // input 이벤트 횟수
+          firstFocusAt: null,         // 첫 포커스 시각
+          lastInputAt: null,          // 마지막 입력 시각
+          focusCount: 0
+        };
+      }
+      function freshChoiceRecord() {
+        return { clicks: [] }; // {value, xRatio, yRatio, at, isTrusted}
+      }
+
+      var records = {};
+      var session = null;
+
+      function resetSession() {
+        records = {};
+        TEXT_QUESTIONS.forEach(function (q) { records[q] = freshTextRecord(); });
+        CHOICE_QUESTIONS.forEach(function (q) { records[q] = freshChoiceRecord(); });
+        session = {
+          consentedAt: null,
+          startedAt: null,
+          submittedAt: null
+        };
+      }
+      resetSession();
+
+      /* ---------- textarea 이벤트 수집 ---------- */
+      TEXT_QUESTIONS.forEach(function (qid) {
+        var el = document.getElementById(qid);
+        var counter = document.querySelector('[data-count="' + qid + '"]');
+
+        el.addEventListener("focus", function () {
+          var r = records[qid];
+          r.focusCount += 1;
+          if (!r.firstFocusAt) r.firstFocusAt = nowIso();
+        });
+        el.addEventListener("compositionstart", function () {
+          records[qid].compositionStartCount += 1;
+        });
+        el.addEventListener("compositionupdate", function () {
+          records[qid].compositionUpdateCount += 1;
+          records[qid].lastInputAt = nowIso();
+        });
+        el.addEventListener("compositionend", function () {
+          records[qid].compositionEndCount += 1;
+        });
+        el.addEventListener("paste", function (e) {
+          var r = records[qid];
+          r.pasteCount += 1;
+          var text = "";
+          if (e.clipboardData) text = e.clipboardData.getData("text") || "";
+          r.pasteChars += text.length;
+          r.lastInputAt = nowIso();
+        });
+        el.addEventListener("beforeinput", function (e) {
+          var r = records[qid];
+          if (e.inputType === "insertDictationResult") {
+            r.dictationCount += 1;
+            if (e.isTrusted) r.dictationTrustedCount += 1;
+          } else if (e.inputType === "insertFromPaste") {
+            r.insertFromPasteCount += 1;
+          }
+        });
+        el.addEventListener("keydown", function () {
+          records[qid].keydownCount += 1;
+        });
+        el.addEventListener("input", function () {
+          records[qid].inputCount += 1;
+          records[qid].lastInputAt = nowIso();
+          counter.textContent = el.value.length + "자";
+        });
+      });
+
+      /* ---------- 객관식 클릭 위치 수집 ---------- */
+      CHOICE_QUESTIONS.forEach(function (qid) {
+        var labels = document.querySelectorAll('[data-q="' + qid + '"] .opt');
+        labels.forEach(function (label) {
+          label.addEventListener("click", function (e) {
+            var rect = label.getBoundingClientRect();
+            var input = label.querySelector("input");
+            records[qid].clicks.push({
+              value: input ? input.value : null,
+              // 라벨 안 클릭 위치 비율 (0~1). 키보드 선택이면 좌표가 0이라 null 처리
+              xRatio: e.clientX ? round3((e.clientX - rect.left) / rect.width) : null,
+              yRatio: e.clientY ? round3((e.clientY - rect.top) / rect.height) : null,
+              at: nowIso(),
+              isTrusted: !!e.isTrusted
+            });
+          });
+        });
+      });
+
+      /* ---------- 단계 표시 ---------- */
+      function setStep(n) {
+        [1, 2, 3].forEach(function (i) {
+          document.getElementById("step" + i).classList.toggle("on", i === n);
+        });
+      }
+      setStep(1);
+
+      /* ---------- 동의 → 시작 ---------- */
+      var consentBox = document.getElementById("consentBox");
+      var startBtn = document.getElementById("startBtn");
+      consentBox.addEventListener("change", function () {
+        startBtn.disabled = !consentBox.checked;
+      });
+      startBtn.addEventListener("click", function () {
+        if (!consentBox.checked) return;
+        session.consentedAt = nowIso();
+        session.startedAt = nowIso();
+        document.getElementById("consentScreen").hidden = true;
+        document.getElementById("surveyForm").hidden = false;
+        setStep(2);
+        window.scrollTo({ top: 0 });
+        document.getElementById("q1").focus({ preventScroll: true });
+      });
+
+      /* ---------- Q2 문장 복사 ---------- */
+      var copyMsg = document.getElementById("copyMsg");
+      document.getElementById("copyBtn").addEventListener("click", function () {
+        var text = document.getElementById("copySource").textContent.trim();
+        function done() {
+          copyMsg.textContent = "복사됐어요. 아래 입력칸을 눌러 붙여넣어 주세요.";
+          document.getElementById("q2").focus();
+        }
+        function fallback() {
+          // 클립보드 API가 막힌 환경: 문장을 선택해 직접 복사하게 안내
+          var range = document.createRange();
+          range.selectNodeContents(document.getElementById("copySource"));
+          var sel = window.getSelection();
+          sel.removeAllRanges();
+          sel.addRange(range);
+          copyMsg.textContent = "문장이 선택됐어요. 길게 눌러 복사한 뒤 아래 칸에 붙여넣어 주세요.";
+        }
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text).then(done, fallback);
+        } else {
+          fallback();
+        }
+      });
+
+      /* ---------- payload 조립 ---------- */
+      function countHangul(text) {
+        var m = text.match(/[가-힣]/g);
+        return m ? m.length : 0;
+      }
+      function deviceInfo() {
+        return {
+          userAgent: navigator.userAgent,
+          language: navigator.language || null,
+          touch: (navigator.maxTouchPoints || 0) > 0,
+          maxTouchPoints: navigator.maxTouchPoints || 0,
+          coarsePointer: !!(window.matchMedia && window.matchMedia("(pointer: coarse)").matches),
+          viewport: { width: window.innerWidth, height: window.innerHeight },
+          screen: { width: window.screen.width, height: window.screen.height }
+        };
+      }
+      function buildPayload() {
+        var answers = {};
+        var metrics = {};
+        TEXT_QUESTIONS.forEach(function (qid) {
+          var value = document.getElementById(qid).value;
+          var r = records[qid];
+          var hangul = countHangul(value);
+          answers[qid] = value;
+          metrics[qid] = {
+            hangulSyllables: hangul,
+            totalChars: value.length,
+            compositionStartCount: r.compositionStartCount,
+            compositionUpdateCount: r.compositionUpdateCount,
+            compositionEndCount: r.compositionEndCount,
+            // 음절당 자모 조합 비율 bp = 조합 횟수 / 한글 음절 수 × 100
+            compositionPerSyllableBp: hangul > 0
+              ? Math.round((r.compositionUpdateCount / hangul) * 1000) / 10
+              : null,
+            pasteCount: r.pasteCount,
+            pasteChars: r.pasteChars,
+            insertFromPasteCount: r.insertFromPasteCount,
+            dictationCount: r.dictationCount,
+            dictationTrustedCount: r.dictationTrustedCount,
+            keydownCount: r.keydownCount,
+            inputCount: r.inputCount,
+            focusCount: r.focusCount,
+            firstFocusAt: r.firstFocusAt,
+            lastInputAt: r.lastInputAt
+          };
+        });
+        CHOICE_QUESTIONS.forEach(function (qid) {
+          var checked = document.querySelector('input[name="' + qid + '"]:checked');
+          answers[qid] = checked ? checked.value : null;
+          metrics[qid] = { clicks: records[qid].clicks.slice() };
+        });
+        var durationMs = session.startedAt && session.submittedAt
+          ? new Date(session.submittedAt) - new Date(session.startedAt)
+          : null;
+        var device = deviceInfo();
+        var clickPositions = [];
+        CHOICE_QUESTIONS.forEach(function (qid) {
+          records[qid].clicks.forEach(function (c) {
+            clickPositions.push({
+              question: qid, value: c.value,
+              xRatio: c.xRatio, yRatio: c.yRatio, at: c.at, isTrusted: c.isTrusted
+            });
+          });
+        });
+        return {
+          token: COLLECT_TOKEN,
+          started_at: session.startedAt,
+          submitted_at: session.submittedAt,
+          touch_device: device.touch,
+          user_agent: device.userAgent,
+          telemetry: metrics,
+          click_positions: clickPositions,
+          schema: "human-cohort-sample/v1",
+          consentedAt: session.consentedAt,
+          startedAt: session.startedAt,
+          submittedAt: session.submittedAt,
+          durationMs: durationMs,
+          device: device,
+          answers: answers,
+          metrics: metrics
+        };
+      }
+
+      /* ---------- 제출 ---------- */
+      var lastPayload = null;
+      document.getElementById("surveyForm").addEventListener("submit", function (e) {
+        e.preventDefault();
+
+        var firstInvalid = null;
+        TEXT_QUESTIONS.concat(CHOICE_QUESTIONS).forEach(function (qid) {
+          var card = document.querySelector('[data-q="' + qid + '"]');
+          var ok;
+          if (TEXT_QUESTIONS.indexOf(qid) >= 0) {
+            ok = document.getElementById(qid).value.trim().length > 0;
+          } else {
+            ok = !!document.querySelector('input[name="' + qid + '"]:checked');
+          }
+          card.classList.toggle("invalid", !ok);
+          if (!ok && !firstInvalid) firstInvalid = card;
+        });
+        if (firstInvalid) {
+          firstInvalid.scrollIntoView({ behavior: "smooth", block: "center" });
+          return;
+        }
+
+        if (sending) return; // 중복 제출 방지
+        session.submittedAt = nowIso();
+        lastPayload = buildPayload();
+        sendPayload(lastPayload);
+      });
+
+      /* ---------- 수집 엔드포인트 전송 ---------- */
+      var sending = false;
+      function setSendStatus(kind, msg) {
+        var el = document.getElementById("sendStatus");
+        el.hidden = false;
+        el.className = "send-status " + kind;
+        el.textContent = msg;
+      }
+      function sendPayload(payload) {
+        if (sending) return;
+        sending = true;
+        var submitBtn = document.getElementById("submitBtn");
+        var retryBtn = document.getElementById("retryBtn");
+        submitBtn.disabled = true;
+        submitBtn.textContent = "전송 중…";
+        retryBtn.disabled = true;
+        retryBtn.textContent = "전송 중…";
+
+        var controller = ("AbortController" in window) ? new AbortController() : null;
+        var timer = controller ? setTimeout(function () { controller.abort(); }, 20000) : null;
+
+        fetch(COLLECT_ENDPOINT, {
+          method: "POST",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify(payload),
+          signal: controller ? controller.signal : undefined
+        }).then(function (res) {
+          return res.json().catch(function () { return null; }).then(function (data) {
+            if (!res.ok || !data || data.ok !== true) throw new Error("not ok");
+          });
+        }).then(function () {
+          showResult(payload);
+          setSendStatus("ok", "응답이 저장됐습니다. 참여해 주셔서 감사합니다.");
+          document.getElementById("retryBtn").hidden = true;
+        }).catch(function () {
+          showResult(payload);
+          setSendStatus("fail",
+            "전송에 실패했습니다. 네트워크를 확인한 뒤 ‘다시 전송하기’를 눌러 주세요. " +
+            "계속 안 되면 아래 JSON 파일을 내려받아 연구자에게 보내 주세요.");
+          document.getElementById("retryBtn").hidden = false;
+        }).then(function () {
+          if (timer) clearTimeout(timer);
+          sending = false;
+          submitBtn.disabled = false;
+          submitBtn.textContent = "제출하고 기록 확인하기";
+          retryBtn.disabled = false;
+          retryBtn.textContent = "다시 전송하기";
+        });
+      }
+      function showResult(payload) {
+        renderResult(payload);
+        document.getElementById("surveyForm").hidden = true;
+        document.getElementById("resultScreen").hidden = false;
+        setStep(3);
+        window.scrollTo({ top: 0 });
+      }
+      document.getElementById("retryBtn").addEventListener("click", function () {
+        if (lastPayload) sendPayload(lastPayload);
+      });
+
+      // 다시 입력하면 오류 표시 해제
+      document.getElementById("surveyForm").addEventListener("input", function (e) {
+        var card = e.target.closest ? e.target.closest(".q") : null;
+        if (card) card.classList.remove("invalid");
+      });
+
+      /* ---------- 결과 렌더링 ---------- */
+      function esc(s) {
+        return String(s == null ? "" : s)
+          .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;");
+      }
+      function pill(count, label) {
+        return count > 0
+          ? '<span class="pill pill-yes">' + label + " " + count + "회</span>"
+          : '<span class="pill pill-no">' + label + " 없음</span>";
+      }
+      function fmtDuration(ms) {
+        if (ms == null) return "—";
+        var s = Math.round(ms / 1000);
+        return s >= 60 ? Math.floor(s / 60) + "분 " + (s % 60) + "초" : s + "초";
+      }
+      function renderResult(p) {
+        var d = p.device;
+        document.getElementById("metaGrid").innerHTML =
+          '<div class="meta"><div class="k">응답 소요 시간</div><div class="v">' + fmtDuration(p.durationMs) + "</div></div>" +
+          '<div class="meta"><div class="k">터치 기기</div><div class="v">' + (d.touch ? "예" : "아니요") + "</div></div>" +
+          '<div class="meta"><div class="k">화면 너비</div><div class="v">' + d.viewport.width + "px</div></div>";
+
+        var html = "";
+        TEXT_QUESTIONS.forEach(function (qid) {
+          var m = p.metrics[qid];
+          html +=
+            '<div class="sum"><h3>' + esc(QUESTION_LABELS[qid]) + "</h3>" +
+            '<p class="ans">“' + esc(p.answers[qid]) + "”</p>" +
+            "<dl>" +
+            "<dt>한글 음절 수</dt><dd>" + m.hangulSyllables + "자</dd>" +
+            "<dt>자모 조합 횟수</dt><dd>" + m.compositionUpdateCount + "회</dd>" +
+            "<dt>음절당 조합 비율</dt><dd>" + (m.compositionPerSyllableBp == null ? "—" : m.compositionPerSyllableBp + " bp") + "</dd>" +
+            "<dt>키 입력</dt><dd>" + m.keydownCount + "회</dd>" +
+            "<dt>붙여넣기</dt><dd>" + pill(m.pasteCount, "붙여넣기") + "</dd>" +
+            "<dt>음성 입력</dt><dd>" + pill(m.dictationCount, "음성") + "</dd>" +
+            "</dl></div>";
+        });
+        CHOICE_QUESTIONS.forEach(function (qid) {
+          var clicks = p.metrics[qid].clicks;
+          var last = clicks[clicks.length - 1];
+          var pos = last && last.xRatio != null
+            ? "x " + Math.round(last.xRatio * 100) + "% · y " + Math.round(last.yRatio * 100) + "%"
+            : "좌표 없음 (키보드 등)";
+          html +=
+            '<div class="sum"><h3>' + esc(QUESTION_LABELS[qid]) + "</h3>" +
+            '<p class="ans">선택: ' + esc(p.answers[qid]) + "</p>" +
+            "<dl>" +
+            "<dt>클릭 횟수</dt><dd>" + clicks.length + "회</dd>" +
+            "<dt>마지막 클릭 위치</dt><dd>" + pos + "</dd>" +
+            "</dl></div>";
+        });
+        document.getElementById("sumGrid").innerHTML = html;
+        document.getElementById("jsonPre").textContent = JSON.stringify(p, null, 2);
+      }
+
+      /* ---------- JSON 내려받기 ---------- */
+      document.getElementById("downloadBtn").addEventListener("click", function () {
+        if (!lastPayload) return;
+        var blob = new Blob([JSON.stringify(lastPayload, null, 2)], { type: "application/json" });
+        var url = URL.createObjectURL(blob);
+        var a = document.createElement("a");
+        a.href = url;
+        a.download = "human-cohort-response-" +
+          new Date().toISOString().replace(/[:.]/g, "-") + ".json";
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+      });
+
+      /* ---------- 다시 하기 ---------- */
+      document.getElementById("restartBtn").addEventListener("click", function () {
+        resetSession();
+        lastPayload = null;
+        TEXT_QUESTIONS.forEach(function (qid) {
+          document.getElementById(qid).value = "";
+          document.querySelector('[data-count="' + qid + '"]').textContent = "0자";
+        });
+        CHOICE_QUESTIONS.forEach(function (qid) {
+          document.querySelectorAll('input[name="' + qid + '"]').forEach(function (r) { r.checked = false; });
+        });
+        document.querySelectorAll(".q.invalid").forEach(function (c) { c.classList.remove("invalid"); });
+        consentBox.checked = false;
+        startBtn.disabled = true;
+        copyMsg.textContent = "";
+        document.getElementById("sendStatus").hidden = true;
+        document.getElementById("retryBtn").hidden = true;
+        document.getElementById("resultScreen").hidden = true;
+        document.getElementById("consentScreen").hidden = false;
+        setStep(1);
+        window.scrollTo({ top: 0 });
+      });
+    </script>
+  </body>
+</html>
