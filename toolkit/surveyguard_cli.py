@@ -24,6 +24,7 @@ from pathlib import Path
 import re
 import sys
 from typing import Any
+import unicodedata
 
 # ---------------------------------------------------------------------------
 # 1. SG1 Token Codec (CRC-16/CCITT-FALSE)
@@ -809,7 +810,12 @@ def compute_cohort_homogeneity(
     prep: list[dict[str, Any]] = []
     buckets: dict[str, list[int]] = {}
     for idx, row in enumerate(rows):
-        field_norms = [HOMOG_NON_ALNUM_HANGUL_RE.sub("", str(row.get(c) or "").lower()) for c in text_cols]
+        field_norms = [
+            HOMOG_NON_ALNUM_HANGUL_RE.sub(
+                "", unicodedata.normalize("NFC", re.sub(r"[\u200b-\u200d\ufeff]", "", str(row.get(c) or ""))).lower()
+            )
+            for c in text_cols
+        ]
         comb_norm = "".join(field_norms)
         exempt = (
             len(comb_norm) < min_norm_chars

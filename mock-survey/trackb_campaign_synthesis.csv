@@ -1,0 +1,6 @@
+round_id,focus,control_fpr_pct,key_metric_name,key_metric_value,documented_limit
+TB-R1,"Hardened CUA DOM sanitization, AXTree leak & pure vision bounds",0.0,H1..H4 sanitizer collapse / B2+B4a pure-vision survival,H1..H4=0.0%; H3_AXTree=100.0%; B2_vision=93.33%,H1..H4=0% under sanitizer/vision; dom_adversarial B2=0% B4a=6.67%
+TB-R2,A11y/keyboard/mobile collateral safety & 5 counterfactual rejections,0.0,"B2 noun-echo & kbd (0,0) FPR reduction (trackb_45_diffs=0)",CF_TB1..5 collateral=100.0%->0.0%,CF_TB1..4 rejected; P12 full-stealth kbd+IME remains 0%
+TB-R3,15-platform & 72-survey survivability classification (Tier A/B/C),0.0,Public-72 deployability tiers & HTML escape human leak proof,platforms=15; public72 TierA=58/TierB=8/TierC=6,Tier A (80.56%) forbids raw B1 HTML; requires B2 + page-break B4a
+TB-R4,Track B + SG2.1-cand orthogonal ensemble on R2 escape boundaries,0.0,SG2.1 0%-escape rescue & non-destructive A/B restoration,t3b_dom=100.0%; t3b_vis=100.0%; t3b_adv_3g=80.0%; AB_A=33.33%->50.0%,TB-P4 triple-evasion ceiling (dom_adv cross=46.67%; ct_para cross=6.67%)
+TB-R5,Short-text mode-collapse phase transition (k/N/min_chars/min_nbrs) & NFD parity,0.0,Single-vendor cluster phase threshold & NFD+ZW normalized parity,k2_nb1=100.0%; k3_nb2=0.0%; k5_nb2=80.0%; NFD_ZW=80.0%,paraphrase_k15=0.0% (TB-P5 multi-vendor & persona diversity escape)

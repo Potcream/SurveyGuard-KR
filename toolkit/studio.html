@@ -1248,7 +1248,11 @@
     if (!cols || !cols.length) return out;
     var buckets = {};
     var prep = rows.map(function (r, idx) {
-      var norms = cols.map(function (c) { return String(r[c] || '').toLowerCase().replace(/[^0-9a-z가-힣]+/g, ''); });
+      var norms = cols.map(function (c) {
+        var s = String(r[c] || '').replace(/[\u200b-\u200d\ufeff]/g, '');
+        if (s.normalize) s = s.normalize('NFC');
+        return s.toLowerCase().replace(/[^0-9a-z가-힣]+/g, '');
+      });
       var comb = norms.join('');
       var exempt = !completeFlags[idx] || comb.length < minChars || Object.prototype.hasOwnProperty.call(HOMOG_NON_ANSWERS, comb) ||
         norms.every(function (fn) { return !fn || Object.prototype.hasOwnProperty.call(HOMOG_NON_ANSWERS, fn) || fn.length <= 2; });
