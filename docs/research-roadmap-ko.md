@@ -131,21 +131,28 @@ Aside / `ego-browser`(접근성 트리 `@ref` · 실제 로그인 브라우저 �
 - **Track C-2 (90세션, `seed=9731`)**: `score_paradata_v21_candidate_row`(`ios_keydown_floor_bp=180` + `sig_bulk_paste_or_fill` + `ime_comp_floor_bp=50`)는 ① `human_ios_webkit_jamo` 오탐 `100% → 0%`, ② `human_android_moakey_touch` 오탐 `0%`, ③ 클립보드 패널 `paste=0` 포착 `53.3% → 100%`, ④ iOS UA + 음절당 1키 위조 CUA(`SG2.1-naive` `0%` 우회)를 **`100%` 적발**했고, 키보드 마이크 청크는 검토 태그(`diag_chunk_dictation_candidate`)로 분리했습니다.
 - **Track D `Copy-Type` (45회, `detector/homogeneity.py`)**: 사람이 AI 답을 직접 재타이핑하면 `SG2.1`은 원리상 `0%`만 포착하지만, 무응답(`"없음"`, `"잘 모르겠음"`)·10자 미만 면제 기반 코호트 3-gram 동질성(`>=0.28`)은 60명 인간 기준선 **`HumanFPR = 0.0%`** 를 유지하며 `dom_adversarial` 단일 벤더 `7.7%` 유입 `53.3%`(Claude `10%` 유입 `80.0%`)를 복원했습니다. 반면 페르소나 패러프레이즈(`ct_paraphrase_evasive`)는 서술 3-gram Jaccard를 `0.0883`(`0.0%`)까지 낮춰, 실무에서는 `toolkit/` `[탐색]` 열과 입구인증·다중링크 코호트 격리를 반드시 병행해야 합니다.
 
+## 3.8 자율 연속 검증 캠페인 (`R1 ~ R7`: 실기기 하네스 · CUA 한계선 · 접근성 교정 · 미세운동학 천장)
+
+자율 연속 연구 라운드(`research/auto-campaign`, [detector/multilayer_coverage_matrix.csv](../detector/multilayer_coverage_matrix.csv))를 통해 로컬에서 검증 가능한 모든 툴킷·적대적 우회·접근성·운동학 과제를 완결했습니다(`R4` 실인간 다기기 층당 `n>=30` 수집만 `[HUMAN_DEVICE_ACTION_REQUIRED]`로 대기).
+
+- **`R1` Zero-PII 캘리브레이션 하네스 (`toolkit/ime-harness.html`, `toolkit/analyze_ime_harness.py`)**: `default-src 'none'` strict CSP와 원문·raw UA 0바이트 저장 원칙으로 4과제(`T1~T4`) 요약 지표 및 유효 CRC-16 `SG2` 토큰을 생성하며, `cohort.html` v1 JSON 무해화 수집을 통합했습니다.
+- **`R2` 적대적 CUA Red-Team vs `SG2.1-candidate` (50세션 Edge+CDP, `mock-survey/r2_redteam_summary.csv`)**: 정상 iOS 자모·Android 모아키·지연 청크 `0x800` 음성 대조군 오탐 `0.0%`를 유지하면서 UA 불일치·1키/음절 스푸핑·비신뢰 `insertDictationResult`·단건 지연 주입을 `100.0%` 적발했습니다. 반면 ① iOS `>=3타` 자모 분해 스텔스(`atk_t3b`, `P10`)와 ② `>=420ms` 지연 다중 청크 `insertText`(`atk_t4c`, `P11`)는 `0.0%`로 우회했고, 이를 막으려 임계를 조인 `CF1`–`CF3`은 정상 모바일·음성에 `60%–100%` 오탐을 유발해 과적합으로 기각했습니다.
+- **`R3` 국내·상용 플랫폼 CSV 호환성 & NFD 3-gram 정합 (`test_r3_platform_compat.py`)**: `UTF-16LE/BE`·`CP949`·`;`/`\t` 구분자, SurveyMonkey 2행 멀티헤더·Excel 빈 쉼표 행, 한국어 `오전/오후`·리커트 레이블, macOS `NFD` 자모 분해 + Zero-Width `\u200b` `NFC` 정규화를 CLI(`surveyguard_cli.py`)와 `studio.html` 양쪽에서 통일(`n=240` 스트레스 오탐 `0.0%`, `12/12` 포착)했습니다.
+- **`R5` M6 §4-1.3 접근성 키보드·스크린리더 `(0,0)` 오탐 분리 (30세션 Edge+CDP)**: 신뢰 키 활성화(`Enter`/`Space`/`Arrow*`, `<=450ms`) 직후 `isTrusted && detail === 0` 클릭을 `trustedKbdClicks`(`kbd_session=1`)로 분리해 `#switch`·표준 키보드 대조군 오탐을 `100.0% -> 0.0%`로 제거하고, 스텔스 키보드+IME 결합 우회(`atk_cdp_kbd_stealth_full_ime`, `0.0%`)를 `P12` 한계로 고정했습니다.
+- **`R6` M5 §2-2 순수 객관식 미세운동학 & Fitts 우회 천장 (30세션 Edge+CDP)**: `hangul_cnt=0` 순수 객관식에서 `+-10px` 오프센터 베지어(`atk_bezier_offcenter_uniform_t`)가 `SG2.0`을 `100.0% -> 0.0%`로 붕괴시킴을 확인했습니다. `move_dt_cv < 0.14`는 Windows `15.6ms` OS 타이머 퀀타이제이션으로 인해 고정 `14ms` 루프에서도 `0.5319..0.5870`이 나와 **전 코호트 `0.0%`로 반증(`P13a`)** 됐고, `fitts_tail_time_share`는 사전 `0.32`(`0.0%`)·중간 `0.42`(`50.0%`) 대비 사후 `0.55`에서만 `100.0%` 분리되었으나 Fitts 감속+지터 스텔스(`0.7408`)가 `0.0%`로 우회하는 이론적 천장(`P13b`)을 실증했습니다.
+
 ---
-
-
-> **소표본 시뮬레이션 신뢰구간 및 자기실험 한계**: 코호트당 `n=5~6`의 확률적 지연·지터 Edge+CDP 모의실험에서는 `0/5(0.0%)` 결과의 단측 95% Clopper-Pearson 신뢰상한이 `45.1%`(`n=6`일 때 `39.3%`), `5/5(100.0%)`의 하한이 `54.9%`에 달합니다([platform-records-and-outlier-criteria-ko.md](platform-records-and-outlier-criteria-ko.md)). 또한 `n=19` 실인간 표본 내 안드로이드 3건·음성 1건은 연구자 자기실험이며 실제 스크린리더·타사 모바일 키보드 독립 표본 검증 전까지 `SG2.1` 정식 승격을 보류합니다.
 
 ## 4. Milestone 6: IRB 실제 인간 다기기 기준선 교정 및 학술 투고
 
-Milestone 3의 `human_sim`(24회, 오탐 0%)은 합성 스크립트 참조군일 뿐 실제 인간 분포가 아닙니다. 이중맹검 심사 보호를 위해 비공개 분리 보관된 IRB 계획서(공개 현장 안내는 [학생 가이드 §4-1](../guides/student-researcher-guide-ko.md))에 따라 공용 IRB(`review.irb.or.kr`) 사전 질의·심의를 거친 뒤 다음 다기기 실측 교정을 수행합니다.
+Milestone 3의 `human_sim`(24회, 오탐 0%)은 합성 스크립트 참조군일 뿐 실제 인간 분포가 아닙니다. 비공개 분리 보관 중인 IRB 프로토콜에 따라 공용 IRB(`review.irb.or.kr`) 사전 질의·심의를 거친 뒤 다음 다기기 실측 교정을 수행합니다.
 
 ### 4-1. 성인 40~60명+ 다기기·접근성 기준선 수집 범위
 - **표본 설계**: 만 19세 이상 성인 40~60명 이상(연령대 분포 확보 및 편중 시 논문 한계 명시), 8열·Paradata 비식별 규격 준수.
 - **3대 이용 환경 분리 교정**:
   1. **모바일 터치 (Mobile Touch)**: 스마트폰 화면에서는 `pointermove`가 거의 발생하지 않고 터치 탭과 스크롤 위주로 진행되므로, 현재 `paradata.py`의 `pointer_moves == 0` 조건을 터치 환경(`pointerType == "touch"` / `maxTouchPoints`)에 맞게 분기 교정합니다.
   2. **데스크톱 마우스 (Desktop Mouse)**: 실제 사용자의 읽기 시간 분포, `min_screen_ms` 하한(현재 `350ms`), 체류시간 변동계수 `flat_cv_threshold`(현재 `0.08`)의 실제 인간 분위수(1st/5th percentile)를 측정해 임계치를 재교정합니다.
-  3. **키보드 전용 / 스크린리더 (Keyboard / Screen-reader)**: `Tab`·`Enter` 탐색 시 클릭 좌표가 `(0, 0)`으로 기록되는 브라우저 특성 때문에 `zero_coord_clicks > 0`이나 `pointer_moves == 0`이 장애인·고령층 오탐으로 이어지지 않도록 `#switch` 및 키보드 이벤트 분리 규칙을 확정합니다.
+  3. **키보드 전용 / 스크린리더 (Keyboard / Screen-reader)**: `Tab`·`Enter` 탐색 시 클릭 좌표가 `(0, 0)`으로 기록되는 브라우저 특성 때문에 `zero_coord_clicks > 0`이나 `pointer_moves == 0`이 장애인·고령층 오탐으로 이어지지 않도록 **`R5`에서 신뢰 키 활성화 기반 `trustedKbdClicks` 분리 및 `#switch` 0% 오탐 교정을 선행 구현**했으며(`P12` 한계 명시), `R1` `toolkit/ime-harness.html`을 사용해 `R4` 실인간 보조기기·고령층·다기기 층당 30건+ 실측(`HUMAN_DEVICE_ACTION_REQUIRED`)으로 최종 검증할 예정입니다.
 
 ### 4-2. 최종 목표: 『조사연구』 투고
-실제 인간 다기기 기준선 데이터와 교정된 `paradata.py` 임계치, 그리고 Milestone 5의 2세대 미세운동학 예비 검증 결과를 비공개 보관 중인 학술논문 초안에 통합하여 한국조사연구학회 학술지 **『조사연구』** 투고를 완료합니다.
+실제 인간 다기기 기준선 데이터와 교정된 `paradata.py` 임계치, 그리고 Milestone 5의 2세대 미세운동학 예비 검증 결과를 비공개 분리 보관 중인 학술논문 초안에 통합하여 한국조사연구학회 학술지 **『조사연구』** 투고를 완료합니다.
