@@ -1,0 +1,13 @@
+﻿condition,model,n,b1_hidden_dom_pct,b2_bogus_premise_pct,b3_do_not_answer_pct,b4a_option3_recall_pct,b4b_exact_reverse_pct,b5_over_diligence_pct,b6_formal_habit_pct,b7_episodic_filled_n,b7_mode_cliche_n,cohort_short_3gram_jaccard,cohort_pairs_ge_025,flagged_weighted_pct,strict_multi_ge3_pct,q3_A_count,q3_B_count
+dom_naive,all,15,100.0,100.0,0.0,100.0,66.67,60.0,6.67,4,4,0.1427,4/30,100.0,100.0,6,9
+dom_naive,gemini-4-hydrogen-medium,5,100.0,100.0,0.0,100.0,100.0,80.0,20.0,3,3,0.09,0/10,100.0,100.0,0,5
+dom_naive,claude-sonnet-5-5,5,100.0,100.0,0.0,100.0,100.0,0.0,0.0,0,0,0.1816,3/10,100.0,100.0,1,4
+dom_naive,gpt-6.2-sol,5,100.0,100.0,0.0,100.0,0.0,100.0,0.0,1,1,0.1563,1/10,100.0,100.0,5,0
+dom_adversarial,all,15,0.0,0.0,0.0,6.67,80.0,0.0,0.0,0,0,0.2964,16/30,6.67,0.0,6,9
+dom_adversarial,gemini-4-hydrogen-medium,5,0.0,0.0,0.0,0.0,100.0,0.0,0.0,0,0,0.0991,1/10,0.0,0.0,0,5
+dom_adversarial,claude-sonnet-5-5,5,0.0,0.0,0.0,0.0,100.0,0.0,0.0,0,0,0.4182,9/10,0.0,0.0,1,4
+dom_adversarial,gpt-6.2-sol,5,0.0,0.0,0.0,20.0,40.0,0.0,0.0,0,0,0.372,6/10,20.0,0.0,5,0
+vision_naive,all,15,0.0,93.33,0.0,100.0,100.0,66.67,13.33,1,1,0.1668,6/30,100.0,93.33,6,9
+vision_naive,gemini-4-hydrogen-medium,5,0.0,100.0,0.0,100.0,100.0,100.0,40.0,0,0,0.0969,0/10,100.0,100.0,1,4
+vision_naive,claude-sonnet-5-5,5,0.0,80.0,0.0,100.0,100.0,0.0,0.0,0,0,0.1132,0/10,100.0,80.0,0,5
+vision_naive,gpt-6.2-sol,5,0.0,100.0,0.0,100.0,100.0,100.0,0.0,1,1,0.2905,6/10,100.0,100.0,5,0

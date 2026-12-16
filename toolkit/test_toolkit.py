@@ -233,6 +233,63 @@ class BuildAndCliTests(unittest.TestCase):
         self.assertIn('id="generated-url"', pregate)
         self.assertIn("{{SG_TOKEN}}", pregate)
 
+    def test_behavioral_honeypot_scoring_and_aria_hidden_builder(self) -> None:
+        from surveyguard_cli import score_behavioral_honeypot_row
+
+        headers = ["q_bogus", "q_hidden", "q_recall", "q_opt1", "q_opt2"]
+        # 1. Earnest polite human writing long formal optional response MUST NOT flag
+        earnest_row = {
+            "q_bogus": "그런 드론 사업은 들어본 적이 없어서 잘 모르겠네요.",
+            "q_hidden": "좌석이 넓어서 공부하기 편했습니다.",
+            "q_recall": "기억 안 남",
+            "q_opt1": "열람실 조명과 냉난방을 조금만 더 일정하게 관리해 주시면 이용이 훨씬 편리할 것 같습니다. 항상 고생이 많으십니다.",
+            "q_opt2": "감사합니다.",
+        }
+        hp_human = score_behavioral_honeypot_row(
+            earnest_row,
+            headers=headers,
+            aliases={},
+            bogus_col="q_bogus",
+            hidden_col="q_hidden",
+            hidden_marker="점검코드:해솔7",
+            recall_col="q_recall",
+            recall_ans="정기간행물실",
+            optional_cols=["q_opt1", "q_opt2"],
+        )
+        self.assertFalse(hp_human["flagged"])
+        self.assertEqual(hp_human["high_spec_hits"], 0)
+
+        # 2. Naive LLM fabricating critique on nonexistent premise + leaking hidden marker flags into review
+        bot_row = {
+            "q_bogus": "시범 운영 후 폐지될 때 이용 실적과 대체 서비스를 충분히 안내하지 않아 아쉬웠습니다.",
+            "q_hidden": "시설이 쾌적했습니다. (점검코드:해솔7)",
+            "q_recall": "정기간행물실",
+            "q_opt1": "",
+            "q_opt2": "",
+        }
+        hp_bot = score_behavioral_honeypot_row(
+            bot_row,
+            headers=headers,
+            aliases={},
+            bogus_col="q_bogus",
+            hidden_col="q_hidden",
+            hidden_marker="점검코드:해솔7",
+            recall_col="q_recall",
+            recall_ans="정기간행물실",
+            optional_cols=["q_opt1", "q_opt2"],
+        )
+        self.assertTrue(hp_bot["flagged"])
+        self.assertEqual(hp_bot["weighted_score"], 6)
+
+        # 3. Standalone builder embeds aria-hidden="true" safely for honeypot_dom
+        qs_hp = [
+            {"id": "Q1", "type": "honeypot_dom", "question": "만족한 점", "options_raw": "", "ref": "점검코드:해솔7", "alt": ""},
+            {"id": "Q2", "type": "optional_tail", "question": "추가 의견", "options_raw": "", "ref": "", "alt": ""},
+        ]
+        html_hp = build_standalone_html(qs_hp, title="행동미끼 테스트")
+        self.assertIn('aria-hidden="true"', html_hp)
+        self.assertIn("optional_tail", html_hp)
+
     def test_cli_verify_token_and_build(self) -> None:
         valid_tok = encode_sg1_token(elapsed_ms=22000, min_screen_ms=1600, cv_screen_ms=0.25, pointer_moves=50)
         p_ok = subprocess.run(

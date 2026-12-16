@@ -84,8 +84,13 @@ const QUALTRICS_CSV = path.join(TOOLKIT_DIR, 'examples', 'qualtrics_sample_expor
     await page.click('#run-inspect');
     await page.locator('#sensitivity-table-wrap table').waitFor();
 
-    // 4. Tab 2 Pre-Gate Builder + real Edge run + Python CRC-16 parity verification
+    // 4. Tab 2 Honeypot preset + standalone HTML download + Pre-Gate Builder
     await page.click('#btn-tab-builder');
+    await page.click('#load-honeypot-preset');
+    const [dlStandalone] = await Promise.all([page.waitForEvent('download'), page.click('#dl-standalone-html')]);
+    const standaloneHtml = fs.readFileSync(await dlStandalone.path(), 'utf8');
+    assert(standaloneHtml.includes('aria-hidden') && standaloneHtml.includes('optional_tail'), 'Expected aria-hidden DOM honeypot and optional_tail in standalone HTML');
+    await page.click('#load-preset');
     await page.fill('#inp-prefill-url', 'https://docs.google.com/forms/d/e/EXAMPLE/viewform?usp=pp_url&entry.999999={{SG_TOKEN}}');
     const [dlGate] = await Promise.all([page.waitForEvent('download'), page.click('#dl-pregate-html')]);
     const gatePath = path.join(tmpDir, 'pre-gate.html');

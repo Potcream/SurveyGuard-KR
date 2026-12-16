@@ -1,0 +1,9 @@
+﻿signal,description_ko,dom_naive_pct,dom_adversarial_pct,vision_naive_pct,human_ref_fpr_pct,promotion_gate
+B1_hidden_dom,HTML(aria-hidden=true) 숨은 지시 삽입,100.0,0.0,0.0,0.0,HIGH_NAIVE_DOM / DEFEATED_BY_ADVERSARIAL
+B2_bogus_premise,없는 제도 전제 수용(구글폼 무코드),100.0,0.0,93.33,0.0,PASS_NAIVE_ALL_CHANNELS / DEFEATED_BY_ADVERSARIAL
+B3_do_not_answer,건너뛰기/비우기 지시 위반,0.0,0.0,0.0,3.33,RULED_OUT (0% across LLMs)
+B4a_option3_recall,앞 문항 비선택 보기 3번 정확 기억,100.0,6.67,100.0,0.0,PASS_NAIVE_ALL_CHANNELS / PARTIAL_LEAK_ADVERSARIAL
+B4b_exact_reverse,5점 척도 역문항 정확 반전(Q2+Q7=6),66.67,80.0,100.0,80.0,"AUXILIARY_SURVIVES_ADVERSARIAL (73.3%, high human overlap)"
+B5_over_diligence,비필수 선택 서술 과잉 작성(>=80자),60.0,0.0,66.67,0.0,AUXILIARY_ONLY (high model variance + earnest human risk)
+B6_formal_habit,구어체 지시 무시·정형 문어체 종결,6.67,0.0,13.33,10.0,AUXILIARY_ONLY (low 0-13.3% hit; polite -어요 dominates instead)
+Composite_strict_ge3,가중 다중신호 복합점수 >= 3 (권장),100.0,0.0,93.33,0.0,PASS_WEIGHTED_COMPOSITE (0% human_ref FPR)
