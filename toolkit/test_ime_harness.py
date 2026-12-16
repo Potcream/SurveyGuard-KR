@@ -171,6 +171,36 @@ class ImeHarnessAnalyzerTests(unittest.TestCase):
         self.assertEqual(sc_ios["t3_sg21_cand_caught"], 1)
         self.assertEqual(sc_moa["t1_sg21_cand_flagged"], 0)
 
+    def test_load_harness_records_expands_directory(self) -> None:
+        tok = encode_sg2_token(
+            elapsed_ms=22000,
+            min_screen_ms=1800,
+            cv_screen_ms=0.22,
+            pointer_moves=0,
+            hangul_cnt=12,
+            ime_comp_bp=0,
+            hover_ms_med=0,
+            centroid_px_ds=65,
+            touch_session=True,
+            ime_bypass=True,
+        )
+        with tempfile.TemporaryDirectory() as td:
+            d = Path(td)
+            csv_p = d / "sample_ios.csv"
+            csv_p.write_text(
+                "\ufeffsession_id,platform_bucket,kbd_layout,ua_ios_webkit,touch_session,session_sg2_token,"
+                "t1_hangul_cnt,t1_ime_comp_bp,t1_keydown_total,t1_keydown_per_syl_bp,t1_input_events,"
+                "t1_paste_events,t1_beforeinput_paste,t1_bulk_no_kd,t1_voice_dictation_sg2,t2_skipped\n"
+                f"hm-dir-1,ios_webkit,2벌식,1,1,{tok},12,0,36,300,34,0,0,0,0,1\n",
+                encoding="utf-8",
+            )
+            recs = load_harness_records([d])
+            self.assertEqual(len(recs), 1)
+            self.assertEqual(recs[0]["session_id"], "hm-dir-1")
+            res = summarize_harness_records(recs, promotion_min_n=30)
+            self.assertEqual(res["total_records"], 1)
+            self.assertEqual(res["stratum_summary"][0]["t1_sg21_cand_fpr_pct"], 0.0)
+
 
 if __name__ == "__main__":
     unittest.main()

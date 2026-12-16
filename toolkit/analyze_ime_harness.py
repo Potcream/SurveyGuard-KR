@@ -158,10 +158,21 @@ def sanitize_cohort_json_payload(data: dict[str, Any], source_label: str = "coho
     }
 
 
+def _expand_input_paths(paths: list[Path]) -> list[Path]:
+    expanded: list[Path] = []
+    for p in paths:
+        if p.is_dir():
+            expanded.extend(sorted(p.glob("*.csv")))
+            expanded.extend(sorted(p.glob("*.json")))
+        else:
+            expanded.append(p)
+    return expanded
+
+
 def load_harness_records(paths: list[Path]) -> list[dict[str, Any]]:
     """Load ime-harness CSV files and/or sanitized human-cohort JSON files without retaining PII/raw text."""
     out: list[dict[str, Any]] = []
-    for p in paths:
+    for p in _expand_input_paths(paths):
         if p.suffix.lower() == ".json":
             obj = json.loads(p.read_text(encoding="utf-8"))
             items = obj if isinstance(obj, list) else [obj]

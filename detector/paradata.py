@@ -180,6 +180,7 @@ def score_paradata_v21_candidate_row(
     input_events = _as_int(row.get("input_events"))
     bulk_no_kd_fields = _as_int(row.get("bulk_no_kd_fields"))
     chunk_dictation_candidates = _as_int(row.get("chunk_dictation_candidates"))
+    dictation_trusted = _as_int(row.get("beforeinput_dictation_trusted"))
 
     raw_kd_bp = row.get("keydown_per_syl_bp")
     if raw_kd_bp not in (None, ""):
@@ -192,7 +193,12 @@ def score_paradata_v21_candidate_row(
     sig_bulk_paste_or_fill = int(
         paste_cnt > 0
         or bulk_no_kd_fields > 0
-        or (hangul_cnt >= bulk_paste_min_hangul and input_events <= 1 and keydown_total == 0)
+        or (
+            hangul_cnt >= bulk_paste_min_hangul
+            and input_events <= 1
+            and keydown_total == 0
+            and dictation_trusted == 0
+        )
     )
     ios_jamo_direct_ok = int(
         touch_session == 1

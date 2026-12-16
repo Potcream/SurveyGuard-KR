@@ -5,6 +5,7 @@ cd "$(dirname "$0")"
 python -B -m unittest discover -s toolkit -v
 node toolkit/test_studio.cjs
 node toolkit/test_ime_harness.cjs
+node mock-survey/test_r2_redteam.cjs
 python -B -m unittest discover -s benchmark -v
 python -B -m unittest discover -s benchmark/trackz -v
 python -B -m unittest discover -s benchmark/trackb -v
