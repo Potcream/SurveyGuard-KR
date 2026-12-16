@@ -12,7 +12,7 @@
 
 Python이나 코딩을 몰라도 **브라우저에서 아래 도구를 바로 열어** 내 설문 보호와 결과 CSV 민감도 검수를 끝낼 수 있습니다.
 
-- **무설치 올인원 웹 스튜디오**: [toolkit/studio.html](toolkit/studio.html) *(로컬 PC 브라우저 처리 · 외부 전송 0건 · `UTF-8`/`CP949`·Qualtrics 3행 헤더 지원 · `다지선다` + `리커트` 민감도 비교표 + 노코드 설문/사전 게이트 빌더)*
+- **무설치 올인원 웹 스튜디오**: [toolkit/studio.html](toolkit/studio.html) · [**브라우저 바로 체험 (GitHub Pages)**](https://potcream.github.io/SurveyGuard-KR/toolkit/studio.html) *(로컬 PC 브라우저 처리 · 외부 전송 0건 · 내장 예제 60건 원클릭 체험 · `UTF-8`/`CP949`·Qualtrics 3행 헤더 지원 · `다지선다` + `리커트` 민감도 비교표 + 노코드 설문/사전 게이트 빌더)*
 - **학생연구자용 10분 가이드 (구글폼 · 네이버폼 · 모아폼 · IRB · 논문 문구)**: [guides/student-researcher-guide-ko.md](guides/student-researcher-guide-ko.md)
 - **설문조사 업체 · 발주처 가이드 (Qualtrics · LimeSurvey 스니펫 · RFP · 납품 검수표)**: [guides/survey-agency-guide-ko.md](guides/survey-agency-guide-ko.md)
 - **공공기관 · 공공 GitLab 등록 안내 (공무원 3분 적용 · 제1-B조 무상 특례)**: [docs/public-gitlab-overview-ko.md](docs/public-gitlab-overview-ko.md)

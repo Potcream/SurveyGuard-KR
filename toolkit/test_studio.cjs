@@ -41,6 +41,12 @@ const QUALTRICS_CSV = path.join(TOOLKIT_DIR, 'examples', 'qualtrics_sample_expor
 
     await page.goto(STUDIO_URL);
 
+    // 0. Built-in 1-click sample CSV demo check (no file needed, zero external fetch)
+    await page.click('#load-sample-csv');
+    await page.locator('#sensitivity-table-wrap table').waitFor();
+    const demoSensText = await page.locator('#sensitivity-table-wrap').innerText();
+    assert(demoSensText.includes('전체 완료') && demoSensText.includes('검토 1+ 제외'), 'Expected 1-click demo sensitivity table');
+
     // 1. Google Forms CSV upload + diagnosis + downloads
     await page.setInputFiles('#csv-file', GF_CSV);
     await page.waitForFunction(() => !document.querySelector('#run-inspect').disabled);
