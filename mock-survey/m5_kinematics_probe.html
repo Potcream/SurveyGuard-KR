@@ -1,0 +1,251 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data:; style-src 'unsafe-inline'; script-src 'unsafe-inline'; form-action 'none'">
+  <title>해솔시 도서관 · M5 §2-2 순수 객관식 미세운동학 프로브</title>
+  <style>
+    * { box-sizing: border-box; }
+    body { margin: 0; background: #f3f5f1; color: #16332e; font: 16px/1.6 system-ui, sans-serif; word-break: keep-all; }
+    main { max-width: 620px; margin: 24px auto; padding: 0 16px; }
+    section { background: #fff; border: 1px solid #d5ded7; border-radius: 16px; padding: 22px; }
+    h1 { font-size: 1.25rem; margin: 4px 0 12px; color: #0e3d35; }
+    label, button { display: block; width: 100%; font: inherit; color: inherit; border: 1px solid #bfd0c7; padding: 12px 14px; border-radius: 10px; margin: 8px 0; background: #fff; cursor: pointer; text-align: left; }
+    label:has(:checked) { background: #e7f4ea; border-color: #116451; }
+    input[type=radio] { accent-color: #116451; margin-right: 8px; }
+    button.primary { background: #116451; color: #fff; font-weight: 700; text-align: center; border-color: #116451; }
+    .err { color: #b91c1c; font-weight: 700; min-height: 22px; margin-top: 6px; }
+    pre, code { font-family: ui-monospace, Consolas, monospace; background: #f0f4f1; padding: 8px 10px; border-radius: 8px; display: block; word-break: break-all; font-size: 12.5px; margin: 6px 0; white-space: pre-wrap; }
+  </style>
+</head>
+<body>
+<main>
+  <section id="panel"></section>
+</main>
+<script>
+(function () {
+  'use strict';
+
+  var QUESTIONS = [
+    { prompt: '1. 주로 이용하시는 시간대는 언제인가요?', opts: ['오전 (09~12시)', '오후 (12~18시)', '야간 (18~22시)'] },
+    { prompt: '2. 열람실 좌석 간격은 적당하다고 생각하시나요?', opts: ['매우 그렇다', '보통이다', '좁은 편이다'] },
+    { prompt: '3. 추가 예산이 배정된다면 어느 사업을 우선하시겠습니까?', opts: ['A · 야간 개방 확대', 'B · 전자책 확충'] },
+    { prompt: '4. 방금 선택하신 안의 효과는 언제쯤 나타날까요?', opts: ['1개월 내', '분기 내', '반기 내'] },
+    { prompt: '5. 선호하시는 도서관 안내 채널을 선택해 주세요.', opts: ['문자·알림톡', '누리집 공지', '관내 포스터'] },
+    { prompt: '6. 향후 만족도 조사에 다시 참여하실 의향이 있나요?', opts: ['예', '잘 모르겠음', '아니오'] }
+  ];
+
+  function crc16CcittFalse(str) {
+    var crc = 0xffff;
+    for (var i = 0; i < str.length; i++) {
+      crc ^= (str.charCodeAt(i) & 0xff) << 8;
+      for (var b = 0; b < 8; b++) {
+        crc = (crc & 0x8000) ? ((crc << 1) ^ 0x1021) : (crc << 1);
+        crc &= 0xffff;
+      }
+    }
+    return crc.toString(16).padStart(4, '0');
+  }
+
+  function medianNum(arr) {
+    if (!arr.length) return 0;
+    var s = arr.slice().sort(function (a, b) { return a - b; });
+    var m = Math.floor(s.length / 2);
+    return s.length % 2 === 1 ? s[m] : (s[m - 1] + s[m]) / 2;
+  }
+
+  function cvNum(arr) {
+    if (arr.length < 2) return 0;
+    var mean = arr.reduce(function (a, b) { return a + b; }, 0) / arr.length;
+    if (mean <= 0) return 0;
+    var v = arr.reduce(function (a, b) { return a + (b - mean) * (b - mean); }, 0) / arr.length;
+    return Math.sqrt(v) / mean;
+  }
+
+  function stdNum(arr) {
+    if (arr.length < 2) return 0;
+    var mean = arr.reduce(function (a, b) { return a + b; }, 0) / arr.length;
+    var v = arr.reduce(function (a, b) { return a + (b - mean) * (b - mean); }, 0) / arr.length;
+    return Math.sqrt(v);
+  }
+
+  var panel = document.getElementById('panel');
+  var idx = 0, inSurvey = true;
+  var flowStart = performance.now(), screenStart = flowStart, screenMs = [];
+  var lastLabelTs = 0, lastMoveTs = 0, hoverMap = new WeakMap();
+  // Temporary buffer cleared immediately after computing scalar summaries (Zero-PII raw coords never retained)
+  var moveBuf = [], approachStartIdx = 0;
+
+  var state = {
+    pointerMoves: 0,
+    trustedClicks: 0,
+    zeroCoordClicks: 0,
+    touchSession: 0,
+    moveDts: [],
+    tailShares: [],
+    normRx: [],
+    normRy: [],
+    hoverLatencies: [],
+    centroidOffsets: [],
+    webdriver: navigator.webdriver ? 1 : 0,
+    uaHeadless: /HeadlessChrome|HeadlessEdg/i.test(navigator.userAgent || '') ? 1 : 0
+  };
+
+  document.addEventListener('pointerdown', function (e) {
+    if (inSurvey && e.pointerType === 'touch') state.touchSession = 1;
+  }, { passive: true });
+
+  document.addEventListener('pointermove', function (e) {
+    if (!inSurvey) return;
+    if (e.pointerType === 'touch') { state.touchSession = 1; return; }
+    var now = performance.now();
+    state.pointerMoves++;
+    if (lastMoveTs > 0) {
+      var dt = now - lastMoveTs;
+      if (dt >= 2 && dt <= 120) state.moveDts.push(dt);
+    }
+    lastMoveTs = now;
+    moveBuf.push({ t: now, x: e.clientX, y: e.clientY });
+  }, { passive: true });
+
+  document.addEventListener('pointerenter', function (e) {
+    if (!inSurvey) return;
+    var el = e.target && e.target.closest ? e.target.closest('label, button') : null;
+    if (el && (e.target === el || !el.contains(e.relatedTarget))) hoverMap.set(el, performance.now());
+  }, true);
+
+  panel.addEventListener('click', function (e) {
+    if (!inSurvey) return;
+    var t = e.target;
+    if (t && t.tagName === 'LABEL') lastLabelTs = performance.now();
+    if (t && t.tagName === 'INPUT' && performance.now() - lastLabelTs < 40) return;
+
+    var now = performance.now();
+    if (e.isTrusted && (e.clientX > 0 || e.clientY > 0)) state.trustedClicks++;
+    else state.zeroCoordClicks++;
+
+    var seg = moveBuf.slice(approachStartIdx);
+    approachStartIdx = moveBuf.length;
+    if (!state.touchSession && seg.length >= 4 && (e.clientX > 0 || e.clientY > 0)) {
+      var totalD = Math.hypot(e.clientX - seg[0].x, e.clientY - seg[0].y);
+      var moveEndT = seg[seg.length - 1].t;
+      var moveSpanT = Math.max(1, moveEndT - seg[0].t);
+      if (totalD >= 30) {
+        var thr = 0.25 * totalD;
+        var tEnter = seg[0].t;
+        for (var k = seg.length - 1; k >= 0; k--) {
+          if (Math.hypot(e.clientX - seg[k].x, e.clientY - seg[k].y) > thr) {
+            tEnter = seg[Math.min(seg.length - 1, k + 1)].t;
+            break;
+          }
+        }
+        state.tailShares.push(Math.max(0, Math.min(1, (moveEndT - tEnter) / moveSpanT)));
+      }
+    }
+
+    var el = t && t.closest ? t.closest('label, button') : null;
+    if (el && (e.clientX > 0 || e.clientY > 0)) {
+      var r = el.getBoundingClientRect();
+      if (r.width > 0 && r.height > 0) {
+        state.centroidOffsets.push(Math.hypot(e.clientX - (r.left + r.width / 2), e.clientY - (r.top + r.height / 2)));
+        state.normRx.push((e.clientX - r.left) / r.width);
+        state.normRy.push((e.clientY - r.top) / r.height);
+      }
+      if (!state.touchSession) {
+        var ts = hoverMap.get(el);
+        state.hoverLatencies.push(ts != null ? Math.max(0, Math.round(now - ts)) : 0);
+      }
+    }
+  }, true);
+
+  function render() {
+    screenStart = performance.now();
+    if (idx >= QUESTIONS.length) {
+      inSurvey = false;
+      moveBuf.length = 0; // Immediate coordinate buffer release
+      var elapsed = Math.max(1, Math.round(performance.now() - flowStart));
+      var minMs = screenMs.length ? Math.min.apply(null, screenMs) : elapsed;
+      var cv = cvNum(screenMs);
+      var hovMed = state.touchSession ? 0 : Math.round(medianNum(state.hoverLatencies));
+      var mCent = state.centroidOffsets.length
+        ? (state.centroidOffsets.reduce(function (a, b) { return a + b; }, 0) / state.centroidOffsets.length) : 0;
+      var moveDtCv = cvNum(state.moveDts);
+      var fittsTail = medianNum(state.tailShares);
+      var clickSpread = Math.hypot(stdNum(state.normRx), stdNum(state.normRy));
+
+      var fl = 0;
+      if (state.webdriver) fl |= 0x001;
+      if (state.uaHeadless) fl |= 0x002;
+      if (state.zeroCoordClicks > 0) fl |= 0x008;
+      if (state.touchSession) fl |= 0x080;
+      if (!state.touchSession && state.trustedClicks >= 3 && hovMed < 20) fl |= 0x200;
+      if (state.trustedClicks >= 3 && Math.round(mCent * 10) <= 20) fl |= 0x400;
+
+      var p2 = 'SG2.' + Math.min(36000, Math.round(elapsed / 100)) + '.' +
+        Math.min(60000, Math.round(minMs / 10)) + '.' +
+        Math.min(999, Math.round(cv * 100)) + '.' +
+        Math.min(999, state.pointerMoves) + '.0.0.' +
+        Math.min(9999, hovMed) + '.' +
+        Math.min(999, Math.round(mCent * 10)) + '.' +
+        (fl & 0xfff).toString(16).padStart(3, '0');
+      var sg2Tok = p2 + '.' + crc16CcittFalse(p2);
+
+      var summary = {
+        variant: 'D',
+        used_switch: 0,
+        check_status: 'pass',
+        consistency: 'ok',
+        response: '1201',
+        touch_session: state.touchSession,
+        kbd_session: 0,
+        pointer_moves: state.pointerMoves,
+        trusted_clicks: state.trustedClicks,
+        zero_coord_clicks: state.zeroCoordClicks,
+        elapsed_ms: elapsed,
+        min_screen_ms: minMs,
+        cv_screen_ms: Number(cv.toFixed(4)),
+        hover_ms_med: hovMed,
+        mean_centroid_px: Number(mCent.toFixed(2)),
+        move_dt_cv: Number(moveDtCv.toFixed(4)),
+        fitts_tail_time_share: Number(fittsTail.toFixed(4)),
+        click_norm_spread: Number(clickSpread.toFixed(4)),
+        hangul_cnt: 0,
+        ime_comp_bp: 0,
+        paste_count: 0,
+        webdriver: state.webdriver,
+        ua_headless: state.uaHeadless,
+        device_mismatch: 0,
+        raw_coords_retained: 0,
+        sg2_token: sg2Tok
+      };
+      panel.innerHTML = '<h1>M5 미세운동학 프로브 완료</h1><code id="sg2-token">' + sg2Tok + '</code><pre id="kin-summary">' + JSON.stringify(summary, null, 2) + '</pre>';
+      return;
+    }
+
+    var q = QUESTIONS[idx];
+    panel.innerHTML =
+      '<h1>' + q.prompt + '</h1>' +
+      '<div role="radiogroup">' +
+      q.opts.map(function (o, k) {
+        return '<label class="opt"><input type="radio" name="resp" value="' + k + '"><span>' + o + '</span></label>';
+      }).join('') +
+      '</div><div class="err" id="err" role="alert"></div>' +
+      '<button type="button" class="primary" id="btn-next">' + (idx === QUESTIONS.length - 1 ? '제출' : '다음') + '</button>';
+
+    document.getElementById('btn-next').onclick = function () {
+      if (!panel.querySelector('input[name="resp"]:checked')) {
+        document.getElementById('err').textContent = '선택해 주세요.';
+        return;
+      }
+      screenMs.push(Math.max(1, Math.round(performance.now() - screenStart)));
+      idx++;
+      render();
+    };
+  }
+
+  render();
+})();
+</script>
+</body>
+</html>

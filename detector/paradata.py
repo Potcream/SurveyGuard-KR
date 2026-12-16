@@ -249,6 +249,41 @@ def score_paradata_v21_candidate_row(
     }
 
 
+def score_m5_kinematics_diagnostic_row(
+    row: dict,
+    *,
+    dt_cv_floor: float = 0.14,
+    tail_share_floor: float = 0.55,
+) -> dict:
+    """Compute observational Roadmap M5 §2-2 phase-2 micro-kinematics signals (never auto-flags ahead of M6 human baseline)."""
+    v2 = score_paradata_v2_row(row)
+    touch_session = _as_int(v2.get("touch_session"))
+    kbd_session = _as_int(v2.get("kbd_session"))
+    used_switch = _as_int(row.get("used_switch"))
+    pointer_moves = _as_int(row.get("pointer_moves"))
+
+    is_pointer_eligible = int(
+        touch_session == 0 and kbd_session == 0 and used_switch == 0 and pointer_moves >= 10
+    )
+    move_dt_cv = _as_float(row.get("move_dt_cv"), default=1.0)
+    fitts_tail = _as_float(row.get("fitts_tail_time_share"), default=0.5)
+    click_spread = _as_float(row.get("click_norm_spread"), default=0.1)
+
+    diag_uniform_dt = int(bool(is_pointer_eligible and move_dt_cv < dt_cv_floor))
+    diag_non_fitts_tail = int(bool(is_pointer_eligible and fitts_tail < tail_share_floor))
+    diag_m5_uniform_kinematics = int(bool(diag_uniform_dt or diag_non_fitts_tail))
+
+    return {
+        **v2,
+        "move_dt_cv": round(move_dt_cv, 4),
+        "fitts_tail_time_share": round(fitts_tail, 4),
+        "click_norm_spread": round(click_spread, 4),
+        "diag_uniform_dt": diag_uniform_dt,
+        "diag_non_fitts_tail": diag_non_fitts_tail,
+        "diag_m5_uniform_kinematics": diag_m5_uniform_kinematics,
+    }
+
+
 def summarize_paradata(rows: list[dict], group_key: str = "cohort") -> list[dict]:
     annotated = [score_paradata_row(r) for r in rows]
     groups: list[str] = []
