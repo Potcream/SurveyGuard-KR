@@ -118,8 +118,45 @@ const QUALTRICS_CSV = path.join(TOOLKIT_DIR, 'examples', 'qualtrics_sample_expor
     assert.equal(sg2Verify.flags.ime_bypass, true, 'Expected .fill() automation to trigger ime_bypass');
     await soloPage.close();
 
-    // Verify simulated voice dictation (insertDictationResult) exempts ime_bypass while paste remains flagged
-    const voicePage = await browser.newPage({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true });
+    // Verify untrusted JS spoof of insertDictationResult is rejected, while trusted delayed multi-syllable speech chunk is exempted
+    const spoofPage = await browser.newPage({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true });
+    spoofPage.on('pageerror', (e) => errors.push(`spoof pageerror: ${e.message}`));
+    await spoofPage.goto(pathToFileURL(soloPath).href);
+    await spoofPage.click('#btn-start');
+    for (let step = 0; step < 8; step++) {
+      const taCount = await spoofPage.locator('#txt-ans').count();
+      if (taCount > 0) {
+        if (step < 7) {
+          await spoofPage.evaluate(() => {
+            const ta = document.querySelector('#txt-ans');
+            ta.focus();
+            ta.value = '스크립트 위조 음성 입력 테스트입니다';
+            const ev = new InputEvent('input', { bubbles: true, data: '스크립트 위조 음성 입력 테스트입니다' });
+            Object.defineProperty(ev, 'inputType', { value: 'insertDictationResult' });
+            ta.dispatchEvent(ev);
+          });
+        }
+      } else {
+        await spoofPage.locator('input[type="radio"]').first().tap();
+      }
+      await spoofPage.click('#btn-next');
+    }
+    const spoofCsv = await (async () => {
+      const [dlCsvSpoof] = await Promise.all([spoofPage.waitForEvent('download'), spoofPage.click('#btn-dl')]);
+      return fs.readFileSync(await dlCsvSpoof.path(), 'utf8');
+    })();
+    const sg2Spoof = spoofCsv.match(/SG2\.[0-9a-fA-F.]+/);
+    assert(sg2Spoof, 'Expected SG2 token on spoof test');
+    const sg2SpoofDec = JSON.parse(execFileSync('python', ['-B', CLI_PY, 'verify-token', sg2Spoof[0]], { encoding: 'utf8' }));
+    assert.equal(sg2SpoofDec.valid, true);
+    assert.equal(sg2SpoofDec.flags.voice_dictation, false, 'Untrusted JS insertDictationResult spoof must NOT get voice exemption');
+    assert.equal(sg2SpoofDec.flags.ime_bypass, true);
+    await spoofPage.close();
+
+    // Verify trusted multi-syllable voice speech chunk via CDP after focus pause (>=350ms) exempts ime_bypass
+    const voiceCtx = await browser.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true });
+    const voicePage = await voiceCtx.newPage();
+    const voiceCdp = await voiceCtx.newCDPSession(voicePage);
     voicePage.on('pageerror', (e) => errors.push(`voice pageerror: ${e.message}`));
     await voicePage.goto(pathToFileURL(soloPath).href);
     await voicePage.click('#btn-start');
@@ -127,14 +164,9 @@ const QUALTRICS_CSV = path.join(TOOLKIT_DIR, 'examples', 'qualtrics_sample_expor
       const taCount = await voicePage.locator('#txt-ans').count();
       if (taCount > 0) {
         if (step < 7) {
-          await voicePage.evaluate(() => {
-            const ta = document.querySelector('#txt-ans');
-            ta.focus();
-            ta.value = '음성으로 입력한 도서관 의견입니다';
-            const ev = new InputEvent('input', { bubbles: true, data: '음성으로 입력한 도서관 의견입니다' });
-            Object.defineProperty(ev, 'inputType', { value: 'insertDictationResult' });
-            ta.dispatchEvent(ev);
-          });
+          await voicePage.locator('#txt-ans').tap();
+          await voicePage.waitForTimeout(420);
+          await voiceCdp.send('Input.insertText', { text: '도서관 시설이 조용해요' });
         }
       } else {
         await voicePage.locator('input[type="radio"]').first().tap();
@@ -150,9 +182,9 @@ const QUALTRICS_CSV = path.join(TOOLKIT_DIR, 'examples', 'qualtrics_sample_expor
     const sg2VoiceDec = JSON.parse(execFileSync('python', ['-B', CLI_PY, 'verify-token', sg2Voice[0]], { encoding: 'utf8' }));
     assert.equal(sg2VoiceDec.valid, true);
     assert.equal(sg2VoiceDec.flags.voice_dictation, true);
-    assert.equal(sg2VoiceDec.flags.ime_bypass, false, 'Voice dictation must NOT trigger ime_bypass');
+    assert.equal(sg2VoiceDec.flags.ime_bypass, false, 'Trusted voice chunk must NOT trigger ime_bypass');
     assert.equal(sg2VoiceDec.flags.paste_detected, false);
-    await voicePage.close();
+    await voiceCtx.close();
 
     // Verify paste event flags paste_detected in SG2
     const pastePage = await browser.newPage({ viewport: { width: 1280, height: 840 } });

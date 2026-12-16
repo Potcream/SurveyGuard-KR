@@ -200,7 +200,8 @@
       return;
     }
     if (it === 'insertDictationResult') {
-      meta.dictationChunks++;
+      if (e.isTrusted) meta.dictationChunks++;
+      else meta.programmaticInserts++;
       return;
     }
     var sinceFocus = lastTextFocusTs > 0 ? (performance.now() - lastTextFocusTs) : 9999;

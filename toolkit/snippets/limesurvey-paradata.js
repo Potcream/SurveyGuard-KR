@@ -260,7 +260,8 @@
       return;
     }
     if (it === 'insertDictationResult') {
-      state.dictationChunks = (state.dictationChunks || 0) + 1;
+      if (e.isTrusted) state.dictationChunks = (state.dictationChunks || 0) + 1;
+      else state.programmaticInserts = (state.programmaticInserts || 0) + 1;
       return;
     }
     var sinceFocus = lastTextFocusTs > 0 ? (performance.now() - lastTextFocusTs) : 9999;

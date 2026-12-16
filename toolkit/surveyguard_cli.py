@@ -1572,7 +1572,7 @@ document.addEventListener('input',e=>{
  const t=e.target;if(!t||(t.tagName!=='TEXTAREA'&&!(t.tagName==='INPUT'&&(!t.type||t.type==='text'))))return;
  const it=e.inputType||'';
  if(it==='insertFromPaste'){meta.pasteCount++;return;}
- if(it==='insertDictationResult'){meta.dictationChunks++;return;}
+ if(it==='insertDictationResult'){if(e.isTrusted)meta.dictationChunks++;else meta.programmaticInserts++;return;}
  const sinceFocus=lastTextFocusTs>0?(performance.now()-lastTextFocusTs):9999;
  const data=typeof e.data==='string'?e.data:'';
  const hm=data.match(/[가-힣]/g);const hLen=hm?hm.length:0;
