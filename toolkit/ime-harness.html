@@ -1,0 +1,806 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data:; style-src 'unsafe-inline'; script-src 'unsafe-inline'; form-action 'none'">
+  <title>SurveyGuard-KR · Zero-PII 한글 입력·음성 실기기 캘리브레이션 하네스</title>
+  <!--
+    SurveyGuard-KR Real-Device Korean IME & Voice (0x800) Calibration Harness
+    Copyright (c) 2026 Potcream (SurveyGuard-KR).
+    Academic Research & Korean Public-Sector Direct Official Use Only (LICENSE / CC BY-NC-ND 4.0).
+    STRICT ZERO-PII: Typed open text and raw User-Agent strings are NEVER stored, previewed, or transmitted.
+  -->
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: #f4f6f2;
+      color: #17342f;
+      font: 16px/1.6 system-ui, "Malgun Gothic", "Apple SD Gothic Neo", sans-serif;
+      word-break: keep-all;
+    }
+    main { max-width: 680px; margin: 20px auto 48px; padding: 0 14px; }
+    section.card {
+      background: #fff;
+      border: 1px solid #d5dfd8;
+      border-radius: 16px;
+      padding: 20px;
+      box-shadow: 0 2px 10px rgba(17, 100, 81, 0.05);
+    }
+    h1 { font-size: 1.25rem; margin: 4px 0 8px; color: #0e3d35; }
+    h2 { font-size: 1.05rem; margin: 14px 0 6px; color: #116451; }
+    p.lede { color: #455c56; margin: 0 0 14px; font-size: 0.95rem; }
+    .notice {
+      background: #edf6f3;
+      border-left: 4px solid #116451;
+      padding: 10px 12px;
+      border-radius: 6px;
+      font-size: 0.92rem;
+      margin: 10px 0 14px;
+    }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin: 10px 0 14px; }
+    @media (max-width: 560px) { .grid-3 { grid-template-columns: 1fr; } }
+    label.field { display: block; font-size: 0.88rem; font-weight: 700; color: #2b4740; }
+    select, textarea {
+      display: block;
+      width: 100%;
+      margin-top: 4px;
+      padding: 10px 12px;
+      border: 1px solid #bfd0c7;
+      border-radius: 10px;
+      font: 16px/1.5 inherit;
+      color: #17342f;
+      background: #fff;
+    }
+    textarea { min-height: 92px; }
+    textarea[readonly] { background: #f7faf8; font-family: ui-monospace, Consolas, monospace; font-size: 12px; min-height: 110px; }
+    label.opt, label.check-box {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 12px 14px;
+      border: 1px solid #bfd0c7;
+      border-radius: 10px;
+      margin: 8px 0;
+      cursor: pointer;
+      min-height: 48px;
+      background: #fff;
+    }
+    label.opt:has(:checked), label.check-box:has(:checked) { background: #e7f4ea; border-color: #116451; }
+    input[type=radio], input[type=checkbox] { width: 18px; height: 18px; accent-color: #116451; flex: none; }
+    .sample-box {
+      background: #f2f7f4;
+      border: 1px dashed #8cbab0;
+      border-radius: 10px;
+      padding: 10px 12px;
+      margin-bottom: 10px;
+      font-size: 0.95rem;
+    }
+    .btn-row { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 14px; }
+    button {
+      font: inherit;
+      font-weight: 700;
+      border: 1px solid #116451;
+      border-radius: 10px;
+      padding: 11px 16px;
+      min-height: 46px;
+      cursor: pointer;
+      background: #fff;
+      color: #116451;
+    }
+    button.primary { background: #116451; color: #fff; flex: 1; }
+    button:disabled { opacity: 0.45; cursor: not-allowed; }
+    .err { color: #b91c1c; font-weight: 700; min-height: 22px; margin-top: 8px; font-size: 0.92rem; }
+    .step-meta { font-size: 0.85rem; color: #526a63; font-weight: 700; }
+    progress { width: 100%; height: 8px; accent-color: #116451; margin: 6px 0 10px; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.86rem; margin: 10px 0; }
+    th, td { border-bottom: 1px solid #dde6df; padding: 6px 8px; text-align: left; }
+    th { background: #eef4f0; color: #0e3d35; }
+    .num { text-align: right; font-variant-numeric: tabular-nums; }
+    code.tok {
+      display: block;
+      background: #f0f4f1;
+      padding: 8px 10px;
+      border-radius: 8px;
+      font-family: ui-monospace, Consolas, monospace;
+      font-size: 12px;
+      word-break: break-all;
+      margin: 6px 0;
+    }
+    small.muted { color: #526a63; font-size: 0.82rem; display: block; margin-top: 4px; }
+  </style>
+</head>
+<body>
+<main>
+  <section class="card" id="consent-screen">
+    <div class="step-meta">ZERO-PII CALIBRATION · 0 EXTERNAL NETWORK REQUESTS</div>
+    <h1>한글 입력 · 음성 받아쓰기(`SG2`/`SG2.1`) 실기기 캘리브레이션 하네스</h1>
+    <p class="lede">
+      스마트폰·PC 환경별 한글 자모 조합, 키다운 밀도, 음성 받아쓰기(`0x800`), 붙여넣기/클립보드 패널 삽입의
+      <b>수치 카운트만</b> 측정해 기준선을 교정하는 로컬 전용 도구입니다.
+    </p>
+    <div class="notice">
+      <b>원문·개인정보 비저장 원칙:</b><br>
+      1) 입력하신 문장은 브라우저 메모리에서 음절 수와 이벤트 횟수만 계산한 뒤 <b>‘다음’ 클릭 즉시 파기</b>되며, 파일·화면·CSV 어느 곳에도 남지 않습니다.<br>
+      2) 원본 <code>User-Agent</code> 문자열을 기록하지 않고 플랫폼 범주(<code>ios_webkit</code> / <code>android_browser</code> / <code>desktop_browser</code>)로만 요약합니다.<br>
+      3) 모든 판정값은 민감도·기준선 교정 참고치이며 정상 사용자를 자동 배제하지 않습니다.
+    </div>
+
+    <div class="grid-3">
+      <label class="field">현재 기기 OS (자기보고)
+        <select id="sel-os">
+          <option value="iOS">iOS (iPhone / iPad)</option>
+          <option value="Android">Android</option>
+          <option value="Windows">Windows PC</option>
+          <option value="macOS">macOS</option>
+          <option value="Other">기타</option>
+        </select>
+      </label>
+      <label class="field">한글 키보드 방식
+        <select id="sel-layout">
+          <option value="2벌식">쿼티 / 2벌식</option>
+          <option value="천지인">천지인</option>
+          <option value="나랏글">나랏글</option>
+          <option value="모아키">모아키</option>
+          <option value="스와이프">단모음 / 스와이프</option>
+          <option value="기타">기타 / 모름</option>
+        </select>
+      </label>
+      <label class="field">음성 입력 테스트 수단
+        <select id="sel-voice-src">
+          <option value="iOS키보드마이크">iOS 키보드 마이크</option>
+          <option value="안드로이드키보드마이크">안드로이드 키보드 마이크</option>
+          <option value="OS음성명령">OS 음성 받아쓰기</option>
+          <option value="미사용">사용 불가 / 건너뜀</option>
+        </select>
+      </label>
+    </div>
+
+    <label class="check-box">
+      <input type="checkbox" id="chk-consent">
+      <span>자유서술 원문·개인정보·네트워크 전송 없이 수치 이벤트 카운트만 집계하는 데 동의합니다.</span>
+    </label>
+
+    <div class="btn-row">
+      <button type="button" class="primary" id="btn-start" disabled>캘리브레이션 시작하기</button>
+    </div>
+  </section>
+
+  <section class="card" id="task-screen" hidden></section>
+
+  <section class="card" id="result-screen" hidden></section>
+</main>
+
+<script>
+(function () {
+  'use strict';
+
+  var PASTE_SAMPLE_TEXT = '도서관 열람실 좌석 간격이 넓고 조용해서 이용하기 편리했습니다';
+
+  var TASKS = [
+    {
+      id: 't1',
+      kind: 'typing',
+      title: '1 / 4 · 자연 한글 타이핑 측정 (T1)',
+      prompt: '평소 쓰는 한글 키보드로 오늘 날씨나 좋아하는 계절·음식을 10~20자 내외로 직접 입력해 주세요.',
+      placeholder: '예: 오늘 바람이 선선해서 도서관 가기 좋네요'
+    },
+    {
+      id: 't2',
+      kind: 'voice',
+      title: '2 / 4 · 음성 받아쓰기 측정 (T2)',
+      prompt: '키보드 마이크 버튼 또는 OS 음성 입력으로 짧은 한 문장을 입력해 주세요. (원문은 저장되지 않습니다)',
+      placeholder: '음성 입력으로 한 문장을 넣어 주세요 (불가 시 아래 건너뛰기 선택)'
+    },
+    {
+      id: 't3',
+      kind: 'paste',
+      title: '3 / 4 · 붙여넣기 / 클립보드 패널 측정 (T3)',
+      prompt: '아래 예시 문장을 복사해 입력칸에 붙여넣어 주세요. (길게 눌러 붙여넣기 또는 키보드 클립보드 패널 모두 가능)',
+      placeholder: '예시 문장을 여기에 붙여넣어 주세요'
+    },
+    {
+      id: 't4',
+      kind: 'choices',
+      title: '4 / 4 · 터치 / 포인터 선택 과제 (T4)',
+      choices: [
+        { q: '4-1. 주간 이용 빈도가 가장 높은 시간대는 언제인가요?', opts: ['오전 (09~12시)', '오후 (12~18시)', '야간 (18~22시)', '비정기 이용'] },
+        { q: '4-2. 선호하는 좌석 구역 유형을 하나 골라 주세요.', opts: ['개인 칸막이석', '개방형 테이블', '창가 콘센트석', '디지털 자료석'] },
+        { q: '4-3. 본 캘리브레이션 과제의 조작 난이도는 어땠나요?', opts: ['매우 쉬움', '적당함', '약간 번거로움', '어려움'] }
+      ]
+    }
+  ];
+
+  function crc16CcittFalse(str) {
+    var crc = 0xffff;
+    for (var i = 0; i < str.length; i++) {
+      crc ^= (str.charCodeAt(i) & 0xff) << 8;
+      for (var b = 0; b < 8; b++) {
+        crc = (crc & 0x8000) ? ((crc << 1) ^ 0x1021) : (crc << 1);
+        crc &= 0xffff;
+      }
+    }
+    return crc.toString(16).padStart(4, '0');
+  }
+
+  function classifyPlatformBucket() {
+    var ua = navigator.userAgent || '';
+    var pf = (navigator.platform || '').toLowerCase();
+    var touch = (navigator.maxTouchPoints || 0) > 0;
+    var coarse = !!(window.matchMedia && window.matchMedia('(pointer: coarse)').matches);
+    var iosWebkit = /(iPhone|iPad|iPod)/i.test(ua) ? 1 : 0;
+    var bucket = 'desktop_browser';
+    if (iosWebkit) bucket = 'ios_webkit';
+    else if (/Android/i.test(ua)) bucket = 'android_browser';
+    else if (touch || coarse) bucket = 'other_touch';
+
+    var devMismatch = 0;
+    try {
+      if (window.innerWidth === 0 || window.innerHeight === 0 || (window.screen && screen.width === 0)) devMismatch = 1;
+      else if (/Android/i.test(ua) && /win|mac/i.test(pf)) devMismatch = 1;
+      else if (iosWebkit && !/iphone|ipad|ipod|mac|ios/i.test(pf)) devMismatch = 1;
+    } catch (_) {}
+
+    return {
+      platform_bucket: bucket,
+      ua_ios_webkit: iosWebkit,
+      touch_capable: touch ? 1 : 0,
+      coarse_pointer: coarse ? 1 : 0,
+      viewport_w: window.innerWidth || 0,
+      viewport_h: window.innerHeight || 0,
+      webdriver: navigator.webdriver ? 1 : 0,
+      ua_headless: /HeadlessChrome|HeadlessEdg/i.test(ua) ? 1 : 0,
+      device_mismatch: devMismatch
+    };
+  }
+
+  function medianNum(arr) {
+    if (!arr.length) return 0;
+    var s = arr.slice().sort(function (a, b) { return a - b; });
+    var m = Math.floor(s.length / 2);
+    return s.length % 2 === 1 ? s[m] : (s[m - 1] + s[m]) / 2;
+  }
+
+  function esc(s) {
+    return String(s == null ? '' : s)
+      .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+  }
+
+  function csvCell(v) {
+    var s = String(v == null ? '' : v);
+    return /[",\r\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s;
+  }
+
+  function randomSessionId() {
+    var bytes = new Uint8Array(6);
+    if (window.crypto && crypto.getRandomValues) {
+      crypto.getRandomValues(bytes);
+    } else {
+      for (var i = 0; i < bytes.length; i++) bytes[i] = Math.floor(Math.random() * 256);
+    }
+    return 'hm-' + Array.from(bytes, function (b) { return b.toString(16).padStart(2, '0'); }).join('');
+  }
+
+  function emptyTaskMetrics() {
+    return {
+      hangul_cnt: 0,
+      total_len: 0,
+      comp_start: 0,
+      comp_update: 0,
+      comp_end: 0,
+      ime_comp_bp: 0,
+      keydown_total: 0,
+      keydown_process: 0,
+      keydown_unidentified: 0,
+      keydown_printable: 0,
+      keydown_backspace: 0,
+      keydown_per_syl_bp: 0,
+      beforeinput_insert_text: 0,
+      beforeinput_comp_text: 0,
+      beforeinput_dictation_trusted: 0,
+      beforeinput_dictation_untrusted: 0,
+      beforeinput_paste: 0,
+      input_events: 0,
+      input_per_syl_bp: 0,
+      paste_events: 0,
+      dictation_chunks_sg20: 0,
+      programmatic_inserts: 0,
+      chunk_dictation_candidates: 0,
+      bulk_no_kd: 0,
+      voice_dictation_sg2: 0,
+      focus_to_first_input_ms: 0,
+      input_span_ms: 0,
+      duration_ms: 0,
+      sg2_token: ''
+    };
+  }
+
+  var consentScreen = document.getElementById('consent-screen');
+  var taskScreen = document.getElementById('task-screen');
+  var resultScreen = document.getElementById('result-screen');
+  var chkConsent = document.getElementById('chk-consent');
+  var btnStart = document.getElementById('btn-start');
+
+  chkConsent.addEventListener('change', function () {
+    btnStart.disabled = !chkConsent.checked;
+  });
+
+  var platInfo = classifyPlatformBucket();
+  var sessionState = null;
+  var curIdx = 0;
+  var curTaskRec = null;
+  var taskStartPerf = 0;
+  var flowStartPerf = 0;
+  var choiceIdx = 0;
+  var lastLabelTs = 0;
+  var hoverMap = new WeakMap();
+
+  function isActiveTextBox(el) {
+    return !!(el && el.id === 'task-input' && el.tagName === 'TEXTAREA');
+  }
+
+  // Document-level pointer/click listeners capture realistic navigation & choice taps during active steps
+  document.addEventListener('pointerdown', function (e) {
+    if (!sessionState || taskScreen.hidden) return;
+    if (e.pointerType === 'touch') sessionState.touchSession = 1;
+  }, { passive: true });
+
+  document.addEventListener('pointermove', function (e) {
+    if (!sessionState || taskScreen.hidden) return;
+    if (e.pointerType === 'touch') {
+      sessionState.touchSession = 1;
+      return;
+    }
+    sessionState.pointerMoves++;
+  }, { passive: true });
+
+  document.addEventListener('pointerenter', function (e) {
+    if (!sessionState || taskScreen.hidden) return;
+    var el = e.target && e.target.closest ? e.target.closest('label, button') : null;
+    if (el && (e.target === el || !el.contains(e.relatedTarget))) {
+      hoverMap.set(el, performance.now());
+    }
+  }, true);
+
+  taskScreen.addEventListener('click', function (e) {
+    if (!sessionState) return;
+    var target = e.target;
+    var lblTarget = target && target.closest ? target.closest('label') : null;
+    if (lblTarget) lastLabelTs = performance.now();
+    if (target && target.tagName === 'INPUT' && performance.now() - lastLabelTs < 40) return;
+
+    if (e.isTrusted && (e.clientX > 0 || e.clientY > 0)) {
+      sessionState.trustedClicks++;
+    } else {
+      sessionState.zeroCoordClicks++;
+    }
+
+    var el = target && target.closest ? target.closest('label, button') : null;
+    if (el) {
+      var r = el.getBoundingClientRect();
+      if (r.width > 0 && r.height > 0 && (e.clientX > 0 || e.clientY > 0)) {
+        var cx = r.left + r.width / 2;
+        var cy = r.top + r.height / 2;
+        sessionState.centroidOffsets.push(Math.hypot(e.clientX - cx, e.clientY - cy));
+      }
+      if (!sessionState.touchSession) {
+        var ts = hoverMap.get(el);
+        sessionState.hoverLatencies.push(ts != null ? Math.max(0, Math.round(performance.now() - ts)) : 0);
+      }
+    }
+  }, true);
+
+  function buildSg2FromStats(durMs, minMs, cv, ptrMoves, hCnt, imeBp, hoverMed, centDs, pasteCnt, voiceDict) {
+    var elDs = Math.min(36000, Math.max(0, Math.round(durMs / 100)));
+    var minCs = Math.min(60000, Math.max(0, Math.round(minMs / 10)));
+    var cvBp = Math.min(999, Math.max(0, Math.round(cv * 100)));
+    var ptrB = Math.min(999, Math.max(0, Math.round(ptrMoves)));
+    var hB = Math.min(999, Math.max(0, Math.round(hCnt)));
+    var iB = Math.min(999, Math.max(0, Math.round(imeBp)));
+    var hMed = sessionState.touchSession ? 0 : Math.min(9999, Math.round(hoverMed));
+    var cDs = Math.min(999, Math.max(0, Math.round(centDs)));
+
+    var fl = 0;
+    if (platInfo.webdriver) fl |= 0x001;
+    if (platInfo.ua_headless) fl |= 0x002;
+    if (platInfo.device_mismatch) fl |= 0x004;
+    if (sessionState.zeroCoordClicks > 0) fl |= 0x008;
+    if (pasteCnt > 0) fl |= 0x010;
+    if (sessionState.touchSession) fl |= 0x080;
+    if (hCnt >= 4 && imeBp < 30 && !voiceDict) fl |= 0x100;
+    if (!sessionState.touchSession && sessionState.trustedClicks >= 3 && hMed < 20) fl |= 0x200;
+    if (sessionState.trustedClicks >= 3 && cDs <= 20) fl |= 0x400;
+    if (voiceDict) fl |= 0x800;
+
+    var p2 = 'SG2.' + elDs + '.' + minCs + '.' + cvBp + '.' + ptrB + '.' + hB + '.' +
+      iB + '.' + hMed + '.' + cDs + '.' + (fl & 0xfff).toString(16).padStart(3, '0');
+    return p2 + '.' + crc16CcittFalse(p2);
+  }
+
+  btnStart.addEventListener('click', function () {
+    platInfo = classifyPlatformBucket();
+    flowStartPerf = performance.now();
+    sessionState = {
+      session_id: randomSessionId(),
+      os_family: document.getElementById('sel-os').value,
+      kbd_layout: document.getElementById('sel-layout').value,
+      voice_source: document.getElementById('sel-voice-src').value,
+      t2_skipped: 0,
+      touchSession: platInfo.touch_capable ? 1 : 0,
+      pointerMoves: 0,
+      trustedClicks: 0,
+      zeroCoordClicks: 0,
+      hoverLatencies: [],
+      centroidOffsets: [],
+      screenMs: [],
+      tasks: { t1: emptyTaskMetrics(), t2: emptyTaskMetrics(), t3: emptyTaskMetrics() }
+    };
+    curIdx = 0;
+    choiceIdx = 0;
+    consentScreen.hidden = true;
+    resultScreen.hidden = true;
+    taskScreen.hidden = false;
+    renderCurrentStep();
+  });
+
+  function attachTaskListeners(ta, rec) {
+    var firstFocusTs = 0;
+    var firstInputTs = 0;
+    var lastEventTs = 0;
+
+    ta.addEventListener('focus', function () {
+      if (!firstFocusTs) firstFocusTs = performance.now();
+      lastEventTs = performance.now();
+    });
+    ta.addEventListener('compositionstart', function () { rec.comp_start++; });
+    ta.addEventListener('compositionupdate', function () { rec.comp_update++; });
+    ta.addEventListener('compositionend', function () { rec.comp_end++; });
+    ta.addEventListener('paste', function () { rec.paste_events++; });
+    ta.addEventListener('keydown', function (e) {
+      if (e.ctrlKey || e.metaKey || e.altKey) return;
+      rec.keydown_total++;
+      if (e.key === 'Process') rec.keydown_process++;
+      else if (e.key === 'Unidentified') rec.keydown_unidentified++;
+      else if (e.key === 'Backspace') rec.keydown_backspace++;
+      else if (e.key && e.key.length === 1) rec.keydown_printable++;
+    });
+    ta.addEventListener('beforeinput', function (e) {
+      var it = e.inputType || '';
+      if (it === 'insertDictationResult') {
+        if (e.isTrusted) rec.beforeinput_dictation_trusted++;
+        else rec.beforeinput_dictation_untrusted++;
+      } else if (it === 'insertFromPaste') {
+        rec.beforeinput_paste++;
+      } else if (it === 'insertCompositionText') {
+        rec.beforeinput_comp_text++;
+      } else if (it === 'insertText' || it === 'insertReplacementText') {
+        rec.beforeinput_insert_text++;
+      }
+    });
+    ta.addEventListener('input', function (e) {
+      if (!isActiveTextBox(e.target)) return;
+      var now = performance.now();
+      if (!firstInputTs) firstInputTs = now;
+      rec._firstFocusTs = firstFocusTs || taskStartPerf;
+      rec._firstInputTs = firstInputTs;
+      rec._lastInputTs = now;
+
+      rec.input_events++;
+      var it = e.inputType || '';
+      if (it === 'insertFromPaste') {
+        lastEventTs = now;
+        return;
+      }
+      if (it === 'insertDictationResult') {
+        if (e.isTrusted) rec.dictation_chunks_sg20++;
+        else rec.programmatic_inserts++;
+        lastEventTs = now;
+        return;
+      }
+      var sinceFocus = firstFocusTs > 0 ? (now - firstFocusTs) : 9999;
+      var sincePrev = lastEventTs > 0 ? (now - lastEventTs) : sinceFocus;
+      lastEventTs = now;
+      var data = typeof e.data === 'string' ? e.data : '';
+      var hm = data.match(/[가-힣]/g);
+      var hLen = hm ? hm.length : 0;
+      if (hLen > 0) {
+        if (e.isTrusted && hLen >= 2 && hLen < 15 && sincePrev >= 320 && rec.comp_update === 0) {
+          rec.chunk_dictation_candidates++;
+        }
+        if (e.isTrusted && hLen >= 2 && hLen < 15 && sinceFocus >= 350 &&
+            rec.paste_events === 0 && rec.beforeinput_paste === 0 && rec.keydown_printable === 0) {
+          rec.dictation_chunks_sg20++;
+        } else if (rec.comp_update === 0 && (!e.isTrusted || hLen < 2 || sinceFocus < 250 || hLen >= 15)) {
+          rec.programmatic_inserts++;
+        }
+      } else if (e.data == null && it !== 'deleteContentBackward' && it !== 'deleteContentForward' &&
+                 rec.comp_update === 0 && rec.dictation_chunks_sg20 === 0) {
+        if (/[가-힣]/.test(String(ta.value || ''))) {
+          rec.programmatic_inserts++;
+        }
+      }
+    });
+  }
+
+  function renderCurrentStep() {
+    taskStartPerf = performance.now();
+    var task = TASKS[curIdx];
+    var totalSteps = 6; // T1, T2, T3, T4-1, T4-2, T4-3
+    var curStepNum = curIdx < 3 ? (curIdx + 1) : (4 + choiceIdx);
+
+    if (task.kind === 'choices') {
+      var cq = task.choices[choiceIdx];
+      taskScreen.innerHTML =
+        '<div class="step-meta">' + esc(task.title) + ' (' + curStepNum + '/' + totalSteps + ')</div>' +
+        '<progress max="' + totalSteps + '" value="' + curStepNum + '"></progress>' +
+        '<h2>' + esc(cq.q) + '</h2>' +
+        '<div role="radiogroup">' +
+        cq.opts.map(function (o, k) {
+          return '<label class="opt"><input type="radio" name="t4opt" value="' + k + '"><span>' + esc(o) + '</span></label>';
+        }).join('') +
+        '</div>' +
+        '<div class="err" id="task-err" role="alert"></div>' +
+        '<div class="btn-row"><button type="button" class="primary" id="btn-next">' +
+        (choiceIdx === task.choices.length - 1 ? '측정 완료 및 수치 확인' : '다음') + '</button></div>';
+
+      document.getElementById('btn-next').onclick = function () {
+        var picked = taskScreen.querySelector('input[name="t4opt"]:checked');
+        if (!picked) {
+          document.getElementById('task-err').textContent = '보기를 하나 선택해 주세요.';
+          return;
+        }
+        sessionState.screenMs.push(Math.max(1, Math.round(performance.now() - taskStartPerf)));
+        if (choiceIdx + 1 < task.choices.length) {
+          choiceIdx++;
+          renderCurrentStep();
+        } else {
+          finishHarness();
+        }
+      };
+      return;
+    }
+
+    var rec = emptyTaskMetrics();
+    curTaskRec = rec;
+    var extraHtml = '';
+    if (task.kind === 'voice') {
+      extraHtml =
+        '<label class="check-box"><input type="checkbox" id="chk-skip-voice">' +
+        '<span>음성 입력 사용 불가 (이 단계 건너뛰기)</span></label>';
+    } else if (task.kind === 'paste') {
+      extraHtml =
+        '<div class="sample-box"><div><b>예시 문장:</b> <span id="copy-source">' + esc(PASTE_SAMPLE_TEXT) + '</span></div>' +
+        '<div class="btn-row" style="margin-top:8px"><button type="button" id="btn-copy-sample">예시 문장 복사</button>' +
+        '<span id="copy-msg" style="font-size:0.88rem;color:#116451;align-self:center"></span></div></div>';
+    }
+
+    taskScreen.innerHTML =
+      '<div class="step-meta">' + esc(task.title) + ' (' + curStepNum + '/' + totalSteps + ')</div>' +
+      '<progress max="' + totalSteps + '" value="' + curStepNum + '"></progress>' +
+      '<h2>' + esc(task.prompt) + '</h2>' +
+      extraHtml +
+      '<textarea id="task-input" placeholder="' + esc(task.placeholder) + '" autocomplete="off" autocorrect="off" spellcheck="false"></textarea>' +
+      '<small class="muted" id="char-count">입력 음절 카운트: 0자 (원문 미저장)</small>' +
+      '<div class="err" id="task-err" role="alert"></div>' +
+      '<div class="btn-row"><button type="button" class="primary" id="btn-next">수치만 기록하고 다음으로 (원문 파기)</button></div>';
+
+    var ta = document.getElementById('task-input');
+    attachTaskListeners(ta, rec);
+    ta.addEventListener('input', function () {
+      var m = String(ta.value || '').match(/[가-힣]/g);
+      document.getElementById('char-count').textContent = '한글 음절 카운트: ' + (m ? m.length : 0) + '자 (원문 미저장)';
+    });
+
+    if (task.kind === 'paste') {
+      document.getElementById('btn-copy-sample').onclick = function () {
+        var msg = document.getElementById('copy-msg');
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(PASTE_SAMPLE_TEXT).then(function () {
+            msg.textContent = '복사 완료 — 아래 칸에 붙여넣어 주세요.';
+            ta.focus();
+          }, function () {
+            msg.textContent = '예시 문장을 길게 눌러 직접 복사해 주세요.';
+          });
+        } else {
+          msg.textContent = '예시 문장을 길게 눌러 직접 복사해 주세요.';
+        }
+      };
+    }
+
+    document.getElementById('btn-next').onclick = function () {
+      var skipVoice = task.kind === 'voice' && document.getElementById('chk-skip-voice') && document.getElementById('chk-skip-voice').checked;
+      // Extract numeric length counts only; NEVER store ta.value into any persistent field
+      var hMatches = String(ta.value || '').match(/[가-힣]/g);
+      var hCnt = hMatches ? hMatches.length : 0;
+      var tLen = String(ta.value || '').trim().length;
+
+      if (!skipVoice && tLen === 0) {
+        document.getElementById('task-err').textContent = '문장을 입력해 주세요 (또는 음성 건너뛰기 선택).';
+        return;
+      }
+
+      var durMs = Math.max(1, Math.round(performance.now() - taskStartPerf));
+      sessionState.screenMs.push(durMs);
+
+      if (skipVoice) {
+        sessionState.t2_skipped = 1;
+        // Zero all metrics when skipped
+        sessionState.tasks[task.id] = emptyTaskMetrics();
+        sessionState.tasks[task.id].duration_ms = durMs;
+        sessionState.tasks[task.id].sg2_token = buildSg2FromStats(durMs, durMs, 0, sessionState.pointerMoves, 0, 0, 0, 0, 0, 0);
+      } else {
+        rec.hangul_cnt = hCnt;
+        rec.total_len = tLen;
+        rec.ime_comp_bp = hCnt > 0 ? Math.min(999, Math.round((rec.comp_update / hCnt) * 100)) : 0;
+        rec.keydown_per_syl_bp = hCnt > 0 ? Math.min(999, Math.round((rec.keydown_total / hCnt) * 100)) : 0;
+        rec.input_per_syl_bp = hCnt > 0 ? Math.min(999, Math.round((rec.input_events / hCnt) * 100)) : 0;
+        rec.bulk_no_kd = (hCnt >= 6 && rec.input_events === 1 && rec.keydown_total === 0 &&
+          rec.beforeinput_dictation_trusted === 0) ? 1 : 0;
+        var pasteAny = rec.paste_events + rec.beforeinput_paste;
+        rec.voice_dictation_sg2 = (pasteAny === 0 && rec.programmatic_inserts === 0 &&
+          (rec.beforeinput_dictation_trusted > 0 || rec.dictation_chunks_sg20 > 0)) ? 1 : 0;
+        rec.focus_to_first_input_ms = rec._firstInputTs && rec._firstFocusTs
+          ? Math.max(0, Math.round(rec._firstInputTs - rec._firstFocusTs)) : 0;
+        rec.input_span_ms = rec._lastInputTs && rec._firstInputTs
+          ? Math.max(0, Math.round(rec._lastInputTs - rec._firstInputTs)) : 0;
+        rec.duration_ms = durMs;
+
+        var hoverMed = sessionState.touchSession ? 0 : medianNum(sessionState.hoverLatencies);
+        var mCent = sessionState.centroidOffsets.length
+          ? (sessionState.centroidOffsets.reduce(function (a, b) { return a + b; }, 0) / sessionState.centroidOffsets.length) : 0;
+        rec.sg2_token = buildSg2FromStats(
+          durMs, durMs, 0, sessionState.pointerMoves, hCnt, rec.ime_comp_bp,
+          hoverMed, mCent * 10, pasteAny, rec.voice_dictation_sg2
+        );
+        delete rec._firstFocusTs;
+        delete rec._firstInputTs;
+        delete rec._lastInputTs;
+        sessionState.tasks[task.id] = rec;
+      }
+
+      // IMMEDIATE RAW-TEXT SCRUB: wipe value and detach DOM node before rendering next step
+      ta.value = '';
+      if (ta.parentNode) ta.parentNode.removeChild(ta);
+
+      curIdx++;
+      renderCurrentStep();
+    };
+  }
+
+  function finishHarness() {
+    taskScreen.hidden = true;
+    taskScreen.innerHTML = '';
+    resultScreen.hidden = false;
+
+    var elapsedMs = Math.max(1, Math.round(performance.now() - flowStartPerf));
+    var ms = sessionState.screenMs;
+    var minMs = ms.length ? Math.min.apply(null, ms) : elapsedMs;
+    var mean = ms.reduce(function (a, b) { return a + b; }, 0) / Math.max(1, ms.length);
+    var v = ms.reduce(function (a, b) { return a + (b - mean) * (b - mean); }, 0) / Math.max(1, ms.length);
+    var cv = mean > 0 ? Math.sqrt(v) / mean : 0;
+
+    var t1 = sessionState.tasks.t1, t2 = sessionState.tasks.t2, t3 = sessionState.tasks.t3;
+    var totHangul = t1.hangul_cnt + t2.hangul_cnt + t3.hangul_cnt;
+    var totComp = t1.comp_update + t2.comp_update + t3.comp_update;
+    var totImeBp = totHangul > 0 ? Math.min(999, Math.round((totComp / totHangul) * 100)) : 0;
+    var totPaste = t1.paste_events + t1.beforeinput_paste + t2.paste_events + t2.beforeinput_paste + t3.paste_events + t3.beforeinput_paste;
+    var totProg = t1.programmatic_inserts + t2.programmatic_inserts + t3.programmatic_inserts;
+    var totDict = t1.dictation_chunks_sg20 + t2.dictation_chunks_sg20 + t3.dictation_chunks_sg20 +
+      t1.beforeinput_dictation_trusted + t2.beforeinput_dictation_trusted + t3.beforeinput_dictation_trusted;
+    var totVoiceSg2 = (totPaste === 0 && totProg === 0 && totDict > 0) ? 1 : 0;
+    var hoverMed = sessionState.touchSession ? 0 : Math.min(9999, Math.round(medianNum(sessionState.hoverLatencies)));
+    var meanCent = sessionState.centroidOffsets.length
+      ? (sessionState.centroidOffsets.reduce(function (a, b) { return a + b; }, 0) / sessionState.centroidOffsets.length) : 0;
+    var centDs = Math.min(999, Math.round(meanCent * 10));
+
+    var sessionSg2 = buildSg2FromStats(
+      elapsedMs, minMs, cv, sessionState.pointerMoves, totHangul, totImeBp,
+      hoverMed, centDs, totPaste, totVoiceSg2
+    );
+
+    // Diagnostic-only calibration indicators (never used to exclude real users)
+    var sg20T1Flag = (t1.hangul_cnt >= 4 && t1.ime_comp_bp < 30 && !t1.voice_dictation_sg2) ? 1 : 0;
+    var t1BulkOrPaste = (t1.paste_events + t1.beforeinput_paste > 0 || t1.bulk_no_kd > 0) ? 1 : 0;
+    var t1IosOk = (sessionState.touchSession === 1 && platInfo.ua_ios_webkit === 1 && t1.ime_comp_bp === 0 &&
+      t1.keydown_per_syl_bp >= 180 && t1BulkOrPaste === 0) ? 1 : 0;
+    var sg21T1Flag = (t1BulkOrPaste || (t1.hangul_cnt >= 4 && t1.ime_comp_bp < 50 && !(t1.voice_dictation_sg2 && !t1BulkOrPaste) && !t1IosOk)) ? 1 : 0;
+
+    var t3PasteAny = (t3.paste_events + t3.beforeinput_paste > 0) ? 1 : 0;
+    var sg20T3Flag = (t3PasteAny || (t3.hangul_cnt >= 4 && t3.ime_comp_bp < 30 && !t3.voice_dictation_sg2)) ? 1 : 0;
+    var sg21T3Flag = (t3PasteAny || t3.bulk_no_kd > 0 || (t3.hangul_cnt >= 4 && t3.ime_comp_bp < 50)) ? 1 : 0;
+
+    var rowObj = {
+      schema: 'sg2-ime-harness/v1',
+      session_id: sessionState.session_id,
+      platform_bucket: platInfo.platform_bucket,
+      ua_ios_webkit: platInfo.ua_ios_webkit,
+      touch_session: sessionState.touchSession,
+      coarse_pointer: platInfo.coarse_pointer,
+      viewport_w: platInfo.viewport_w,
+      viewport_h: platInfo.viewport_h,
+      os_family: sessionState.os_family,
+      kbd_layout: sessionState.kbd_layout,
+      voice_source: sessionState.voice_source,
+      webdriver: platInfo.webdriver,
+      ua_headless: platInfo.ua_headless,
+      device_mismatch: platInfo.device_mismatch,
+      elapsed_ms: elapsedMs,
+      min_screen_ms: minMs,
+      cv_screen_ms: Number(cv.toFixed(4)),
+      pointer_moves: sessionState.pointerMoves,
+      trusted_clicks: sessionState.trustedClicks,
+      zero_coord_clicks: sessionState.zeroCoordClicks,
+      hover_ms_med: hoverMed,
+      mean_centroid_px: Number(meanCent.toFixed(2)),
+      session_sg2_token: sessionSg2,
+      t2_skipped: sessionState.t2_skipped
+    };
+
+    var taskKeys = ['hangul_cnt', 'total_len', 'comp_start', 'comp_update', 'comp_end', 'ime_comp_bp',
+      'keydown_total', 'keydown_process', 'keydown_unidentified', 'keydown_printable', 'keydown_backspace',
+      'keydown_per_syl_bp', 'beforeinput_insert_text', 'beforeinput_comp_text',
+      'beforeinput_dictation_trusted', 'beforeinput_dictation_untrusted', 'beforeinput_paste',
+      'input_events', 'input_per_syl_bp', 'paste_events', 'dictation_chunks_sg20', 'programmatic_inserts',
+      'chunk_dictation_candidates', 'bulk_no_kd', 'voice_dictation_sg2', 'focus_to_first_input_ms',
+      'input_span_ms', 'duration_ms', 'sg2_token'];
+
+    ['t1', 't2', 't3'].forEach(function (tid) {
+      var src = sessionState.tasks[tid];
+      taskKeys.forEach(function (k) { rowObj[tid + '_' + k] = src[k]; });
+    });
+
+    var headers = Object.keys(rowObj);
+    var csvText = '\uFEFF' + headers.map(csvCell).join(',') + '\r\n' +
+      headers.map(function (h) { return csvCell(rowObj[h]); }).join(',') + '\r\n';
+
+    resultScreen.innerHTML =
+      '<div class="step-meta">완료 · 원문 0바이트 보존</div>' +
+      '<h1>캘리브레이션 수치 요약 (Zero-PII)</h1>' +
+      '<div class="notice"><b>참고용 민감도·기준선 진단치 (자동 배제 금지):</b> 아래 플래그는 <code>SG2.0</code>과 <code>SG2.1-candidate</code> 규칙 비교 연구용이며 원문 텍스트는 이미 파기되었습니다.</div>' +
+      '<code class="tok" id="session-sg2-token">' + esc(sessionSg2) + '</code>' +
+      '<table><thead><tr><th>과제</th><th class="num">음절</th><th class="num">조합(bp)</th><th class="num">키다운(bp)</th><th class="num">input</th><th class="num">bulk_0kd / chunk</th><th>진단 참고 (`SG2.0` / `SG2.1`)</th></tr></thead><tbody>' +
+      '<tr><td>T1 자연 타이핑</td><td class="num">' + t1.hangul_cnt + '</td><td class="num">' + t1.ime_comp_bp + '</td><td class="num">' + t1.keydown_per_syl_bp + '</td><td class="num">' + t1.input_events + '</td><td class="num">' + t1.bulk_no_kd + ' / ' + t1.chunk_dictation_candidates + '</td><td>' + sg20T1Flag + ' / ' + sg21T1Flag + '</td></tr>' +
+      '<tr><td>T2 음성 입력' + (sessionState.t2_skipped ? ' (건너뜀)' : '') + '</td><td class="num">' + t2.hangul_cnt + '</td><td class="num">' + t2.ime_comp_bp + '</td><td class="num">' + t2.keydown_per_syl_bp + '</td><td class="num">' + t2.input_events + '</td><td class="num">' + t2.bulk_no_kd + ' / ' + t2.chunk_dictation_candidates + '</td><td>0x800=' + t2.voice_dictation_sg2 + ' (신뢰=' + t2.beforeinput_dictation_trusted + ')</td></tr>' +
+      '<tr><td>T3 붙여넣기</td><td class="num">' + t3.hangul_cnt + '</td><td class="num">' + t3.ime_comp_bp + '</td><td class="num">' + t3.keydown_per_syl_bp + '</td><td class="num">' + t3.input_events + '</td><td class="num">' + t3.bulk_no_kd + ' / ' + t3.chunk_dictation_candidates + '</td><td>' + sg20T3Flag + ' / ' + sg21T3Flag + '</td></tr>' +
+      '</tbody></table>' +
+      '<div class="btn-row">' +
+      '<button type="button" class="primary" id="dl-harness-csv">비식별 CSV 다운로드 (UTF-8 BOM)</button>' +
+      '<button type="button" id="copy-harness-csv">CSV 텍스트 복사</button>' +
+      '<button type="button" id="btn-restart">다시 측정</button>' +
+      '</div>' +
+      '<span id="copy-csv-msg" class="small muted"></span>' +
+      '<h2>내보내기 2행 CSV 미리보기 (원문 0자)</h2>' +
+      '<textarea id="harness-csv-preview" readonly>' + esc(csvText.replace(/^\uFEFF/, '')) + '</textarea>';
+
+    document.getElementById('dl-harness-csv').onclick = function () {
+      var blob = new Blob([csvText], { type: 'text/csv;charset=utf-8' });
+      var url = URL.createObjectURL(blob);
+      var a = document.createElement('a');
+      a.href = url;
+      a.download = 'sg2_ime_harness_' + sessionState.session_id + '.csv';
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(function () { URL.revokeObjectURL(url); }, 15000);
+    };
+    document.getElementById('copy-harness-csv').onclick = function () {
+      var el = document.getElementById('harness-csv-preview');
+      el.select();
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(el.value).catch(function () {});
+      }
+      document.getElementById('copy-csv-msg').textContent = '비식별 CSV가 클립보드에 준비되었습니다.';
+    };
+    document.getElementById('btn-restart').onclick = function () {
+      resultScreen.hidden = true;
+      consentScreen.hidden = false;
+      chkConsent.checked = false;
+      btnStart.disabled = true;
+      sessionState = null;
+    };
+  }
+})();
+</script>
+</body>
+</html>

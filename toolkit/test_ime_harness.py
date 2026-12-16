@@ -1,0 +1,176 @@
+"""Unit tests for SurveyGuard-KR Zero-PII Korean IME & Voice calibration analyzer."""
+
+from __future__ import annotations
+
+import json
+from pathlib import Path
+import sys
+import tempfile
+import unittest
+
+TOOLKIT_DIR = Path(__file__).resolve().parent
+if str(TOOLKIT_DIR) not in sys.path:
+    sys.path.insert(0, str(TOOLKIT_DIR))
+
+from analyze_ime_harness import (  # noqa: E402
+    load_harness_records,
+    sanitize_cohort_json_payload,
+    score_harness_row,
+    summarize_harness_records,
+    write_harness_outputs,
+)
+from surveyguard_cli import encode_sg2_token  # noqa: E402
+
+
+class ImeHarnessAnalyzerTests(unittest.TestCase):
+    def test_sanitizes_cohort_v1_json_and_strips_raw_text_and_ua(self) -> None:
+        secret_q1 = "민감원문테스트김치찌개제육볶음"
+        secret_ua = "Mozilla/5.0 (iPhone; CPU iPhone OS 18_2 like Mac OS X) SecretTokenXYZ/9.9"
+        cohort_payload = {
+            "schema": "human-cohort-sample/v1",
+            "durationMs": 31200,
+            "touch_device": True,
+            "user_agent": secret_ua,
+            "device": {"userAgent": secret_ua, "touch": True},
+            "answers": {
+                "q1": secret_q1,
+                "q2": "여섯 일곱 여덟 아홉 열 복사테스트",
+                "q3": "가을 하늘이 맑아서 산책하기 좋아요",
+            },
+            "metrics": {
+                "q1": {
+                    "hangulSyllables": 15,
+                    "compositionUpdateCount": 0,
+                    "keydownCount": 51,
+                    "inputCount": 42,
+                    "pasteCount": 0,
+                    "insertFromPasteCount": 0,
+                    "dictationTrustedCount": 0,
+                },
+                "q2": {
+                    "hangulSyllables": 12,
+                    "compositionUpdateCount": 0,
+                    "keydownCount": 0,
+                    "inputCount": 1,
+                    "pasteCount": 0,
+                    "insertFromPasteCount": 0,
+                    "dictationTrustedCount": 0,
+                },
+                "q3": {
+                    "hangulSyllables": 14,
+                    "compositionUpdateCount": 0,
+                    "keydownCount": 7,
+                    "inputCount": 3,
+                    "pasteCount": 0,
+                    "insertFromPasteCount": 0,
+                    "dictationTrustedCount": 0,
+                },
+            },
+        }
+        san = sanitize_cohort_json_payload(cohort_payload, source_label="sample-ios")
+        serialized = json.dumps(san, ensure_ascii=False)
+        self.assertNotIn(secret_q1, serialized)
+        self.assertNotIn("김치찌개", serialized)
+        self.assertNotIn("SecretTokenXYZ", serialized)
+        self.assertEqual(san["platform_bucket"], "ios_webkit")
+        self.assertEqual(san["ua_ios_webkit"], 1)
+        self.assertEqual(san["t1_keydown_per_syl_bp"], 340)
+        self.assertEqual(san["t3_bulk_no_kd"], 1)
+        self.assertEqual(san["t2_chunk_dictation_candidates"], 1)
+
+        with tempfile.TemporaryDirectory() as td:
+            in_p = Path(td) / "cohort_sample.json"
+            in_p.write_text(json.dumps(cohort_payload, ensure_ascii=False), encoding="utf-8")
+            loaded = load_harness_records([in_p])
+            res = summarize_harness_records(loaded, promotion_min_n=30)
+            out_dir = Path(td) / "out"
+            paths = write_harness_outputs(res, out_dir)
+            for out_file in paths.values():
+                content = out_file.read_text(encoding="utf-8")
+                self.assertNotIn("김치찌개", content)
+                self.assertNotIn("SecretTokenXYZ", content)
+                self.assertNotIn("Mozilla/5.0", content)
+
+            srow = res["stratum_summary"][0]
+            self.assertEqual(srow["promotion_gate_status"], "HOLD_NEEDS_29_MORE")
+            self.assertEqual(srow["t1_sg20_fpr_pct"], 100.0)
+            self.assertEqual(srow["t1_sg21_cand_fpr_pct"], 0.0)
+            self.assertEqual(srow["t3_paste_sg20_catch_pct"], 100.0)
+            self.assertEqual(srow["t3_paste_sg21_cand_catch_pct"], 100.0)
+
+    def test_distinguishes_ios_jamo_moakey_clipboard_panel_and_trusted_voice(self) -> None:
+        tok_ok = encode_sg2_token(
+            elapsed_ms=26000,
+            min_screen_ms=2200,
+            cv_screen_ms=0.28,
+            pointer_moves=0,
+            hangul_cnt=20,
+            ime_comp_bp=0,
+            hover_ms_med=0,
+            centroid_px_ds=82,
+            touch_session=True,
+            ime_bypass=True,
+        )
+        ios_row = {
+            "session_id": "hm-ios-1",
+            "platform_bucket": "ios_webkit",
+            "kbd_layout": "나랏글",
+            "ua_ios_webkit": "1",
+            "touch_session": "1",
+            "session_sg2_token": tok_ok,
+            "t1_hangul_cnt": "16",
+            "t1_ime_comp_bp": "0",
+            "t1_keydown_total": "52",
+            "t1_keydown_per_syl_bp": "325",
+            "t1_input_events": "40",
+            "t1_paste_events": "0",
+            "t1_beforeinput_paste": "0",
+            "t1_bulk_no_kd": "0",
+            "t1_voice_dictation_sg2": "0",
+            "t2_skipped": "0",
+            "t2_hangul_cnt": "12",
+            "t2_ime_comp_bp": "0",
+            "t2_keydown_total": "0",
+            "t2_keydown_per_syl_bp": "0",
+            "t2_input_events": "2",
+            "t2_beforeinput_dictation_trusted": "1",
+            "t2_paste_events": "0",
+            "t2_beforeinput_paste": "0",
+            "t2_bulk_no_kd": "0",
+            "t2_voice_dictation_sg2": "1",
+            "t2_chunk_dictation_candidates": "1",
+            "t3_hangul_cnt": "12",
+            "t3_ime_comp_bp": "0",
+            "t3_keydown_total": "0",
+            "t3_keydown_per_syl_bp": "0",
+            "t3_input_events": "1",
+            "t3_beforeinput_dictation_trusted": "0",
+            "t3_paste_events": "0",
+            "t3_beforeinput_paste": "0",
+            "t3_bulk_no_kd": "1",
+            "t3_voice_dictation_sg2": "0",
+        }
+        moakey_row = {
+            **ios_row,
+            "session_id": "hm-moa-1",
+            "platform_bucket": "android_browser",
+            "kbd_layout": "모아키",
+            "ua_ios_webkit": "0",
+            "t1_ime_comp_bp": "114",
+            "t1_keydown_per_syl_bp": "105",
+        }
+        sc_ios = score_harness_row(ios_row)
+        sc_moa = score_harness_row(moakey_row)
+        self.assertEqual(sc_ios["session_token_status"], "valid")
+        self.assertEqual(sc_ios["t1_sg20_flagged"], 1)
+        self.assertEqual(sc_ios["t1_sg21_cand_flagged"], 0)
+        self.assertEqual(sc_ios["t1_ios_jamo_direct_ok"], 1)
+        self.assertEqual(sc_ios["t2_voice_0x800"], 1)
+        self.assertEqual(sc_ios["t2_sg21_cand_flagged"], 0)
+        self.assertEqual(sc_ios["t3_bulk_no_kd"], 1)
+        self.assertEqual(sc_ios["t3_sg21_cand_caught"], 1)
+        self.assertEqual(sc_moa["t1_sg21_cand_flagged"], 0)
+
+
+if __name__ == "__main__":
+    unittest.main()
