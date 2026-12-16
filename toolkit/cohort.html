@@ -661,9 +661,21 @@
           screen: { width: window.screen.width, height: window.screen.height }
         };
       }
+      // 배포 채널 구분용. 링크의 ?src= 값만 허용 목록으로 받아 기록한다.
+      // 출처는 자기보고라 위조 자체를 막지는 못하고, 채널별 분포 비교·오염 의심에만 쓴다.
+      function sourceTag() {
+        var allowed = ["friend", "threads", "geeknews", "gitlab", "public", "selftest"];
+        try {
+          var src = new URLSearchParams(window.location.search).get("src");
+          return allowed.indexOf(src) >= 0 ? src : "unknown";
+        } catch (e) {
+          return "unknown";
+        }
+      }
       function buildPayload() {
         var answers = {};
         var metrics = {};
+        var source = sourceTag();
         TEXT_QUESTIONS.forEach(function (qid) {
           var value = document.getElementById(qid).value;
           var r = records[qid];
@@ -696,6 +708,7 @@
           answers[qid] = checked ? checked.value : null;
           metrics[qid] = { clicks: records[qid].clicks.slice() };
         });
+        answers._source = source;
         var durationMs = session.startedAt && session.submittedAt
           ? new Date(session.submittedAt) - new Date(session.startedAt)
           : null;
@@ -718,6 +731,7 @@
           telemetry: metrics,
           click_positions: clickPositions,
           schema: "human-cohort-sample/v1",
+          source: source,
           consentedAt: session.consentedAt,
           startedAt: session.startedAt,
           submittedAt: session.submittedAt,
