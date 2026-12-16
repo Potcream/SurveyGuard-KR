@@ -1,0 +1,69 @@
+/**
+ * SurveyGuard-KR Human Cohort Google Apps Script Collector Example (Hardened)
+ *
+ * 1. Retire any previously exposed Web App deployment (Deploy -> Manage deployments -> Archive).
+ * 2. Set Script Properties (Project Settings -> Script Properties):
+ *    - TOKEN_VERIFIED : secret token shared only in direct / IRB-consented links
+ *    - TOKEN_PUBLIC   : optional public-channel token routed to quarantine tab
+ * 3. Deploy as a fresh Web App and pass #ep=<NEW_DEPLOYMENT_ID>&tk=<TOKEN> in cohort.html URL.
+ */
+
+const MAX_BODY_BYTES = 32768;
+const REQUIRED_ANSWERS = ["q1", "q2", "q3", "q4", "q5", "q6", "q7", "q8"];
+
+function jsonResp(obj) {
+  return ContentService
+    .createTextOutput(JSON.stringify(obj))
+    .setMimeType(ContentService.MimeType.JSON);
+}
+
+function doPost(e) {
+  try {
+    const raw = (e && e.postData && e.postData.contents) ? String(e.postData.contents) : "";
+    if (!raw || Utilities.newBlob(raw).getBytes().length > MAX_BODY_BYTES) {
+      return jsonResp({ ok: false, error: "payload_size_rejected" });
+    }
+
+    const payload = JSON.parse(raw);
+    if (!payload || payload.schema !== "human-cohort-sample/v1") {
+      return jsonResp({ ok: false, error: "invalid_schema" });
+    }
+    const answers = payload.answers || {};
+    for (let i = 0; i < REQUIRED_ANSWERS.length; i++) {
+      const k = REQUIRED_ANSWERS[i];
+      if (answers[k] == null || String(answers[k]).trim() === "") {
+        return jsonResp({ ok: false, error: "missing_required_answer" });
+      }
+    }
+
+    const props = PropertiesService.getScriptProperties();
+    const verifiedToken = props.getProperty("TOKEN_VERIFIED") || "";
+    const publicToken = props.getProperty("TOKEN_PUBLIC") || "";
+    const tok = String(payload.token || "").trim();
+
+    let targetSheetName = "";
+    if (verifiedToken && tok === verifiedToken) {
+      targetSheetName = "verified_cohort";
+    } else if (publicToken && tok === publicToken) {
+      targetSheetName = "public_quarantine";
+    } else {
+      return jsonResp({ ok: false, error: "unauthorized_token" });
+    }
+
+    const ss = SpreadsheetApp.getActiveSpreadsheet();
+    const sheet = ss.getSheetByName(targetSheetName) || ss.insertSheet(targetSheetName);
+    if (sheet.getLastRow() === 0) {
+      sheet.appendRow(["received_at", "source", "duration_ms", "touch_device", "payload_json"]);
+    }
+    sheet.appendRow([
+      new Date().toISOString(),
+      String(payload.source || "unknown"),
+      Number(payload.durationMs || 0),
+      Boolean(payload.touch_device),
+      raw,
+    ]);
+    return jsonResp({ ok: true, bucket: targetSheetName });
+  } catch (err) {
+    return jsonResp({ ok: false, error: "bad_request" });
+  }
+}

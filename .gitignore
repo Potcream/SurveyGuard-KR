@@ -10,3 +10,9 @@ __pycache__/
 benchmark/real/
 spreadsheet/custom.xlsx
 *.original.jsonl
+.private/
+.research/
+AGENTS.md
+mock-survey/*_raw.json
+mock-survey/driver_r*.cjs
+mock-survey/driver_tb*.cjs

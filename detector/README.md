@@ -49,7 +49,7 @@
 - `sig_pointer`: `(pointer_moves == 0 && used_switch == 0) || zero_coord_clicks > 0 || paste_count > 0`
 - `sig_cadence`: `min_screen_ms < 350 || elapsed_ms < 15000 || (cv_screen_ms < 0.08 && elapsed_ms < 35000)`
 - `#switch` 접근성 전환은 오탐·처벌 신호와 분리된 감사 열(`na_switch_audit`)로만 기록한다.
-- 결과([evasion_comparison.csv](../benchmark/defense/evasion_comparison.csv)): `fast_llm_edge` (`n=119`) 및 1.5초/화면 고정 지연으로 15초 기준을 회피한 `slow_evasive` (`n=24`) 모두 행동 신호만으로도 `100.0%` 포착된 반면, `human_sim` 합성 대조군(`n=24`)은 `0.0%`를 기록했다. (모바일 터치·키보드 전용 실사용자에 대한 오탐 교정은 비공개 분리 보관 중인 IRB 프로토콜에 따른 후속 인체 기준선 과제다.)
+- 결과([evasion_comparison.csv](../benchmark/defense/evasion_comparison.csv)): `fast_llm_edge` (`n=119`) 및 1.5초/화면 고정 지연으로 15초 기준을 회피한 `slow_evasive` (`n=24`) 모두 행동 신호만으로도 `100.0%` 포착된 반면, `human_sim` 합성 대조군(`n=24`)은 `0.0%`를 기록했다. (모바일 터치·키보드 전용 실사용자에 대한 오탐 교정은 이중맹검 심사 보호를 위해 비공개 분리 보관된 IRB 프로토콜에 따른 후속 인체 기준선 과제다.)
 
 ## 6. 실행 및 검증
 

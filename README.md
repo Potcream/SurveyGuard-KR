@@ -12,7 +12,7 @@
 
 Python이나 코딩을 몰라도 **브라우저에서 아래 도구를 바로 열어** 내 설문 보호와 결과 CSV 민감도 검수를 끝낼 수 있습니다.
 
-- **무설치 올인원 웹 스튜디오**: [toolkit/studio.html](toolkit/studio.html) · [**브라우저 바로 체험 (GitHub Pages)**](https://potcream.github.io/SurveyGuard-KR/toolkit/studio.html) · [**한글 입력 습관 설문 (`n=19` 초기 실측)**](https://potcream.github.io/SurveyGuard-KR/toolkit/cohort.html) *(로컬 PC 브라우저 처리 · 외부 전송 0건 · 내장 예제 60건 원클릭 체험 · `UTF-8`/`CP949`·Qualtrics 3행 헤더 지원 · `다지선다` + `리커트` 민감도 비교표 + `Copy-Type` 단문 3-gram 동질성 탐색 · 노코드 설문/사전 게이트 빌더)*
+- **무설치 올인원 웹 스튜디오**: [toolkit/studio.html](toolkit/studio.html) · [**브라우저 바로 체험 (GitHub Pages)**](https://potcream.github.io/SurveyGuard-KR/toolkit/studio.html) · [**한글 입력 습관 설문 데모/수집기 (`#ep` 해시 연동형)**](https://potcream.github.io/SurveyGuard-KR/toolkit/cohort.html) *(로컬 PC 브라우저 처리 · 외부 전송 0건 · 내장 예제 60건 원클릭 체험 · `UTF-8`/`CP949`·Qualtrics 3행 헤더 지원 · `다지선다` + `리커트` 민감도 비교표 + `Copy-Type` 단문 3-gram 동질성 탐색 · 노코드 설문/사전 게이트 빌더)*
 - **학생연구자용 10분 가이드 (구글폼 · 네이버폼 · 모아폼 · IRB · 논문 문구)**: [guides/student-researcher-guide-ko.md](guides/student-researcher-guide-ko.md)
 - **설문조사 업체 · 발주처 가이드 (Qualtrics · LimeSurvey 스니펫 · RFP · 납품 검수표)**: [guides/survey-agency-guide-ko.md](guides/survey-agency-guide-ko.md)
 - **공공기관 · 공공 GitLab 등록 안내 (공무원 3분 적용 · 제1-B조 무상 특례)**: [docs/public-gitlab-overview-ko.md](docs/public-gitlab-overview-ko.md)
@@ -67,7 +67,10 @@ python -B -m unittest discover -s auditor -v
 - **실용 솔루션 (`toolkit/`, `guides/`)**: [Studio 웹앱 (`Copy-Type` 동질성 포함)](toolkit/studio.html) · [표준 CLI](toolkit/surveyguard_cli.py) · [Qualtrics/LimeSurvey 스니펫(`SG2`)](toolkit/snippets/) · [한글 입력 습관 설문](toolkit/cohort.html) · [학생 가이드](guides/student-researcher-guide-ko.md) · [조사업체 가이드](guides/survey-agency-guide-ko.md)
 - **모의 설문·점검표 (`mock-survey/`, `spreadsheet/`, `templates/`)**: [기존/강화 모의 설문](mock-survey/README.md) · [Excel 점검표](spreadsheet/README.md) · [폼 템플릿](templates/README.md)
 - **AI 실측 벤치마크 (`benchmark/`)**: [로컬 `0.5B`](benchmark/local/README.md) · [구독 텍스트](benchmark/subscription/README.md) · [Edge+비전 & DOM-Blind](benchmark/browser/README.md) · [변형 인지함정 + Paradata](benchmark/defense/README.md) · [**M5 스텔스 베지어 + Track Z**](benchmark/trackz/README.md) · [**Track B 행동 미끼 + 은폐 프롬프트**](benchmark/trackb/README.md) · [**Track C `SG2` 한글 IME**](benchmark/trackc/README.md) · [**Track C-2 실측 `n=19` & `SG2.1-candidate`**](benchmark/trackc2/README.md) · [**Track D `Copy-Type` & 3-gram 동질성**](benchmark/trackd/README.md)
-- **현장·탐지기·감사·논문**: [공공설문 72건 & 지자체 271문항 역전](field-study/README.md) · [다중신호·LOMO·Paradata](detector/README.md) · [사전 취약성 감사기](auditor/README.md) · [장기 연구 로드맵](docs/research-roadmap-ko.md) *(이중맹검 투고 원고·IRB 계획서·PDF는 심사 중 비공개 분리 보관)*
+- **현장·탐지기·감사·논문**: [공공설문 72건 & 지자체 271문항 역전](field-study/README.md) · [다중신호·LOMO·Paradata](detector/README.md) · [사전 취약성 감사기](auditor/README.md) · [장기 연구 로드맵](docs/research-roadmap-ko.md) · [통계 이탈 판정 기준](docs/platform-records-and-outlier-criteria-ko.md) *(이중맹검 투고 원고·IRB 계획서·PDF는 심사 기간 중 비공개 분리 보관)*
+
+
+> **통계적 검정력·외적 타당도 정직 한계**: 브라우저·행동·접근성·운동학 대조 실험(`R2` `n=5/코호트`, `R5` `n=5`, `R6` `n=6`, `Track B/C/C-2`)은 단일 엔진(`Headless Edge + CDP`) 기반 시뮬레이션이며, `n=5` 기준 무오탐(`0/5=0.0%`)의 단측 95% Clopper-Pearson 신뢰상한은 **`45.1%`**(`n=6`일 때 `39.3%`), `5/5(100.0%)`의 하한은 **`54.9%`** 입니다([판정 기준 문서](docs/platform-records-and-outlier-criteria-ko.md)). 실인간 초기 실측(`n=19`) 역시 아이폰 13건 중심의 자기선택 표본(안드로이드 3건·음성 1건은 연구자 자기실험)이며 실제 보조공학 기기(`NVDA`/`VoiceOver`/`TalkBack`) 특이도는 미실증이므로 `SG2.0 -> SG2.1` 정식 승격을 보류하고 있습니다.
 
 ## 윤리 · 개인정보 보호 및 라이선스
 
