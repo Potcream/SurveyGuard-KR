@@ -1054,6 +1054,7 @@ def inspect_survey_rows(
         zero_coord_click = _as_bool_flag(row.get("sg_zero_coord_clicks") or row.get("zero_coord_clicks"))
         paste_detected = _as_bool_flag(row.get("sg_paste_count") or row.get("paste_count"))
         touch_session = _as_bool_flag(row.get("sg_touch_session") or row.get("touch_session"))
+        kbd_session = _as_bool_flag(row.get("sg_kbd_session") or row.get("kbd_session"))
         voice_dictation = _as_bool_flag(row.get("sg_voice_dictation") or row.get("voice_dictation"))
         ime_bypass = False
         instant_click = False
@@ -1135,7 +1136,7 @@ def inspect_survey_rows(
             signals.append("cadence_flat")
 
         # 6. Pointer, Paste & SG2 Physical/Korean IME
-        if (pointer_moves is not None and pointer_moves == 0 and not used_switch and not touch_session) or zero_coord_click:
+        if (pointer_moves is not None and pointer_moves == 0 and not used_switch and not touch_session and not kbd_session) or zero_coord_click:
             signals.append("pointer_anomaly")
         if paste_detected:
             signals.append("paste_detected")
@@ -1772,21 +1773,25 @@ const data=JSON.parse(document.querySelector('#survey-data').textContent);
 const panel=document.querySelector('#panel');
 const qs=data.questions;
 let idx=0,answers=new Array(qs.length).fill(''),screenMs=new Array(qs.length).fill(0);
-let altUsed={},inSurvey=false,flowStart=0,screenStart=0,startedIso='',lastLabelTs=0,lastTextFocusTs=0,hoverMap=new WeakMap();
-let meta={pointerMoves:0,trustedClicks:0,zeroCoordClicks:0,pasteCount:0,compUpdates:0,touchSession:0,dictationChunks:0,programmaticInserts:0,keydownPrintable:0,keydownTotal:0,inputEvents:0,bulkNoKdFields:0,hoverLatencies:[],centroidOffsets:[],webdriver:navigator.webdriver?1:0,uaHeadless:/HeadlessChrome|HeadlessEdg/i.test(navigator.userAgent||'')?1:0,deviceMismatch:detectDeviceMismatch()};
+let altUsed={},inSurvey=false,flowStart=0,screenStart=0,startedIso='',lastLabelTs=0,lastTextFocusTs=0,lastTrustedKbdTs=0,hoverMap=new WeakMap();
+let meta={pointerMoves:0,trustedClicks:0,trustedKbdClicks:0,zeroCoordClicks:0,pasteCount:0,compUpdates:0,touchSession:0,dictationChunks:0,programmaticInserts:0,keydownPrintable:0,keydownTotal:0,inputEvents:0,bulkNoKdFields:0,hoverLatencies:[],centroidOffsets:[],webdriver:navigator.webdriver?1:0,uaHeadless:/HeadlessChrome|HeadlessEdg/i.test(navigator.userAgent||'')?1:0,deviceMismatch:detectDeviceMismatch()};
+const isKbdActKey=k=>(k==='Enter'||k===' '||k==='Spacebar'||/^Arrow/.test(k||''));
 const isTxtBox=el=>!!(el&&(el.tagName==='TEXTAREA'||(el.tagName==='INPUT'&&(!el.type||el.type==='text'))));
 let curFieldStat=null;
 function medianArr(a){if(!a.length)return 0;const s=[...a].sort((x,y)=>x-y),m=Math.floor(s.length/2);return s.length%2===1?s[m]:(s[m-1]+s[m])/2;}
 
 const kstIso=()=>new Date(Date.now()+32400000).toISOString().slice(0,19)+'+09:00';
 document.addEventListener('focusin',e=>{if(inSurvey&&isTxtBox(e.target)){lastTextFocusTs=performance.now();curFieldStat={el:e.target,kd:0,inp:0};}},true);
-document.addEventListener('keydown',e=>{if(inSurvey&&isTxtBox(e.target)&&!e.ctrlKey&&!e.metaKey&&!e.altKey){meta.keydownTotal++;if(curFieldStat&&curFieldStat.el===e.target)curFieldStat.kd++;}if(inSurvey&&!e.ctrlKey&&!e.metaKey&&!e.altKey&&e.key&&e.key.length===1)meta.keydownPrintable++;},true);
+document.addEventListener('keydown',e=>{if(inSurvey&&e.isTrusted&&isKbdActKey(e.key))lastTrustedKbdTs=performance.now();if(inSurvey&&isTxtBox(e.target)&&!e.ctrlKey&&!e.metaKey&&!e.altKey){meta.keydownTotal++;if(curFieldStat&&curFieldStat.el===e.target)curFieldStat.kd++;}if(inSurvey&&!e.ctrlKey&&!e.metaKey&&!e.altKey&&e.key&&e.key.length===1)meta.keydownPrintable++;},true);
+document.addEventListener('keyup',e=>{if(inSurvey&&e.isTrusted&&isKbdActKey(e.key))lastTrustedKbdTs=performance.now();},true);
 document.addEventListener('pointerdown',e=>{if(inSurvey&&e.pointerType==='touch')meta.touchSession=1;},{passive:true});
 document.addEventListener('pointerenter',e=>{if(!inSurvey)return;const el=e.target&&e.target.closest?e.target.closest('label,button'):null;if(el&&(e.target===el||!el.contains(e.relatedTarget)))hoverMap.set(el,performance.now());},true);
 panel.addEventListener('click',e=>{
  if(!inSurvey) return;
  if(e.target&&e.target.tagName==='LABEL') lastLabelTs=performance.now();
  if(e.target&&e.target.tagName==='INPUT'&&performance.now()-lastLabelTs<40) return;
+ const isTrustedKbdClick=!!(e.isTrusted&&e.detail===0&&(performance.now()-lastTrustedKbdTs)<=450);
+ if(isTrustedKbdClick){meta.trustedKbdClicks++;return;}
  if(e.isTrusted&&(e.clientX>0||e.clientY>0)) meta.trustedClicks++; else meta.zeroCoordClicks++;
  const el=e.target&&e.target.closest?e.target.closest('label,button'):null;
  if(el){const r=el.getBoundingClientRect();if(r.width>0&&r.height>0&&(e.clientX>0||e.clientY>0))meta.centroidOffsets.push(Math.hypot(e.clientX-(r.left+r.width/2),e.clientY-(r.top+r.height/2)));if(!meta.touchSession){const ts=hoverMap.get(el);meta.hoverLatencies.push(ts!=null?Math.max(0,Math.round(performance.now()-ts)):0);}}
@@ -1890,8 +1895,9 @@ function finish(){
   zeroCoordClick:meta.zeroCoordClicks>0,pasteDetected:meta.pasteCount>0,usedSwitch:usedSwitchAny,gateCheckFail:gateFail,
   touchSession:meta.touchSession>0,imeBypass:imeBypass,instantClick:instantClick,centroidLock:centroidLock,voiceDictation:voiceDictation
  });
- const headers=['id','started_at','finished_at','sg_token','used_switch','elapsed_ms','min_screen_ms','cv_screen_ms','pointer_moves','webdriver','ua_headless','device_mismatch','zero_coord_clicks','paste_count','touch_session','hangul_cnt','ime_comp_bp','hover_ms_med','mean_centroid_px',...qs.map(q=>q.id)];
- const row=[crypto.randomUUID?crypto.randomUUID():String(Date.now()),startedIso,finIso,token,usedSwitchAny?1:0,elapsedMs,Math.round(sorted[0]||0),cv.toFixed(4),meta.pointerMoves,meta.webdriver,meta.uaHeadless,meta.deviceMismatch,meta.zeroCoordClicks,meta.pasteCount,meta.touchSession,hangulCnt,imeCompBp,hoverMed,meanCent.toFixed(2),...answers];
+ const kbdSession=(meta.trustedKbdClicks>=2&&meta.pointerMoves===0&&meta.zeroCoordClicks===0)?1:0;
+ const headers=['id','started_at','finished_at','sg_token','used_switch','elapsed_ms','min_screen_ms','cv_screen_ms','pointer_moves','webdriver','ua_headless','device_mismatch','zero_coord_clicks','paste_count','touch_session','kbd_session','hangul_cnt','ime_comp_bp','hover_ms_med','mean_centroid_px',...qs.map(q=>q.id)];
+ const row=[crypto.randomUUID?crypto.randomUUID():String(Date.now()),startedIso,finIso,token,usedSwitchAny?1:0,elapsedMs,Math.round(sorted[0]||0),cv.toFixed(4),meta.pointerMoves,meta.webdriver,meta.uaHeadless,meta.deviceMismatch,meta.zeroCoordClicks,meta.pasteCount,meta.touchSession,kbdSession,hangulCnt,imeCompBp,hoverMed,meanCent.toFixed(2),...answers];
  const csvText='\\uFEFF'+headers.map(csvEscape).join(',')+'\\r\\n'+row.map(csvEscape).join(',')+'\\r\\n';
  panel.innerHTML='<h1>응답이 완료되었습니다</h1><p>생성된 무결성 검증 토큰(SG1):</p><div class="codebox" id="sg-token-box">'+token+'</div><nav><button id="dl-csv" class="primary center">결과 CSV 다운로드 (UTF-8 BOM)</button><button id="restart" class="center">다시 응답</button></nav>';
  document.querySelector('#dl-csv').onclick=()=>{
@@ -1966,13 +1972,16 @@ small,footer{color:#4b655f;font-size:13px}
 <script>
 __JS_SG1_CODEC__
 const PREFILL_TEMPLATE=__SAFE_URL__;
-let gateStart=0,stepStart=0,stepDurations=[],usedSwitch=false,inGate=false;
-let meta={pointerMoves:0,trustedClicks:0,zeroCoordClicks:0,pasteCount:0,webdriver:navigator.webdriver?1:0,uaHeadless:/HeadlessChrome|HeadlessEdg/i.test(navigator.userAgent||'')?1:0,deviceMismatch:detectDeviceMismatch()};
-
+let gateStart=0,stepStart=0,stepDurations=[],usedSwitch=false,inGate=false,lastTrustedKbdTs=0;
+let meta={pointerMoves:0,trustedClicks:0,trustedKbdClicks:0,zeroCoordClicks:0,pasteCount:0,webdriver:navigator.webdriver?1:0,uaHeadless:/HeadlessChrome|HeadlessEdg/i.test(navigator.userAgent||'')?1:0,deviceMismatch:detectDeviceMismatch()};
+const isKbdActKey=k=>(k==='Enter'||k===' '||k==='Spacebar'||/^Arrow/.test(k||''));
+document.addEventListener('keydown',e=>{if(inGate&&e.isTrusted&&isKbdActKey(e.key))lastTrustedKbdTs=performance.now();},true);
+document.addEventListener('keyup',e=>{if(inGate&&e.isTrusted&&isKbdActKey(e.key))lastTrustedKbdTs=performance.now();},true);
 document.addEventListener('pointermove',()=>{if(inGate) meta.pointerMoves++;},{passive:true});
 document.addEventListener('paste',()=>{if(inGate) meta.pasteCount++;});
 document.querySelector('#gate-panel').addEventListener('click',e=>{
  if(!inGate) return;
+ if(e.isTrusted&&e.detail===0&&(performance.now()-lastTrustedKbdTs)<=450){meta.trustedKbdClicks++;return;}
  if(e.isTrusted&&(e.clientX>0||e.clientY>0)) meta.trustedClicks++; else meta.zeroCoordClicks++;
 },true);
 

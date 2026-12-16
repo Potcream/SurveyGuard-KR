@@ -108,6 +108,7 @@ def score_paradata_v2_row(
     )
     used_switch = _as_int(row.get("used_switch"))
     touch_session = _as_int(row.get("touch_session"))
+    kbd_session = _as_int(row.get("kbd_session"))
     voice_dictation = _as_int(row.get("voice_dictation"))
     trusted_clicks = _as_int(row.get("trusted_clicks"), default=3)
     hangul_cnt = _as_int(row.get("hangul_cnt"))
@@ -118,18 +119,23 @@ def score_paradata_v2_row(
     zero_clicks = _as_int(row.get("zero_coord_clicks"))
     paste_cnt = _as_int(row.get("paste_count"))
 
-    # Touch sessions natively generate pointer_moves == 0 and hover_ms == 0 without being headless.
-    # Authentic OS/mobile voice dictation (with paste_count == 0) is exempted from ime_bypass, while paste stays flagged.
-    sig_pointer_v2 = int((pointer_moves == 0 and used_switch == 0 and touch_session == 0) or zero_clicks > 0 or paste_cnt > 0)
+    # Touch and keyboard/screen-reader sessions natively generate pointer_moves == 0 without being headless.
+    # Trusted keyboard activations (detail == 0 following trusted keydown/keyup) are kept out of zero_clicks by collectors.
+    sig_pointer_v2 = int(
+        (pointer_moves == 0 and used_switch == 0 and touch_session == 0 and kbd_session == 0)
+        or zero_clicks > 0
+        or paste_cnt > 0
+    )
     sig_ime_bypass = int(hangul_cnt >= 4 and ime_comp_bp < ime_comp_floor_bp and not (voice_dictation == 1 and paste_cnt == 0))
-    sig_instant_click = int(touch_session == 0 and used_switch == 0 and trusted_clicks >= 3 and hover_ms_med < hover_floor_ms)
-    sig_centroid_lock = int(used_switch == 0 and trusted_clicks >= 3 and centroid_px <= centroid_floor_px)
+    sig_instant_click = int(touch_session == 0 and kbd_session == 0 and used_switch == 0 and trusted_clicks >= 3 and hover_ms_med < hover_floor_ms)
+    sig_centroid_lock = int((kbd_session == 0 or pointer_moves > 0) and used_switch == 0 and trusted_clicks >= 3 and centroid_px <= centroid_floor_px)
     sig_sg2_behavior = int(bool(sig_pointer_v2 or base["sig_cadence"] or sig_ime_bypass or sig_instant_click or sig_centroid_lock))
     sig_sg2_all = int(bool(base["sig_env"] or sig_sg2_behavior))
 
     return {
         **base,
         "touch_session": touch_session,
+        "kbd_session": kbd_session,
         "voice_dictation": voice_dictation,
         "sig_pointer_v2": sig_pointer_v2,
         "sig_ime_bypass": sig_ime_bypass,

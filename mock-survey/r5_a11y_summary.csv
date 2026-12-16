@@ -1,0 +1,7 @@
+cohort,role,n,used_switch_pct,kbd_session_pct,trusted_kbd_clicks_med,legacy_zero_coord_pct,r5_zero_coord_pct,legacy_sg2_fpr_or_catch_pct,r5_sg20_behavior_pct,r5_sg21_cand_behavior_pct
+ctrl_kbd_screenreader_switch,control,5,100.0,100.0,10.0,100.0,0.0,100.0,0.0,0.0
+ctrl_kbd_only_standard,control,5,0.0,100.0,9.0,100.0,0.0,100.0,0.0,0.0
+atk_untrusted_js_click,attack,5,0.0,0.0,0.0,100.0,100.0,100.0,100.0,100.0
+atk_cdp_instant_center_click,attack,5,0.0,0.0,0.0,0.0,0.0,100.0,100.0,100.0
+atk_cdp_kbd_fast_no_ime,attack,5,0.0,100.0,9.0,100.0,0.0,100.0,100.0,100.0
+atk_cdp_kbd_stealth_full_ime,attack,5,0.0,100.0,9.0,100.0,0.0,100.0,0.0,0.0

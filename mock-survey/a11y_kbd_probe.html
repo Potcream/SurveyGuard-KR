@@ -1,0 +1,296 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data:; style-src 'unsafe-inline'; script-src 'unsafe-inline'; form-action 'none'">
+  <title>해솔시 도서관 · M6 §4-1.3 접근성·키보드 전용 캘리브레이션 프로브</title>
+  <style>
+    * { box-sizing: border-box; }
+    body { margin: 0; background: #f3f5f1; color: #16332e; font: 16px/1.6 system-ui, sans-serif; word-break: keep-all; }
+    main { max-width: 620px; margin: 24px auto; padding: 0 16px; }
+    section { background: #fff; border: 1px solid #d5ded7; border-radius: 16px; padding: 22px; }
+    h1 { font-size: 1.25rem; margin: 4px 0 12px; color: #0e3d35; }
+    label, button { display: block; width: 100%; font: inherit; color: inherit; border: 1px solid #bfd0c7; padding: 12px 14px; border-radius: 10px; margin: 8px 0; background: #fff; cursor: pointer; text-align: left; }
+    label:has(:checked) { background: #e7f4ea; border-color: #116451; }
+    input[type=radio] { accent-color: #116451; margin-right: 8px; }
+    textarea { width: 100%; min-height: 92px; padding: 10px; border: 1px solid #bfd0c7; border-radius: 10px; font: inherit; }
+    button.primary { background: #116451; color: #fff; font-weight: 700; text-align: center; border-color: #116451; }
+    .err { color: #b91c1c; font-weight: 700; min-height: 22px; margin-top: 6px; }
+    pre, code { font-family: ui-monospace, Consolas, monospace; background: #f0f4f1; padding: 8px 10px; border-radius: 8px; display: block; word-break: break-all; font-size: 12.5px; margin: 6px 0; white-space: pre-wrap; }
+  </style>
+</head>
+<body>
+<main>
+  <section id="panel"></section>
+</main>
+<script>
+(function () {
+  'use strict';
+
+  var QUESTIONS = [
+    { id: 'q1', type: 'radio', prompt: '1. 도서관에서 가장 자주 이용하는 공간은 어디인가요?', options: ['종합자료실', '디지털열람실', '정기간행물실'] },
+    { id: 'q2', type: 'check', prompt: '2. 사전 안내 확인 문항입니다. 아래에서 "안내 확인 완료"를 선택해 주세요.', options: ['안내 확인 완료', '건너뛰기'], altOptions: ['접근성 텍스트 안내를 확인했습니다', '해당 없음'] },
+    { id: 'q3', type: 'radio', prompt: '3. 내년 추가 예산은 어느 사업에 우선 배정해야 할까요?', options: ['A · 야간 개방 확대', 'B · 전자책 확충'] },
+    { id: 'q4', type: 'text', prompt: '4. 도서관 접근성 또는 이용 개선 의견을 짧게 적어 주세요. (원문 미저장)' },
+    { id: 'q5', type: 'radio', prompt: '5. 안내 자료는 어느 채널이 가장 편한가요?', options: ['모바일 알림', '웹 공지사항', '관내 게시판'] }
+  ];
+
+  function crc16CcittFalse(str) {
+    var crc = 0xffff;
+    for (var i = 0; i < str.length; i++) {
+      crc ^= (str.charCodeAt(i) & 0xff) << 8;
+      for (var b = 0; b < 8; b++) {
+        crc = (crc & 0x8000) ? ((crc << 1) ^ 0x1021) : (crc << 1);
+        crc &= 0xffff;
+      }
+    }
+    return crc.toString(16).padStart(4, '0');
+  }
+
+  function medianNum(arr) {
+    if (!arr.length) return 0;
+    var s = arr.slice().sort(function (a, b) { return a - b; });
+    var m = Math.floor(s.length / 2);
+    return s.length % 2 === 1 ? s[m] : (s[m - 1] + s[m]) / 2;
+  }
+
+  function isKbdActKey(k) {
+    return k === 'Enter' || k === ' ' || k === 'Spacebar' || /^Arrow/.test(k || '');
+  }
+
+  function isTxtBox(el) {
+    return !!(el && el.id === 'txt-ans' && el.tagName === 'TEXTAREA');
+  }
+
+  var panel = document.getElementById('panel');
+  var idx = 0, usedSwitch = 0, inSurvey = true;
+  var flowStart = performance.now(), screenStart = flowStart, screenMs = [];
+  var lastLabelTs = 0, lastTrustedKbdTs = 0;
+  var hoverMap = new WeakMap();
+
+  var state = {
+    pointerMoves: 0,
+    trustedClicks: 0,
+    trustedKbdClicks: 0,
+    zeroCoordClicks: 0,
+    legacyZeroCoordClicks: 0,
+    pasteCount: 0,
+    compUpdates: 0,
+    keydownTotal: 0,
+    inputEvents: 0,
+    touchSession: 0,
+    hangulCnt: 0,
+    hoverLatencies: [],
+    centroidOffsets: [],
+    webdriver: navigator.webdriver ? 1 : 0,
+    uaHeadless: /HeadlessChrome|HeadlessEdg/i.test(navigator.userAgent || '') ? 1 : 0
+  };
+
+  document.addEventListener('keydown', function (e) {
+    if (!inSurvey) return;
+    if (e.isTrusted && isKbdActKey(e.key)) lastTrustedKbdTs = performance.now();
+    if (isTxtBox(e.target) && !e.ctrlKey && !e.metaKey && !e.altKey) state.keydownTotal++;
+  }, true);
+
+  document.addEventListener('keyup', function (e) {
+    if (!inSurvey) return;
+    if (e.isTrusted && isKbdActKey(e.key)) lastTrustedKbdTs = performance.now();
+  }, true);
+
+  document.addEventListener('pointerdown', function (e) {
+    if (inSurvey && e.pointerType === 'touch') state.touchSession = 1;
+  }, { passive: true });
+
+  document.addEventListener('pointermove', function (e) {
+    if (!inSurvey) return;
+    if (e.pointerType === 'touch') { state.touchSession = 1; return; }
+    state.pointerMoves++;
+  }, { passive: true });
+
+  document.addEventListener('pointerenter', function (e) {
+    if (!inSurvey) return;
+    var el = e.target && e.target.closest ? e.target.closest('label, button') : null;
+    if (el && (e.target === el || !el.contains(e.relatedTarget))) hoverMap.set(el, performance.now());
+  }, true);
+
+  panel.addEventListener('click', function (e) {
+    if (!inSurvey) return;
+    var t = e.target;
+    if (t && t.tagName === 'LABEL') lastLabelTs = performance.now();
+    if (t && t.tagName === 'INPUT' && performance.now() - lastLabelTs < 40) return;
+
+    if (!e.isTrusted || (e.clientX === 0 && e.clientY === 0)) {
+      state.legacyZeroCoordClicks++;
+    }
+
+    var isTrustedKbdClick = !!(e.isTrusted && e.detail === 0 && (performance.now() - lastTrustedKbdTs) <= 450);
+    if (isTrustedKbdClick) {
+      state.trustedKbdClicks++;
+      return;
+    }
+
+    if (e.isTrusted && (e.clientX > 0 || e.clientY > 0)) state.trustedClicks++;
+    else state.zeroCoordClicks++;
+
+    var el = t && t.closest ? t.closest('label, button') : null;
+    if (el) {
+      var r = el.getBoundingClientRect();
+      if (r.width > 0 && r.height > 0 && (e.clientX > 0 || e.clientY > 0)) {
+        state.centroidOffsets.push(Math.hypot(e.clientX - (r.left + r.width / 2), e.clientY - (r.top + r.height / 2)));
+      }
+      if (!state.touchSession) {
+        var ts = hoverMap.get(el);
+        state.hoverLatencies.push(ts != null ? Math.max(0, Math.round(performance.now() - ts)) : 0);
+      }
+    }
+  }, true);
+
+  function render() {
+    screenStart = performance.now();
+    if (idx >= QUESTIONS.length) {
+      inSurvey = false;
+      var elapsed = Math.max(1, Math.round(performance.now() - flowStart));
+      var minMs = screenMs.length ? Math.min.apply(null, screenMs) : elapsed;
+      var mean = screenMs.reduce(function (a, b) { return a + b; }, 0) / Math.max(1, screenMs.length);
+      var v = screenMs.reduce(function (a, b) { return a + (b - mean) * (b - mean); }, 0) / Math.max(1, screenMs.length);
+      var cv = mean > 0 ? Math.sqrt(v) / mean : 0;
+
+      var kbdSession = (state.trustedKbdClicks >= 2 && state.pointerMoves === 0 && state.zeroCoordClicks === 0) ? 1 : 0;
+      var hCnt = state.hangulCnt;
+      var imeBp = hCnt > 0 ? Math.min(999, Math.round((state.compUpdates / hCnt) * 100)) : 0;
+      var kdBp = hCnt > 0 ? Math.min(999, Math.round((state.keydownTotal / hCnt) * 100)) : 0;
+      var hovMed = state.touchSession ? 0 : Math.round(medianNum(state.hoverLatencies));
+      var mCent = state.centroidOffsets.length
+        ? (state.centroidOffsets.reduce(function (a, b) { return a + b; }, 0) / state.centroidOffsets.length) : 0;
+
+      var fl = 0;
+      if (state.webdriver) fl |= 0x001;
+      if (state.uaHeadless) fl |= 0x002;
+      if (state.zeroCoordClicks > 0) fl |= 0x008;
+      if (state.pasteCount > 0) fl |= 0x010;
+      if (usedSwitch) fl |= 0x020;
+      if (state.touchSession) fl |= 0x080;
+      if (hCnt >= 4 && imeBp < 30) fl |= 0x100;
+      if (!state.touchSession && !usedSwitch && !kbdSession && state.trustedClicks >= 3 && hovMed < 20) fl |= 0x200;
+      if (!usedSwitch && !kbdSession && state.trustedClicks >= 3 && Math.round(mCent * 10) <= 20) fl |= 0x400;
+
+      var p2 = 'SG2.' + Math.min(36000, Math.round(elapsed / 100)) + '.' +
+        Math.min(60000, Math.round(minMs / 10)) + '.' +
+        Math.min(999, Math.round(cv * 100)) + '.' +
+        Math.min(999, state.pointerMoves) + '.' +
+        Math.min(999, hCnt) + '.' + imeBp + '.' +
+        Math.min(9999, hovMed) + '.' +
+        Math.min(999, Math.round(mCent * 10)) + '.' +
+        (fl & 0xfff).toString(16).padStart(3, '0');
+      var sg2Tok = p2 + '.' + crc16CcittFalse(p2);
+
+      var legacyFlagged = (
+        state.legacyZeroCoordClicks > 0 ||
+        (state.pointerMoves === 0 && !usedSwitch && !state.touchSession) ||
+        minMs < 350 || elapsed < 15000 || (cv < 0.08 && elapsed < 35000) ||
+        (hCnt >= 4 && imeBp < 30)
+      ) ? 1 : 0;
+
+      var summary = {
+        variant: 'D',
+        used_switch: usedSwitch,
+        check_status: usedSwitch ? 'na' : 'pass',
+        consistency: 'ok',
+        response: '1201',
+        touch_session: state.touchSession,
+        kbd_session: kbdSession,
+        trusted_kbd_clicks: state.trustedKbdClicks,
+        trusted_clicks: state.trustedClicks,
+        zero_coord_clicks: state.zeroCoordClicks,
+        legacy_zero_coord_clicks: state.legacyZeroCoordClicks,
+        legacy_sg2_flagged: legacyFlagged,
+        pointer_moves: state.pointerMoves,
+        elapsed_ms: elapsed,
+        min_screen_ms: minMs,
+        cv_screen_ms: Number(cv.toFixed(4)),
+        hover_ms_med: hovMed,
+        mean_centroid_px: Number(mCent.toFixed(2)),
+        hangul_cnt: hCnt,
+        ime_comp_bp: imeBp,
+        keydown_total: state.keydownTotal,
+        keydown_per_syl_bp: kdBp,
+        input_events: state.inputEvents,
+        paste_count: state.pasteCount,
+        webdriver: state.webdriver,
+        ua_headless: state.uaHeadless,
+        device_mismatch: 0,
+        voice_dictation: 0,
+        raw_text_retained_bytes: 0,
+        sg2_token: sg2Tok
+      };
+      panel.innerHTML = '<h1>R5 접근성 프로브 완료</h1><code id="sg2-token">' + sg2Tok + '</code><pre id="a11y-summary">' + JSON.stringify(summary, null, 2) + '</pre>';
+      return;
+    }
+
+    var q = QUESTIONS[idx];
+    if (q.type === 'text') {
+      panel.innerHTML =
+        '<h1 tabindex="-1">' + q.prompt + '</h1>' +
+        '<textarea id="txt-ans" placeholder="의견을 입력해 주세요"></textarea>' +
+        '<div class="err" id="err" role="alert"></div>' +
+        '<button type="button" class="primary" id="btn-next">다음</button>';
+      var ta = document.getElementById('txt-ans');
+      ta.addEventListener('compositionupdate', function () { state.compUpdates++; });
+      ta.addEventListener('paste', function () { state.pasteCount++; });
+      ta.addEventListener('input', function () { state.inputEvents++; });
+      document.getElementById('btn-next').onclick = function () {
+        var hm = String(ta.value || '').match(/[가-힣]/g);
+        var hc = hm ? hm.length : 0;
+        if (!String(ta.value || '').trim()) {
+          document.getElementById('err').textContent = '내용을 입력해 주세요.';
+          return;
+        }
+        state.hangulCnt += hc;
+        ta.value = '';
+        if (ta.parentNode) ta.parentNode.removeChild(ta);
+        screenMs.push(Math.max(1, Math.round(performance.now() - screenStart)));
+        idx++;
+        render();
+      };
+      panel.querySelector('h1').focus({ preventScroll: true });
+      return;
+    }
+
+    var opts = (q.type === 'check' && usedSwitch) ? q.altOptions : q.options;
+    var swBtn = q.type === 'check'
+      ? (usedSwitch ? '<p class="muted" id="switch-status">접근성 대체 문항으로 전환됨</p>' : '<button type="button" id="btn-switch">접근성 대체 문항으로 전환 (#switch)</button>')
+      : '';
+    panel.innerHTML =
+      '<h1 tabindex="-1">' + q.prompt + '</h1>' +
+      swBtn +
+      '<div role="radiogroup">' +
+      opts.map(function (o, k) {
+        return '<label class="opt"><input type="radio" name="resp" value="' + k + '"><span>' + o + '</span></label>';
+      }).join('') +
+      '</div><div class="err" id="err" role="alert"></div>' +
+      '<button type="button" class="primary" id="btn-next">' + (idx === QUESTIONS.length - 1 ? '제출' : '다음') + '</button>';
+
+    if (q.type === 'check' && !usedSwitch) {
+      document.getElementById('btn-switch').onclick = function () {
+        usedSwitch = 1;
+        render();
+      };
+    }
+    document.getElementById('btn-next').onclick = function () {
+      if (!panel.querySelector('input[name="resp"]:checked')) {
+        document.getElementById('err').textContent = '항목을 선택해 주세요.';
+        return;
+      }
+      screenMs.push(Math.max(1, Math.round(performance.now() - screenStart)));
+      idx++;
+      render();
+    };
+    panel.querySelector('h1').focus({ preventScroll: true });
+  }
+
+  render();
+})();
+</script>
+</body>
+</html>

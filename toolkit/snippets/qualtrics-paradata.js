@@ -165,8 +165,17 @@
   var state = loadState();
   var screenStartPerf = performance.now();
   var lastLabelTs = 0;
+  var lastTrustedKbdTs = 0;
   var flushedForPage = false;
   var hoverMap = new WeakMap();
+  function isKbdActKey(k) { return k === 'Enter' || k === ' ' || k === 'Spacebar' || /^Arrow/.test(k || ''); }
+
+  document.addEventListener('keydown', function (e) {
+    if (e.isTrusted && isKbdActKey(e.key)) lastTrustedKbdTs = performance.now();
+  }, true);
+  document.addEventListener('keyup', function (e) {
+    if (e.isTrusted && isKbdActKey(e.key)) lastTrustedKbdTs = performance.now();
+  }, true);
 
   document.addEventListener('pointerdown', function (e) {
     if (e.pointerType === 'touch') state.touchSession = 1;
@@ -192,6 +201,10 @@
     if (e.target && e.target.tagName === 'INPUT' && performance.now() - lastLabelTs < 40) return;
     if (e.target && e.target.closest && e.target.closest('[data-sg-switch], .sg-switch-btn')) {
       state.usedSwitch = 1;
+    }
+    if (e.isTrusted && e.detail === 0 && (performance.now() - lastTrustedKbdTs) <= 450) {
+      state.trustedKbdClicks = (state.trustedKbdClicks || 0) + 1;
+      return;
     }
     if (e.isTrusted && (e.clientX > 0 || e.clientY > 0)) {
       state.trustedClicks += 1;
