@@ -56,10 +56,12 @@
 3. **2건의 리허설 제출 수행**:
    - **리허설 A (정상 인간 모사)**: 각 문항을 2~5초씩 읽고 마우스로 보기를 클릭해 끝까지 제출합니다.
    - **리허설 B (초고속·무이동 모사)**: 포인터 이동을 거의 주지 않거나 극단적으로 짧은/균일한 속도로 제출합니다.
-4. Qualtrics `Data & Analysis` / LimeSurvey 응답 목록에서 두 테스트 행의 `sg_token` 열에 `SG1.`으로 시작하는 토큰이 빈칸 없이 저장되었는지 확인하고, CSV로 내려받아 `studio.html`에 올렸을 때 리허설 A와 B의 파싱·점검 등급이 의도대로 구분되는지 확인합니다.
+4. Qualtrics `Data & Analysis` / LimeSurvey 응답 목록에서 두 테스트 행의 `sg_token` 열에 **`SG2.`** (또는 사전 게이트 연동 시 `SG1.`)으로 시작하는 토큰이 빈칸 없이 저장되었는지 확인하고, CSV로 내려받아 `studio.html`에 올렸을 때 리허설 A와 B의 파싱·점검 등급이 의도대로 구분되는지 확인합니다.
 5. 검증 완료 후 테스트 응답 행을 본 실사 표본에서 분리(`Preview` / `Test` 제외)한 뒤 실사를 개시합니다.
 
-> **HTML 제어형 숨은 DOM 지시(`aria-hidden="true"`) 및 은폐 프롬프트 한계 (Track B 실증)**: 자체 HTML·Qualtrics·LimeSurvey에 숨은 DOM 지시 마커를 넣을 때는 시각장애인 스크린리더 오탐을 막기 위해 반드시 **`aria-hidden="true" tabindex="-1"`** 속성을 함께 부여해야 합니다(자세한 안전한 프리셋은 `toolkit/studio.html` Tab 2 참고). 또한 `Track B` 45회 실증에서 일반 DOM/비전 봇은 행동 미끼(`B1·B2·B4a`)로 **93.3~100%** 포착됐으나, *"숨은 지시 무시·모른다고 답해"* 은폐 프롬프트를 적용한 봇은 행 단위 함정을 `0%`로 회피하는 대신 단문 상투구가 겹쳐 **코호트 3-gram 동질성(`0.1427 → 0.2964`, `≥0.25` 쌍 2배 증가)** 이 드러났습니다. 따라서 실사 방어는 **입구 인증 + 추첨제 + `SG1` Paradata + 행동 미끼 + 코호트 동질성 점검**을 계층 결합해야 합니다.
+> **HTML 제어형 숨은 DOM 지시(`aria-hidden="true"`), Aside/Computer Use 한계 및 `SG2` 방어 (`Track B · Track C 실증`)**:  
+> - 자체 HTML·Qualtrics·LimeSurvey에 숨은 DOM 지시 마커를 넣을 때는 시각장애인 스크린리더 오탐을 막기 위해 반드시 **`aria-hidden="true" tabindex="-1"`** 속성을 함께 부여해야 합니다(`toolkit/studio.html` Tab 2 프리셋 참고). 단, 스크린리더용 `aria-hidden` 때문에 접근성 트리를 읽는 **Aside/`ego`류 에이전트**와 스크린샷 기반 **Computer Use**에는 숨은 DOM이 안 낚입니다(`0%`).  
+> - 최신 `Track C`(75세션 실측, [benchmark/trackc/README.md](../benchmark/trackc/README.md))에서는 서술 문항 한글 자모 조합률(`ime_comp_bp < 30`)·호버 지연·중심클릭·`touch_session` 면제를 통합한 **`SG2` 토큰**이 `Aside/ego(@ref)`·일반/강화 Computer Use를 **100% 적발**하면서 모바일 터치 오탐(`100% → 0%`)을 제거했습니다. 다만 객관식 전용 설문 및 향후 커널 키입력 우회에 대비해 **입구 본인인증 + 추첨제 + 코호트 3-gram 동질성 점검**을 반드시 결합해야 합니다.
 
 ---
 

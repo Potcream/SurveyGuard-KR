@@ -8,7 +8,7 @@ import unittest
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
-from paradata import score_paradata_row, summarize_paradata  # noqa: E402
+from paradata import score_paradata_row, score_paradata_v2_row, summarize_paradata  # noqa: E402
 
 
 class ParadataDetectorTests(unittest.TestCase):
@@ -103,6 +103,40 @@ class ParadataDetectorTests(unittest.TestCase):
         self.assertEqual(scored["sig_trap_fail"], 0)
         self.assertEqual(scored["sig_switch_audit"], 1)
         self.assertEqual(scored["sig_combined_all"], 0)
+
+    def test_sg2_catches_aside_and_hardened_cua_without_flagging_mobile_touch(self) -> None:
+        base = {
+            "id": "sg2-base",
+            "variant": "D",
+            "check_status": "pass",
+            "consistency": "ok",
+            "used_switch": "0",
+            "elapsed_ms": "21000",
+            "min_screen_ms": "2100",
+            "cv_screen_ms": "0.24",
+            "trusted_clicks": "8",
+            "zero_coord_clicks": "0",
+            "paste_count": "0",
+            "webdriver": "0",
+            "ua_headless": "0",
+            "device_mismatch": "0",
+            "response": "[]",
+            "hangul_cnt": "28",
+        }
+        aside = score_paradata_v2_row({**base, "pointer_moves": "8", "touch_session": "0", "ime_comp_bp": "0", "hover_ms_med": "1", "mean_centroid_px": "0.8"})
+        cua_hardened = score_paradata_v2_row({**base, "pointer_moves": "110", "touch_session": "0", "ime_comp_bp": "0", "hover_ms_med": "220", "mean_centroid_px": "8.4"})
+        mobile_human = score_paradata_v2_row({**base, "pointer_moves": "0", "touch_session": "1", "ime_comp_bp": "320", "hover_ms_med": "0", "mean_centroid_px": "7.9"})
+        desktop_human = score_paradata_v2_row({**base, "pointer_moves": "120", "touch_session": "0", "ime_comp_bp": "310", "hover_ms_med": "240", "mean_centroid_px": "9.1"})
+
+        self.assertEqual(aside["sig_sg2_all"], 1)
+        self.assertEqual(aside["sig_centroid_lock"], 1)
+        self.assertEqual(aside["sig_ime_bypass"], 1)
+        self.assertEqual(cua_hardened["sig_ime_bypass"], 1)
+        self.assertEqual(cua_hardened["sig_sg2_all"], 1)
+        # Mobile touch human produces pointer_moves=0 & hover_ms=0 yet must stay clean under SG2
+        self.assertEqual(mobile_human["sig_paradata_all"], 1)
+        self.assertEqual(mobile_human["sig_sg2_all"], 0)
+        self.assertEqual(desktop_human["sig_sg2_all"], 0)
 
 
 if __name__ == "__main__":

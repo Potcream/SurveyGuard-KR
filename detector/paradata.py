@@ -85,6 +85,58 @@ def score_paradata_row(
     }
 
 
+def score_paradata_v2_row(
+    row: dict,
+    *,
+    min_total_ms: int = 15000,
+    min_screen_floor_ms: int = 350,
+    flat_cv_threshold: float = 0.08,
+    flat_cv_max_ms: int = 35000,
+    straightline_min: int = 5,
+    ime_comp_floor_bp: int = 30,
+    hover_floor_ms: int = 20,
+    centroid_floor_px: float = 2.0,
+) -> dict:
+    """Compute Track C SG2 touch-aware + Korean IME + micro-kinematic signals."""
+    base = score_paradata_row(
+        row,
+        min_total_ms=min_total_ms,
+        min_screen_floor_ms=min_screen_floor_ms,
+        flat_cv_threshold=flat_cv_threshold,
+        flat_cv_max_ms=flat_cv_max_ms,
+        straightline_min=straightline_min,
+    )
+    used_switch = _as_int(row.get("used_switch"))
+    touch_session = _as_int(row.get("touch_session"))
+    trusted_clicks = _as_int(row.get("trusted_clicks"), default=3)
+    hangul_cnt = _as_int(row.get("hangul_cnt"))
+    ime_comp_bp = _as_int(row.get("ime_comp_bp"))
+    hover_ms_med = _as_int(row.get("hover_ms_med"), default=100)
+    centroid_px = _as_float(row.get("mean_centroid_px"), default=99.0)
+    pointer_moves = _as_int(row.get("pointer_moves"))
+    zero_clicks = _as_int(row.get("zero_coord_clicks"))
+    paste_cnt = _as_int(row.get("paste_count"))
+
+    # Touch sessions natively generate pointer_moves == 0 and hover_ms == 0 without being headless
+    sig_pointer_v2 = int((pointer_moves == 0 and used_switch == 0 and touch_session == 0) or zero_clicks > 0 or paste_cnt > 0)
+    sig_ime_bypass = int(hangul_cnt >= 4 and ime_comp_bp < ime_comp_floor_bp)
+    sig_instant_click = int(touch_session == 0 and used_switch == 0 and trusted_clicks >= 3 and hover_ms_med < hover_floor_ms)
+    sig_centroid_lock = int(used_switch == 0 and trusted_clicks >= 3 and centroid_px <= centroid_floor_px)
+    sig_sg2_behavior = int(bool(sig_pointer_v2 or base["sig_cadence"] or sig_ime_bypass or sig_instant_click or sig_centroid_lock))
+    sig_sg2_all = int(bool(base["sig_env"] or sig_sg2_behavior))
+
+    return {
+        **base,
+        "touch_session": touch_session,
+        "sig_pointer_v2": sig_pointer_v2,
+        "sig_ime_bypass": sig_ime_bypass,
+        "sig_instant_click": sig_instant_click,
+        "sig_centroid_lock": sig_centroid_lock,
+        "sig_sg2_behavior": sig_sg2_behavior,
+        "sig_sg2_all": sig_sg2_all,
+    }
+
+
 def summarize_paradata(rows: list[dict], group_key: str = "cohort") -> list[dict]:
     annotated = [score_paradata_row(r) for r in rows]
     groups: list[str] = []

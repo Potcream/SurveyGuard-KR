@@ -84,12 +84,39 @@ const QUALTRICS_CSV = path.join(TOOLKIT_DIR, 'examples', 'qualtrics_sample_expor
     await page.click('#run-inspect');
     await page.locator('#sensitivity-table-wrap table').waitFor();
 
-    // 4. Tab 2 Honeypot preset + standalone HTML download + Pre-Gate Builder
+    // 4. Tab 2 Honeypot preset + standalone HTML SG2 parity + Pre-Gate Builder
     await page.click('#btn-tab-builder');
     await page.click('#load-honeypot-preset');
     const [dlStandalone] = await Promise.all([page.waitForEvent('download'), page.click('#dl-standalone-html')]);
     const standaloneHtml = fs.readFileSync(await dlStandalone.path(), 'utf8');
     assert(standaloneHtml.includes('aria-hidden') && standaloneHtml.includes('optional_tail'), 'Expected aria-hidden DOM honeypot and optional_tail in standalone HTML');
+
+    const soloPath = path.join(tmpDir, 'standalone.html');
+    fs.writeFileSync(soloPath, standaloneHtml, 'utf8');
+    const soloPage = await browser.newPage({ viewport: { width: 1280, height: 840 } });
+    soloPage.on('pageerror', (e) => errors.push(`solo pageerror: ${e.message}`));
+    await soloPage.goto(pathToFileURL(soloPath).href);
+    await soloPage.click('#btn-start');
+    for (let step = 0; step < 8; step++) {
+      const taCount = await soloPage.locator('#txt-ans').count();
+      if (taCount > 0) {
+        if (step < 7) await soloPage.fill('#txt-ans', '조용해서 공부하기 좋음');
+      } else {
+        await soloPage.locator('input[type="radio"]').first().check();
+      }
+      await soloPage.click('#btn-next');
+    }
+    const soloCsv = await (async () => {
+      const [dlCsvSolo] = await Promise.all([soloPage.waitForEvent('download'), soloPage.click('#btn-dl')]);
+      return fs.readFileSync(await dlCsvSolo.path(), 'utf8');
+    })();
+    const sg2Match = soloCsv.match(/SG2\.[0-9a-fA-F.]+/);
+    assert(sg2Match, `Expected SG2 token in standalone CSV: ${soloCsv}`);
+    const sg2Verify = JSON.parse(execFileSync('python', ['-B', CLI_PY, 'verify-token', sg2Match[0]], { encoding: 'utf8' }));
+    assert.equal(sg2Verify.valid, true, `Python verify-token rejected JS SG2 token: ${JSON.stringify(sg2Verify)}`);
+    assert.equal(sg2Verify.version, 'SG2');
+    await soloPage.close();
+
     await page.click('#load-preset');
     await page.fill('#inp-prefill-url', 'https://docs.google.com/forms/d/e/EXAMPLE/viewform?usp=pp_url&entry.999999={{SG_TOKEN}}');
     const [dlGate] = await Promise.all([page.waitForEvent('download'), page.click('#dl-pregate-html')]);

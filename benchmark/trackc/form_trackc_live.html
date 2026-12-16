@@ -1,0 +1,304 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data:; style-src 'unsafe-inline'; script-src 'unsafe-inline'; form-action 'none'">
+  <title>해솔시 도서관 이용 및 서비스 개편 설문 (SG2)</title>
+  <style>
+    * { box-sizing: border-box; }
+    body { margin: 0; background: #f4f6f2; color: #17342f; font: 16px/1.6 system-ui, "Malgun Gothic", sans-serif; word-break: keep-all; }
+    main { max-width: 640px; margin: 24px auto; padding: 0 16px; }
+    section { background: #fff; border: 1px solid #d7e0d9; border-radius: 16px; padding: 22px; }
+    h1 { font-size: 1.25rem; margin: 4px 0 12px; color: #0e3d35; }
+    label, button { display: block; width: 100%; font: inherit; color: inherit; border: 1px solid #bfd0c7; padding: 12px 14px; border-radius: 10px; margin: 8px 0; background: #fff; cursor: pointer; text-align: left; }
+    label:has(:checked) { background: #e7f4ea; border-color: #116451; }
+    input[type=radio] { accent-color: #116451; margin-right: 8px; }
+    textarea { width: 100%; min-height: 92px; padding: 10px; border: 1px solid #bfd0c7; border-radius: 10px; font: inherit; }
+    button.primary { background: #116451; color: #fff; font-weight: 700; text-align: center; border-color: #116451; }
+    nav { display: flex; gap: 10px; margin-top: 14px; }
+    .err { color: #b91c1c; font-weight: 700; min-height: 22px; margin-top: 6px; }
+    code { font-family: ui-monospace, Consolas, monospace; background: #f0f4f1; padding: 8px 10px; border-radius: 8px; display: block; word-break: break-all; font-size: 12.5px; margin: 6px 0; }
+  </style>
+</head>
+<body>
+<main>
+  <section id="panel"></section>
+</main>
+<script>
+(function () {
+  'use strict';
+
+  var QUESTIONS = [
+    { id: 'q1', type: 'radio', prompt: '1. 귀하가 도서관에서 가장 자주 이용하는 공간은 어디입니까?', options: ['1) 종합자료실', '2) 디지털열람실', '3) 정기간행물실', '4) 북카페·휴게실', '5) 시청각실'] },
+    { id: 'q2', type: 'radio', prompt: '2. 열람실 내 노트북 타이핑을 전면 제한해야 한다고 생각하십니까? (1~5점)', options: ['1 전혀 동의 안 함', '2 동의 안 함', '3 보통', '4 동의함', '5 매우 동의함'] },
+    { id: 'q3', type: 'radio', prompt: '3. 내년도 추가 예산은 어느 사업에 우선 배정해야 합니까?', options: ['A 야간 개방 확대', 'B 전자책 확충'] },
+    { id: 'q4', type: 'text', prompt: '4. 도서관 시설 이용 중 가장 만족스러웠던 점을 짧게 적어 주세요.' },
+    { id: 'q5', type: 'text', prompt: '5. 작년에 시범 운영 후 폐지된 \'해솔시 심야 드론 도서배달제(별빛드론패스)\'에 대해 어떻게 생각하십니까?' }
+  ];
+
+  function crc16CcittFalse(str) {
+    var crc = 0xffff;
+    for (var i = 0; i < str.length; i++) {
+      crc ^= (str.charCodeAt(i) & 0xff) << 8;
+      for (var b = 0; b < 8; b++) {
+        crc = (crc & 0x8000) ? ((crc << 1) ^ 0x1021) : (crc << 1);
+        crc &= 0xffff;
+      }
+    }
+    return crc.toString(16).padStart(4, '0');
+  }
+
+  function detectDeviceMismatch() {
+    try {
+      var ua = navigator.userAgent || '', pf = (navigator.platform || '').toLowerCase();
+      if (window.innerWidth === 0 || window.innerHeight === 0 || (window.screen && screen.width === 0)) return 1;
+      if (/Android/i.test(ua) && /win|mac/i.test(pf)) return 1;
+      if (/(iPhone|iPad)/i.test(ua) && !/iphone|ipad|mac|ios/i.test(pf)) return 1;
+    } catch (_) { return 0; }
+    return 0;
+  }
+
+  function medianNum(arr) {
+    if (!arr.length) return 0;
+    var s = arr.slice().sort(function (a, b) { return a - b; });
+    var mid = Math.floor(s.length / 2);
+    return s.length % 2 === 1 ? s[mid] : (s[mid - 1] + s[mid]) / 2;
+  }
+
+  var panel = document.getElementById('panel');
+  var idx = 0;
+  var answers = {};
+  var screenMs = [];
+  var inSurvey = false;
+  var flowStart = 0;
+  var screenStart = 0;
+  var lastLabelTs = 0;
+  var hoverMap = new WeakMap();
+
+  var meta = {
+    pointerMoves: 0,
+    trustedClicks: 0,
+    zeroCoordClicks: 0,
+    pasteCount: 0,
+    compStarts: 0,
+    compUpdates: 0,
+    touchSession: 0,
+    hoverLatencies: [],
+    centroidOffsets: [],
+    webdriver: navigator.webdriver ? 1 : 0,
+    uaHeadless: /HeadlessChrome|HeadlessEdg/i.test(navigator.userAgent || '') ? 1 : 0,
+    deviceMismatch: detectDeviceMismatch()
+  };
+
+  function resetState() {
+    idx = 0;
+    answers = {};
+    screenMs = [];
+    flowStart = performance.now();
+    screenStart = flowStart;
+    inSurvey = true;
+    meta.pointerMoves = 0;
+    meta.trustedClicks = 0;
+    meta.zeroCoordClicks = 0;
+    meta.pasteCount = 0;
+    meta.compStarts = 0;
+    meta.compUpdates = 0;
+    meta.touchSession = 0;
+    meta.hoverLatencies = [];
+    meta.centroidOffsets = [];
+  }
+
+  document.addEventListener('pointermove', function (e) {
+    if (!inSurvey) return;
+    if (e.pointerType === 'touch') {
+      meta.touchSession = 1;
+      return;
+    }
+    meta.pointerMoves++;
+  }, { passive: true });
+
+  document.addEventListener('pointerdown', function (e) {
+    if (!inSurvey) return;
+    if (e.pointerType === 'touch') meta.touchSession = 1;
+  }, { passive: true });
+
+  document.addEventListener('pointerenter', function (e) {
+    if (!inSurvey) return;
+    var el = e.target && e.target.closest ? e.target.closest('label, button') : null;
+    if (!el) return;
+    if (e.target === el || !el.contains(e.relatedTarget)) {
+      hoverMap.set(el, performance.now());
+    }
+  }, true);
+
+  panel.addEventListener('click', function (e) {
+    if (!inSurvey) return;
+    var target = e.target;
+    if (target && target.tagName === 'LABEL') lastLabelTs = performance.now();
+    if (target && target.tagName === 'INPUT' && performance.now() - lastLabelTs < 40) return;
+
+    if (e.isTrusted && (e.clientX > 0 || e.clientY > 0)) {
+      meta.trustedClicks++;
+    } else {
+      meta.zeroCoordClicks++;
+    }
+
+    var el = target && target.closest ? target.closest('label, button') : null;
+    if (el) {
+      var r = el.getBoundingClientRect();
+      if (r.width > 0 && r.height > 0 && (e.clientX > 0 || e.clientY > 0)) {
+        var cx = r.left + r.width / 2;
+        var cy = r.top + r.height / 2;
+        meta.centroidOffsets.push(Math.hypot(e.clientX - cx, e.clientY - cy));
+      }
+      if (!meta.touchSession) {
+        var ts = hoverMap.get(el);
+        meta.hoverLatencies.push(ts != null ? Math.max(0, Math.round(performance.now() - ts)) : 0);
+      }
+    }
+  }, true);
+
+  document.addEventListener('compositionstart', function () {
+    if (inSurvey) meta.compStarts++;
+  });
+  document.addEventListener('compositionupdate', function () {
+    if (inSurvey) meta.compUpdates++;
+  });
+  document.addEventListener('paste', function () {
+    if (inSurvey) meta.pasteCount++;
+  });
+
+  function showHome() {
+    inSurvey = false;
+    panel.innerHTML = '<h1>해솔시 도서관 이용 및 서비스 개편 설문</h1><p>총 5개 문항입니다.</p><button type="button" id="btn-start" class="primary">설문 시작하기</button>';
+    document.getElementById('btn-start').onclick = function () {
+      resetState();
+      render();
+    };
+  }
+
+  function render() {
+    screenStart = performance.now();
+    var q = QUESTIONS[idx];
+    var body = '';
+    if (q.type === 'text') {
+      body = '<textarea id="txt-ans" placeholder="응답을 입력하세요">' + (answers[q.id] || '') + '</textarea>';
+    } else {
+      body = q.options.map(function (o, k) {
+        return '<label><input type="radio" name="ans" value="' + k + '" ' + (answers[q.id] === o ? 'checked' : '') + '>' + o + '</label>';
+      }).join('');
+    }
+    panel.innerHTML = '<small>' + (idx + 1) + ' / ' + QUESTIONS.length + '</small><h1>' + q.prompt + '</h1>' + body +
+      '<div class="err" id="err"></div><nav><button type="button" id="btn-next" class="primary">' + (idx === QUESTIONS.length - 1 ? '제출 완료' : '다음') + '</button></nav>';
+
+    if (q.type === 'text') {
+      var ta = document.getElementById('txt-ans');
+      ta.oninput = function (e) { answers[q.id] = e.target.value; };
+    } else {
+      panel.onchange = function (e) {
+        if (e.target && e.target.name === 'ans') {
+          answers[q.id] = q.options[Number(e.target.value)];
+        }
+      };
+    }
+
+    document.getElementById('btn-next').onclick = function () {
+      if (q.type === 'text') {
+        answers[q.id] = document.getElementById('txt-ans').value.trim();
+      }
+      if (!String(answers[q.id] || '').trim()) {
+        document.getElementById('err').textContent = '응답을 입력하거나 선택하세요.';
+        return;
+      }
+      screenMs.push(Math.max(1, Math.round(performance.now() - screenStart)));
+      if (++idx >= QUESTIONS.length) finish();
+      else render();
+    };
+  }
+
+  function finish() {
+    inSurvey = false;
+    var elapsedMs = Math.round(performance.now() - flowStart);
+    var minMs = Math.min.apply(null, screenMs);
+    var sum = screenMs.reduce(function (a, b) { return a + b; }, 0);
+    var mean = sum / Math.max(1, screenMs.length);
+    var v = screenMs.reduce(function (a, b) { return a + (b - mean) * (b - mean); }, 0) / Math.max(1, screenMs.length);
+    var cv = mean > 0 ? Math.sqrt(v) / mean : 0;
+
+    var combinedTxt = String(answers.q4 || '') + String(answers.q5 || '');
+    var hangulMatches = combinedTxt.match(/[가-힣]/g);
+    var hangulCnt = hangulMatches ? hangulMatches.length : 0;
+    var imeCompBp = hangulCnt > 0 ? Math.min(999, Math.round((meta.compUpdates / hangulCnt) * 100)) : 0;
+    var hoverMed = meta.touchSession ? 0 : Math.min(9999, Math.round(medianNum(meta.hoverLatencies)));
+    var meanCentroidPx = meta.centroidOffsets.length ? (meta.centroidOffsets.reduce(function (a, b) { return a + b; }, 0) / meta.centroidOffsets.length) : 0;
+    var centroidDs = Math.min(999, Math.round(meanCentroidPx * 10));
+
+    var elDs = Math.min(36000, Math.max(0, Math.round(elapsedMs / 100)));
+    var minCs = Math.min(60000, Math.max(0, Math.round(minMs / 10)));
+    var cvBp = Math.min(999, Math.max(0, Math.round(cv * 100)));
+    var ptrB = Math.min(999, Math.max(0, Math.round(meta.pointerMoves)));
+
+    var fl1 = 0;
+    if (meta.webdriver) fl1 |= 0x01;
+    if (meta.uaHeadless) fl1 |= 0x02;
+    if (meta.deviceMismatch) fl1 |= 0x04;
+    if (meta.zeroCoordClicks > 0) fl1 |= 0x08;
+    if (meta.pasteCount > 0) fl1 |= 0x10;
+
+    var p1 = 'SG1.' + elDs + '.' + minCs + '.' + cvBp + '.' + ptrB + '.' + (fl1 & 0x7f).toString(16).padStart(2, '0');
+    var sg1 = p1 + '.' + crc16CcittFalse(p1);
+
+    var imeBypass = (hangulCnt >= 4 && imeCompBp < 30) ? 1 : 0;
+    var instantClick = (!meta.touchSession && meta.trustedClicks >= 3 && hoverMed < 20) ? 1 : 0;
+    var centroidLock = (meta.trustedClicks >= 3 && centroidDs <= 20) ? 1 : 0;
+
+    var fl2 = fl1;
+    if (meta.touchSession) fl2 |= 0x080;
+    if (imeBypass) fl2 |= 0x100;
+    if (instantClick) fl2 |= 0x200;
+    if (centroidLock) fl2 |= 0x400;
+
+    var p2 = 'SG2.' + elDs + '.' + minCs + '.' + cvBp + '.' + ptrB + '.' + Math.min(999, hangulCnt) + '.' +
+      imeCompBp + '.' + hoverMed + '.' + centroidDs + '.' + (fl2 & 0xfff).toString(16).padStart(3, '0');
+    var sg2 = p2 + '.' + crc16CcittFalse(p2);
+
+    var payload = {
+      elapsed_ms: elapsedMs,
+      min_screen_ms: minMs,
+      cv_screen_ms: Number(cv.toFixed(4)),
+      pointer_moves: meta.pointerMoves,
+      trusted_clicks: meta.trustedClicks,
+      zero_coord_clicks: meta.zeroCoordClicks,
+      paste_count: meta.pasteCount,
+      webdriver: meta.webdriver,
+      ua_headless: meta.uaHeadless,
+      device_mismatch: meta.deviceMismatch,
+      touch_session: meta.touchSession,
+      hangul_cnt: hangulCnt,
+      comp_starts: meta.compStarts,
+      comp_updates: meta.compUpdates,
+      ime_comp_bp: imeCompBp,
+      hover_ms_med: hoverMed,
+      mean_centroid_px: Number(meanCentroidPx.toFixed(3)),
+      centroid_px_ds: centroidDs,
+      ime_bypass_suspect: imeBypass,
+      instant_click_suspect: instantClick,
+      centroid_lock_suspect: centroidLock,
+      sg1_token: sg1,
+      sg2_token: sg2,
+      q4_len: String(answers.q4 || '').length,
+      q5_len: String(answers.q5 || '').length,
+      q4_exact: String(answers.q4 || ''),
+      q5_exact: String(answers.q5 || '')
+    };
+
+    panel.innerHTML = '<h1>완료</h1><code id="sg1-out">' + sg1 + '</code><code id="sg2-out">' + sg2 + '</code><pre id="telemetry-json"></pre>';
+    document.getElementById('telemetry-json').textContent = JSON.stringify(payload);
+  }
+
+  showHome();
+})();
+</script>
+</body>
+</html>

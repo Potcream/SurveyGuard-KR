@@ -156,6 +156,156 @@ def decode_sg1_token(token: str) -> dict[str, Any]:
     }
 
 
+SG2_FLAG_BITS: tuple[tuple[str, int], ...] = SG1_FLAG_BITS + (
+    ("touch_session", 0x080),
+    ("ime_bypass", 0x100),
+    ("instant_click", 0x200),
+    ("centroid_lock", 0x400),
+)
+
+
+def encode_sg2_token(
+    *,
+    elapsed_ms: float = 0.0,
+    min_screen_ms: float = 0.0,
+    cv_screen_ms: float = 0.0,
+    pointer_moves: float = 0.0,
+    hangul_cnt: int = 0,
+    ime_comp_bp: int = 0,
+    hover_ms_med: float = 0.0,
+    centroid_px_ds: float = 0.0,
+    webdriver: bool | int = False,
+    ua_headless: bool | int = False,
+    device_mismatch: bool | int = False,
+    zero_coord_click: bool | int = False,
+    paste_detected: bool | int = False,
+    used_accessibility_switch: bool | int = False,
+    gate_check_fail: bool | int = False,
+    touch_session: bool | int = False,
+    ime_bypass: bool | int = False,
+    instant_click: bool | int = False,
+    centroid_lock: bool | int = False,
+    flags: int | None = None,
+) -> str:
+    """Encode Track C SG2 physical + Korean IME paradata into an 11-field CRC-16 token."""
+    elapsed_ds = _clamp_int(elapsed_ms / 100.0, 0, 36000)
+    min_cs = _clamp_int(min_screen_ms / 10.0, 0, 60000)
+    cv_bp = _clamp_int(cv_screen_ms * 100.0, 0, 999)
+    ptr_bucket = _clamp_int(pointer_moves, 0, 999)
+    h_cnt = _clamp_int(hangul_cnt, 0, 999)
+    i_bp = _clamp_int(ime_comp_bp, 0, 999)
+    hov = _clamp_int(hover_ms_med, 0, 9999)
+    c_ds = _clamp_int(centroid_px_ds, 0, 999)
+
+    if flags is None:
+        flags_val = 0
+        flag_inputs = {
+            "webdriver": bool(webdriver),
+            "ua_headless": bool(ua_headless),
+            "device_mismatch": bool(device_mismatch),
+            "zero_coord_click": bool(zero_coord_click),
+            "paste_detected": bool(paste_detected),
+            "used_accessibility_switch": bool(used_accessibility_switch),
+            "gate_check_fail": bool(gate_check_fail),
+            "touch_session": bool(touch_session),
+            "ime_bypass": bool(ime_bypass),
+            "instant_click": bool(instant_click),
+            "centroid_lock": bool(centroid_lock),
+        }
+        for name, bit in SG2_FLAG_BITS:
+            if flag_inputs[name]:
+                flags_val |= bit
+    else:
+        flags_val = int(flags) & 0xFFF
+
+    flags_hex = f"{flags_val:03x}"
+    payload = f"SG2.{elapsed_ds}.{min_cs}.{cv_bp}.{ptr_bucket}.{h_cnt}.{i_bp}.{hov}.{c_ds}.{flags_hex}"
+    crc = crc16_ccitt_false(payload.encode("ascii"))
+    return f"{payload}.{crc:04x}"
+
+
+def decode_sg2_token(token: str) -> dict[str, Any]:
+    """Decode and verify an SG2 token. Returns valid=False with reason on error."""
+    raw = (token or "").strip()
+    parts = raw.split(".")
+    if len(parts) != 11 or parts[0] != "SG2":
+        return {"valid": False, "reason": "token_invalid_format", "token": raw}
+
+    try:
+        elapsed_ds = int(parts[1])
+        min_cs = int(parts[2])
+        cv_bp = int(parts[3])
+        ptr_bucket = int(parts[4])
+        h_cnt = int(parts[5])
+        i_bp = int(parts[6])
+        hov = int(parts[7])
+        c_ds = int(parts[8])
+    except ValueError:
+        return {"valid": False, "reason": "token_invalid_format", "token": raw}
+
+    if not (
+        0 <= elapsed_ds <= 36000
+        and 0 <= min_cs <= 60000
+        and 0 <= cv_bp <= 999
+        and 0 <= ptr_bucket <= 999
+        and 0 <= h_cnt <= 999
+        and 0 <= i_bp <= 999
+        and 0 <= hov <= 9999
+        and 0 <= c_ds <= 999
+    ):
+        return {"valid": False, "reason": "token_invalid_range", "token": raw}
+
+    flags_hex = parts[9]
+    crc_hex = parts[10]
+    if not re.fullmatch(r"[0-9a-f]{3}", flags_hex) or not re.fullmatch(r"[0-9a-f]{4}", crc_hex.lower()):
+        return {"valid": False, "reason": "token_invalid_format", "token": raw}
+
+    payload = ".".join(parts[:10])
+    expected_crc = f"{crc16_ccitt_false(payload.encode('ascii')):04x}"
+    if crc_hex.lower() != expected_crc:
+        return {
+            "valid": False,
+            "reason": "token_invalid_crc",
+            "token": raw,
+            "expected_crc": expected_crc,
+            "actual_crc": crc_hex.lower(),
+        }
+
+    flags_int = int(flags_hex, 16)
+    decoded_flags = {name: bool(flags_int & bit) for name, bit in SG2_FLAG_BITS}
+    return {
+        "valid": True,
+        "version": "SG2",
+        "reason": "ok",
+        "token": raw,
+        "elapsed_ds": elapsed_ds,
+        "elapsed_ms": elapsed_ds * 100,
+        "min_cs": min_cs,
+        "min_screen_ms": min_cs * 10,
+        "cv_bp": cv_bp,
+        "cv_screen_ms": round(cv_bp / 100.0, 4),
+        "ptr_bucket": ptr_bucket,
+        "pointer_moves": ptr_bucket,
+        "hangul_cnt": h_cnt,
+        "ime_comp_bp": i_bp,
+        "hover_ms_med": hov,
+        "centroid_px_ds": c_ds,
+        "mean_centroid_px": round(c_ds / 10.0, 2),
+        "flags_hex": flags_hex,
+        "flags_int": flags_int,
+        "flags": decoded_flags,
+        "crc16_hex": expected_crc,
+    }
+
+
+def decode_sg_token(token: str) -> dict[str, Any]:
+    """Decode either SG1 or SG2 token based on prefix."""
+    raw = (token or "").strip()
+    if raw.startswith("SG2."):
+        return decode_sg2_token(raw)
+    return decode_sg1_token(raw)
+
+
 # ---------------------------------------------------------------------------
 # 2. Multi-Platform Korean Survey CSV Loader
 # ---------------------------------------------------------------------------
@@ -673,13 +823,13 @@ def inspect_survey_rows(
     for row in rows:
         signals: list[str] = []
 
-        # 1. Token decode
+        # 1. Token decode (SG1 or SG2)
         tok_raw = (row.get(r_token, "") or "").strip() if r_token else ""
-        tok_dec = decode_sg1_token(tok_raw) if tok_raw else None
+        tok_dec = decode_sg_token(tok_raw) if tok_raw else None
         if tok_dec is not None and not tok_dec["valid"]:
             signals.append(tok_dec["reason"])
 
-        # 2. Extract paradata (prefer valid SG1 token, supplement with direct sg_* / CSV columns)
+        # 2. Extract paradata (prefer valid SG1/SG2 token, supplement with direct sg_* / CSV columns)
         elapsed_ms: float | None = None
         min_screen_ms: float | None = None
         cv_screen_ms: float | None = None
@@ -690,6 +840,10 @@ def inspect_survey_rows(
         device_mismatch = _as_bool_flag(row.get("sg_device_mismatch") or row.get("device_mismatch"))
         zero_coord_click = _as_bool_flag(row.get("sg_zero_coord_clicks") or row.get("zero_coord_clicks"))
         paste_detected = _as_bool_flag(row.get("sg_paste_count") or row.get("paste_count"))
+        touch_session = _as_bool_flag(row.get("sg_touch_session") or row.get("touch_session"))
+        ime_bypass = False
+        instant_click = False
+        centroid_lock = False
         gate_check_fail = False
 
         if tok_dec and tok_dec["valid"]:
@@ -704,6 +858,10 @@ def inspect_survey_rows(
             zero_coord_click = zero_coord_click or tflags["zero_coord_click"]
             paste_detected = paste_detected or tflags["paste_detected"]
             used_switch = used_switch or tflags["used_accessibility_switch"]
+            touch_session = touch_session or bool(tflags.get("touch_session"))
+            ime_bypass = bool(tflags.get("ime_bypass"))
+            instant_click = bool(tflags.get("instant_click"))
+            centroid_lock = bool(tflags.get("centroid_lock"))
             gate_check_fail = tflags["gate_check_fail"]
 
         if elapsed_ms is None and r_time:
@@ -761,11 +919,17 @@ def inspect_survey_rows(
         ):
             signals.append("cadence_flat")
 
-        # 6. Pointer & Paste
-        if (pointer_moves is not None and pointer_moves == 0 and not used_switch) or zero_coord_click:
+        # 6. Pointer, Paste & SG2 Physical/Korean IME
+        if (pointer_moves is not None and pointer_moves == 0 and not used_switch and not touch_session) or zero_coord_click:
             signals.append("pointer_anomaly")
         if paste_detected:
             signals.append("paste_detected")
+        if ime_bypass:
+            signals.append("ime_bypass")
+        if instant_click:
+            signals.append("instant_click")
+        if centroid_lock:
+            signals.append("centroid_lock")
 
         # 7. Environment / Recaptcha
         recaptcha_score = _as_float(row.get("Q_RecaptchaScore"))
@@ -1268,6 +1432,31 @@ function encodeSg1Token(p){
  const payload='SG1.'+ed+'.'+mc+'.'+cb+'.'+pb+'.'+fh;
  return payload+'.'+crc16CcittFalse(payload);
 }
+function encodeSg2Token(p){
+ const ed=Math.max(0,Math.min(36000,Math.round((p.elapsedMs||0)/100)));
+ const mc=Math.max(0,Math.min(60000,Math.round((p.minScreenMs||0)/10)));
+ const cb=Math.max(0,Math.min(999,Math.round((p.cvScreenMs||0)*100)));
+ const pb=Math.max(0,Math.min(999,Math.round(p.pointerMoves||0)));
+ const hc=Math.max(0,Math.min(999,Math.round(p.hangulCnt||0)));
+ const ib=Math.max(0,Math.min(999,Math.round(p.imeCompBp||0)));
+ const hm=Math.max(0,Math.min(9999,Math.round(p.hoverMsMed||0)));
+ const cd=Math.max(0,Math.min(999,Math.round(p.centroidDs||0)));
+ let fl=0;
+ if(p.webdriver) fl|=0x001;
+ if(p.uaHeadless) fl|=0x002;
+ if(p.deviceMismatch) fl|=0x004;
+ if(p.zeroCoordClick) fl|=0x008;
+ if(p.pasteDetected) fl|=0x010;
+ if(p.usedSwitch) fl|=0x020;
+ if(p.gateCheckFail) fl|=0x040;
+ if(p.touchSession) fl|=0x080;
+ if(p.imeBypass) fl|=0x100;
+ if(p.instantClick) fl|=0x200;
+ if(p.centroidLock) fl|=0x400;
+ const fh=(fl&0xfff).toString(16).padStart(3,'0');
+ const payload='SG2.'+ed+'.'+mc+'.'+cb+'.'+pb+'.'+hc+'.'+ib+'.'+hm+'.'+cd+'.'+fh;
+ return payload+'.'+crc16CcittFalse(payload);
+}
 function detectDeviceMismatch(){
  const ua=navigator.userAgent||'';
  const pf=(navigator.platform||'').toLowerCase();
@@ -1352,17 +1541,23 @@ const data=JSON.parse(document.querySelector('#survey-data').textContent);
 const panel=document.querySelector('#panel');
 const qs=data.questions;
 let idx=0,answers=new Array(qs.length).fill(''),screenMs=new Array(qs.length).fill(0);
-let altUsed={},inSurvey=false,flowStart=0,screenStart=0,startedIso='',lastLabelTs=0;
-let meta={pointerMoves:0,trustedClicks:0,zeroCoordClicks:0,pasteCount:0,webdriver:navigator.webdriver?1:0,uaHeadless:/HeadlessChrome|HeadlessEdg/i.test(navigator.userAgent||'')?1:0,deviceMismatch:detectDeviceMismatch()};
+let altUsed={},inSurvey=false,flowStart=0,screenStart=0,startedIso='',lastLabelTs=0,hoverMap=new WeakMap();
+let meta={pointerMoves:0,trustedClicks:0,zeroCoordClicks:0,pasteCount:0,compUpdates:0,touchSession:0,hoverLatencies:[],centroidOffsets:[],webdriver:navigator.webdriver?1:0,uaHeadless:/HeadlessChrome|HeadlessEdg/i.test(navigator.userAgent||'')?1:0,deviceMismatch:detectDeviceMismatch()};
+function medianArr(a){if(!a.length)return 0;const s=[...a].sort((x,y)=>x-y),m=Math.floor(s.length/2);return s.length%2===1?s[m]:(s[m-1]+s[m])/2;}
 
 const kstIso=()=>new Date(Date.now()+32400000).toISOString().slice(0,19)+'+09:00';
+document.addEventListener('pointerdown',e=>{if(inSurvey&&e.pointerType==='touch')meta.touchSession=1;},{passive:true});
+document.addEventListener('pointerenter',e=>{if(!inSurvey)return;const el=e.target&&e.target.closest?e.target.closest('label,button'):null;if(el&&(e.target===el||!el.contains(e.relatedTarget)))hoverMap.set(el,performance.now());},true);
 panel.addEventListener('click',e=>{
  if(!inSurvey) return;
  if(e.target&&e.target.tagName==='LABEL') lastLabelTs=performance.now();
  if(e.target&&e.target.tagName==='INPUT'&&performance.now()-lastLabelTs<40) return;
  if(e.isTrusted&&(e.clientX>0||e.clientY>0)) meta.trustedClicks++; else meta.zeroCoordClicks++;
+ const el=e.target&&e.target.closest?e.target.closest('label,button'):null;
+ if(el){const r=el.getBoundingClientRect();if(r.width>0&&r.height>0&&(e.clientX>0||e.clientY>0))meta.centroidOffsets.push(Math.hypot(e.clientX-(r.left+r.width/2),e.clientY-(r.top+r.height/2)));if(!meta.touchSession){const ts=hoverMap.get(el);meta.hoverLatencies.push(ts!=null?Math.max(0,Math.round(performance.now()-ts)):0);}}
 },true);
-document.addEventListener('pointermove',()=>{if(inSurvey) meta.pointerMoves++;},{passive:true});
+document.addEventListener('pointermove',e=>{if(!inSurvey)return;if(e.pointerType==='touch'){meta.touchSession=1;return;}meta.pointerMoves++;},{passive:true});
+document.addEventListener('compositionupdate',()=>{if(inSurvey)meta.compUpdates++;});
 document.addEventListener('paste',()=>{if(inSurvey) meta.pasteCount++;});
 
 function showIntro(){
@@ -1422,13 +1617,25 @@ function finish(){
  const usedSwitchAny=Object.values(altUsed).some(Boolean);
  let gateFail=false;
  qs.forEach((q,i)=>{if(q.type==='check'&&!altUsed[q.id]&&q.ref&&answers[i]!==q.ref) gateFail=true;});
- const token=encodeSg1Token({
+ const txtCombined=qs.map((q,i)=>(q.type==='text'||q.type==='honeypot_dom'||q.type==='bogus_premise'||q.type==='optional_tail')?String(answers[i]||''):'').join('');
+ const hMatch=txtCombined.match(/[가-힣]/g);
+ const hangulCnt=hMatch?hMatch.length:0;
+ const imeCompBp=hangulCnt>0?Math.min(999,Math.round((meta.compUpdates/hangulCnt)*100)):0;
+ const hoverMed=meta.touchSession?0:Math.min(9999,Math.round(medianArr(meta.hoverLatencies)));
+ const meanCent=meta.centroidOffsets.length?(meta.centroidOffsets.reduce((a,b)=>a+b,0)/meta.centroidOffsets.length):0;
+ const centDs=Math.min(999,Math.round(meanCent*10));
+ const imeBypass=(hangulCnt>=4&&imeCompBp<30);
+ const instantClick=(!meta.touchSession&&!usedSwitchAny&&meta.trustedClicks>=3&&hoverMed<20);
+ const centroidLock=(!usedSwitchAny&&meta.trustedClicks>=3&&centDs<=20);
+ const token=encodeSg2Token({
   elapsedMs:elapsedMs,minScreenMs:sorted[0]||0,cvScreenMs:cv,pointerMoves:meta.pointerMoves,
+  hangulCnt:hangulCnt,imeCompBp:imeCompBp,hoverMsMed:hoverMed,centroidDs:centDs,
   webdriver:meta.webdriver,uaHeadless:meta.uaHeadless,deviceMismatch:meta.deviceMismatch,
-  zeroCoordClick:meta.zeroCoordClicks>0,pasteDetected:meta.pasteCount>0,usedSwitch:usedSwitchAny,gateCheckFail:gateFail
+  zeroCoordClick:meta.zeroCoordClicks>0,pasteDetected:meta.pasteCount>0,usedSwitch:usedSwitchAny,gateCheckFail:gateFail,
+  touchSession:meta.touchSession>0,imeBypass:imeBypass,instantClick:instantClick,centroidLock:centroidLock
  });
- const headers=['id','started_at','finished_at','sg_token','used_switch','elapsed_ms','min_screen_ms','cv_screen_ms','pointer_moves','webdriver','ua_headless','device_mismatch','zero_coord_clicks','paste_count',...qs.map(q=>q.id)];
- const row=[crypto.randomUUID?crypto.randomUUID():String(Date.now()),startedIso,finIso,token,usedSwitchAny?1:0,elapsedMs,Math.round(sorted[0]||0),cv.toFixed(4),meta.pointerMoves,meta.webdriver,meta.uaHeadless,meta.deviceMismatch,meta.zeroCoordClicks,meta.pasteCount,...answers];
+ const headers=['id','started_at','finished_at','sg_token','used_switch','elapsed_ms','min_screen_ms','cv_screen_ms','pointer_moves','webdriver','ua_headless','device_mismatch','zero_coord_clicks','paste_count','touch_session','hangul_cnt','ime_comp_bp','hover_ms_med','mean_centroid_px',...qs.map(q=>q.id)];
+ const row=[crypto.randomUUID?crypto.randomUUID():String(Date.now()),startedIso,finIso,token,usedSwitchAny?1:0,elapsedMs,Math.round(sorted[0]||0),cv.toFixed(4),meta.pointerMoves,meta.webdriver,meta.uaHeadless,meta.deviceMismatch,meta.zeroCoordClicks,meta.pasteCount,meta.touchSession,hangulCnt,imeCompBp,hoverMed,meanCent.toFixed(2),...answers];
  const csvText='\\uFEFF'+headers.map(csvEscape).join(',')+'\\r\\n'+row.map(csvEscape).join(',')+'\\r\\n';
  panel.innerHTML='<h1>응답이 완료되었습니다</h1><p>생성된 무결성 검증 토큰(SG1):</p><div class="codebox" id="sg-token-box">'+token+'</div><nav><button id="dl-csv" class="primary center">결과 CSV 다운로드 (UTF-8 BOM)</button><button id="restart" class="center">다시 응답</button></nav>';
  document.querySelector('#dl-csv').onclick=()=>{
@@ -1661,7 +1868,7 @@ def main(argv: list[str] | None = None) -> int:
     args = parser.parse_args(argv)
 
     if args.command == "verify-token":
-        res = decode_sg1_token(args.token)
+        res = decode_sg_token(args.token)
         print(json.dumps(res, ensure_ascii=False, indent=2))
         return 0 if res.get("valid") else 1
 

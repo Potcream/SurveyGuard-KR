@@ -15,7 +15,10 @@ PATTERNS = {
     "user_home_path": re.compile(r"[A-Za-z]:\\Use" + r"rs\\|/Use" + r"rs/|/ho" + r"me/", re.I),
     "runtime_cache_path": re.compile(r"codex" + r"-runtimes", re.I),
     "internal_host_email": re.compile(r"[A-Za-z0-9._%+-]+@(?:local" + r"host|[A-Za-z0-9.-]+\.inva" + r"lid)\b", re.I),
-    "private_or_overlay_ip": re.compile(r"\b(?:100\.(?:6[4-9]|[7-9]\d|1[01]\d|12[0-7])\.\d+\.\d+|192\.168\.\d+\.\d+|10\.\d+\.\d+\.\d+)\b"),
+    "private_or_overlay_ip": re.compile(
+        r"\b(?:100\.(?:6[4-9]|[7-9]\d|1[01]\d|12[0-7])|192\.168|10\.(?:25[0-5]|2[0-4]\d|[1-9]?\d))\."
+        r"(?:25[0-5]|2[0-4]\d|[1-9]?\d)\.(?:25[0-5]|2[0-4]\d|[1-9]?\d)\b"
+    ),
     "kr_phone": re.compile(r"\b01[016789][-\s]\d{3,4}[-\s]\d{4}\b"),
     "api_token": re.compile(r"\b(?:sk-[A-Za-z0-9_-]{20,}|AIza[0-9A-Za-z_-]{20,}|ghp_[A-Za-z0-9]{20,}|xox[baprs]-[A-Za-z0-9-]{15,})\b"),
 }
@@ -42,6 +45,7 @@ class PrivacyAuditTests(unittest.TestCase):
                 continue
             txt = p.read_text(encoding="utf-8", errors="replace")
             cleaned = re.sub(r"data:image/png;base64,[A-Za-z0-9+/=]+", "BASE64_IMG", txt)
+            cleaned = re.sub(r"\bSG[12]\.[0-9A-Za-z.]+\b", "SG_TOK", cleaned)
             rel = p.relative_to(ROOT_DIR).as_posix()
             for name, rx in PATTERNS.items():
                 m = rx.search(cleaned)

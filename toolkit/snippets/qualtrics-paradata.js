@@ -1,6 +1,5 @@
 /**
- * SurveyGuard-KR: Qualtrics Client-Side Paradata & SG1 Token Collector
- *
+ * SurveyGuard-KR: Qualtrics Client-Side Paradata & SG2 (Physical + Korean IME) Collector
  * Copyright (c) 2026 Potcream (SurveyGuard-KR).
  * Academic & Non-Commercial Research Only; commercial use & redistribution prohibited without permission.
  *
@@ -13,7 +12,7 @@
   'use strict';
 
   var PREFIX = 'sg_';
-  var STORAGE_KEY = PREFIX + 'paradata_state_v1';
+  var STORAGE_KEY = PREFIX + 'paradata_state_v2';
 
   function crc16CcittFalse(str) {
     var crc = 0xffff;
@@ -43,6 +42,13 @@
     return 0;
   }
 
+  function medianNum(arr) {
+    if (!arr || !arr.length) return 0;
+    var s = arr.slice().sort(function (a, b) { return a - b; });
+    var mid = Math.floor(s.length / 2);
+    return s.length % 2 === 1 ? s[mid] : (s[mid - 1] + s[mid]) / 2;
+  }
+
   function loadState() {
     var now = Date.now();
     try {
@@ -58,8 +64,14 @@
       flowStartEpoch: now,
       screens: [],
       pointerMoves: 0,
+      trustedClicks: 0,
       zeroCoordClicks: 0,
       pasteCount: 0,
+      compUpdates: 0,
+      hangulCnt: 0,
+      touchSession: 0,
+      hoverLatencies: [],
+      centroidOffsets: [],
       usedSwitch: 0,
       gateCheckFail: 0
     };
@@ -76,9 +88,7 @@
     if (typeof currentScreenMs === 'number' && currentScreenMs >= 0) {
       arr.push(Math.round(currentScreenMs));
     }
-    if (arr.length === 0) {
-      arr.push(0);
-    }
+    if (arr.length === 0) arr.push(0);
     var minMs = arr[0];
     var sum = 0;
     for (var i = 0; i < arr.length; i++) {
@@ -94,59 +104,108 @@
     variance /= arr.length;
     var cv = mean > 0 ? Math.sqrt(variance) / mean : 0;
     var elapsedMs = Math.max(0, Date.now() - state.flowStartEpoch);
-    return {
-      elapsedMs: elapsedMs,
-      minScreenMs: minMs,
-      cvScreen: cv
-    };
+    return { elapsedMs: elapsedMs, minScreenMs: minMs, cvScreen: cv };
   }
 
-  function buildSg1Token(state, currentScreenMs) {
+  function countPageHangul() {
+    var cnt = 0;
+    var els = document.querySelectorAll('textarea, input[type="text"]');
+    for (var i = 0; i < els.length; i++) {
+      var el = els[i];
+      if (el.offsetParent === null) continue;
+      var m = String(el.value || '').match(/[가-힣]/g);
+      if (m) cnt += m.length;
+    }
+    return cnt;
+  }
+
+  function buildSg2Token(state, currentScreenMs) {
     var stats = computeStats(state, currentScreenMs);
     var elapsedDs = Math.min(36000, Math.max(0, Math.round(stats.elapsedMs / 100)));
     var minCs = Math.min(60000, Math.max(0, Math.round(stats.minScreenMs / 10)));
     var cvBp = Math.min(999, Math.max(0, Math.round(stats.cvScreen * 100)));
     var ptrBucket = Math.min(999, Math.max(0, Math.round(state.pointerMoves)));
 
-    var ua = navigator.userAgent || '';
-    var flags = 0;
-    if (navigator.webdriver) flags |= 0x01;
-    if (/HeadlessChrome|HeadlessEdg/i.test(ua)) flags |= 0x02;
-    if (detectDeviceMismatch()) flags |= 0x04;
-    if (state.zeroCoordClicks > 0) flags |= 0x08;
-    if (state.pasteCount > 0) flags |= 0x10;
-    if (state.usedSwitch) flags |= 0x20;
-    if (state.gateCheckFail) flags |= 0x40;
+    var hCnt = Math.min(999, Math.max(0, Math.round(state.hangulCnt)));
+    var imeCompBp = hCnt > 0 ? Math.min(999, Math.round((state.compUpdates / hCnt) * 100)) : 0;
+    var hoverMed = state.touchSession ? 0 : Math.min(9999, Math.round(medianNum(state.hoverLatencies)));
+    var centMean = state.centroidOffsets.length
+      ? (state.centroidOffsets.reduce(function (a, b) { return a + b; }, 0) / state.centroidOffsets.length)
+      : 0;
+    var centDs = Math.min(999, Math.round(centMean * 10));
 
-    var flagsHex = (flags & 0x7f).toString(16).padStart(2, '0');
-    var payload = 'SG1.' + elapsedDs + '.' + minCs + '.' + cvBp + '.' + ptrBucket + '.' + flagsHex;
-    var crcHex = crc16CcittFalse(payload);
-    return payload + '.' + crcHex;
+    var ua = navigator.userAgent || '';
+    var fl = 0;
+    if (navigator.webdriver) fl |= 0x001;
+    if (/HeadlessChrome|HeadlessEdg/i.test(ua)) fl |= 0x002;
+    if (detectDeviceMismatch()) fl |= 0x004;
+    if (state.zeroCoordClicks > 0) fl |= 0x008;
+    if (state.pasteCount > 0) fl |= 0x010;
+    if (state.usedSwitch) fl |= 0x020;
+    if (state.gateCheckFail) fl |= 0x040;
+    if (state.touchSession) fl |= 0x080;
+    if (hCnt >= 4 && imeCompBp < 30) fl |= 0x100;
+    if (!state.touchSession && !state.usedSwitch && state.trustedClicks >= 3 && hoverMed < 20) fl |= 0x200;
+    if (!state.usedSwitch && state.trustedClicks >= 3 && centDs <= 20) fl |= 0x400;
+
+    var flagsHex = (fl & 0xfff).toString(16).padStart(3, '0');
+    var payload = 'SG2.' + elapsedDs + '.' + minCs + '.' + cvBp + '.' + ptrBucket + '.' +
+      hCnt + '.' + imeCompBp + '.' + hoverMed + '.' + centDs + '.' + flagsHex;
+    return payload + '.' + crc16CcittFalse(payload);
   }
 
   var state = loadState();
   var screenStartPerf = performance.now();
   var lastLabelTs = 0;
   var flushedForPage = false;
+  var hoverMap = new WeakMap();
 
-  document.addEventListener('pointermove', function () {
+  document.addEventListener('pointerdown', function (e) {
+    if (e.pointerType === 'touch') state.touchSession = 1;
+  }, { passive: true });
+
+  document.addEventListener('pointermove', function (e) {
+    if (e.pointerType === 'touch') {
+      state.touchSession = 1;
+      return;
+    }
     state.pointerMoves += 1;
   }, { passive: true });
 
+  document.addEventListener('pointerenter', function (e) {
+    var el = e.target && e.target.closest ? e.target.closest('label, button, .Selection') : null;
+    if (el && (e.target === el || !el.contains(e.relatedTarget))) {
+      hoverMap.set(el, performance.now());
+    }
+  }, true);
+
   document.addEventListener('click', function (e) {
-    if (e.target && e.target.tagName === 'LABEL') {
-      lastLabelTs = performance.now();
-    }
-    if (e.target && e.target.tagName === 'INPUT' && performance.now() - lastLabelTs < 40) {
-      return;
-    }
+    if (e.target && e.target.tagName === 'LABEL') lastLabelTs = performance.now();
+    if (e.target && e.target.tagName === 'INPUT' && performance.now() - lastLabelTs < 40) return;
     if (e.target && e.target.closest && e.target.closest('[data-sg-switch], .sg-switch-btn')) {
       state.usedSwitch = 1;
     }
-    if (!(e.isTrusted && (e.clientX > 0 || e.clientY > 0))) {
+    if (e.isTrusted && (e.clientX > 0 || e.clientY > 0)) {
+      state.trustedClicks += 1;
+    } else {
       state.zeroCoordClicks += 1;
     }
+    var el = e.target && e.target.closest ? e.target.closest('label, button, .Selection') : null;
+    if (el && state.centroidOffsets.length < 60) {
+      var r = el.getBoundingClientRect();
+      if (r.width > 0 && r.height > 0 && (e.clientX > 0 || e.clientY > 0)) {
+        state.centroidOffsets.push(Number(Math.hypot(e.clientX - (r.left + r.width / 2), e.clientY - (r.top + r.height / 2)).toFixed(2)));
+      }
+      if (!state.touchSession && state.hoverLatencies.length < 60) {
+        var ts = hoverMap.get(el);
+        state.hoverLatencies.push(ts != null ? Math.max(0, Math.round(performance.now() - ts)) : 0);
+      }
+    }
   }, true);
+
+  document.addEventListener('compositionupdate', function () {
+    state.compUpdates += 1;
+  });
 
   document.addEventListener('paste', function () {
     state.pasteCount += 1;
@@ -157,8 +216,9 @@
     flushedForPage = true;
     var dur = Math.max(0, Math.round(performance.now() - screenStartPerf));
     state.screens.push(dur);
+    state.hangulCnt += countPageHangul();
     saveState(state);
-    var token = buildSg1Token(state);
+    var token = buildSg2Token(state);
     if (typeof Qualtrics !== 'undefined' && Qualtrics.SurveyEngine && typeof Qualtrics.SurveyEngine.setEmbeddedData === 'function') {
       Qualtrics.SurveyEngine.setEmbeddedData(PREFIX + 'token', token);
     }

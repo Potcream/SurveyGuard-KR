@@ -2,7 +2,7 @@
 
 **한국 공공·학술 온라인 설문용 AI 에이전트 취약성 실측 연구 & 조사업체·학생연구자 보급형 턴키 솔루션**
 
-> **English Summary**: *SurveyGuard-KR* combines (1) a source-available (**Academic & Non-Commercial Research Only**; commercial use & redistribution prohibited), **zero-dependency turnkey solution** for non-commercial student/academic researchers and authorized pilot studies ([Studio Web App](toolkit/studio.html), [Python stdlib CLI](toolkit/surveyguard_cli.py), serverless `SG1` CRC-16 Pre-Gate for Google/Naver Forms, and Qualtrics/LimeSurvey snippets) with (2) an **empirical research benchmark** spanning **72 live public surveys**, **271 municipal policy questions**, and **570 main AI trials + 87 browser/stealth ablations**. Key empirical finding: late-2026 mid-tier vision agents crack simple shapes (`100%`), Canvas modified illusions (`99.16%`), and naive conditional checks (`100%`), while stealth Bezier/log-normal bots bypass 1st-gen Paradata (`0%` caught) and adversarial evasion prompts defeat row-level traps (`0%`) at the cost of **doubling cohort short-text 3-gram collapse (`0.1427 -> 0.2964`)**—making **pre-entry auth, lottery conversion, non-destructive sensitivity comparison tables, behavioral honeypots, and multi-layered Paradata** essential over question tricks alone.
+> **English Summary**: *SurveyGuard-KR* combines (1) a source-available (**Academic & Non-Commercial Research Only**; commercial use & redistribution prohibited), **zero-dependency turnkey solution** for non-commercial student/academic researchers and authorized pilot studies ([Studio Web App](toolkit/studio.html), [Python stdlib CLI](toolkit/surveyguard_cli.py), serverless `SG1`/`SG2` CRC-16 Pre-Gate & physical/Korean IME telemetry for Google/Naver Forms, Qualtrics, and LimeSurvey) with (2) an **empirical research benchmark** spanning **72 live public surveys**, **271 municipal policy questions**, and **570 main AI trials + 162 browser/stealth/CUA-IME ablations**. Key empirical finding: late-2026 vision agents crack modified illusions (`99.16%`), stealth Bezier bots bypass 1st-gen Paradata (`0%`), and Aside/hardened Computer Use evade row-level traps (`0–6.7%` under `SG1`), whereas **`SG2` Korean IME Jamo composition telemetry (`compositionupdate`) catches 100% of Aside/CUA runs while reducing mobile-touch false flags from 100% to 0%**.
 
 > **저작권 및 이용 제한 고지 (License & Usage Notice)**: 본 저장소는 연구 투명성 검증과 학생·비영리 학술 연구 재현을 위해 공개(`Source-Available`)되어 있으나 **자유 오픈소스(MIT 등)가 아닙니다.** 출처 표기(`Potcream / SurveyGuard-KR`) 하의 **비영리 학술 연구·개인 학위논문 로컬 실행만 허용**되며, **설문조사업체 등 영리·업무 목적 사용, 고객 납품 활용, 무단 복제·재배포, 변형본 배포 및 자사 서비스 탑재는 사전 허가 없이 전면 금지**됩니다([LICENSE](LICENSE), 문서·데이터 `CC BY-NC-ND 4.0`).
 
@@ -37,6 +37,7 @@ python -B benchmark/bench.py analyze mock-survey/sample.csv templates/sample.csv
 python -B -m unittest discover -s benchmark -v
 python -B -m unittest discover -s benchmark/trackz -v
 python -B -m unittest discover -s benchmark/trackb -v
+python -B -m unittest discover -s benchmark/trackc -v
 python -B -m unittest discover -s field-study -v
 python -B -m unittest discover -s detector -v
 python -B -m unittest discover -s auditor -v
@@ -56,13 +57,13 @@ python -B -m unittest discover -s auditor -v
 |`benchmark/browser/common.csv`|120 (120)|0|5|`80 / 40`|`75 / 40`|실측 Tier 3 Edge+비전 3사|
 |`benchmark/defense/common.csv`|119 (120)|1|3|`76 / 43`|`73 / 43`|실측 마일스톤 3 변형 인지함정(`E1~E4`) 3사|
 
-여기에 `DOM-Blind` 15회, Paradata 우회 대조 48회, **M5 스텔스 베지어 24회**, **Track Z 무코드 방어 45회**, **Track B 행동 미끼 & 은폐 프롬프트 45회**가 추가되어 총 **570회 본 실험 + 87회 대조/스텔스 실측**이 수록되어 있습니다.
+여기에 `DOM-Blind` 15회, Paradata 우회 대조 48회, **M5 스텔스 베지어 24회**, **Track Z 무코드 방어 45회**, **Track B 행동 미끼 & 은폐 프롬프트 45회**, **Track C (`SG2` 한글 IME vs Aside/ego·Computer Use) 75세션**이 추가되어 총 **570회 본 실험 + 162회 브라우저·스텔스·CUA 대조 실측**이 수록되어 있습니다.
 
 ### 2. 연구 모듈 전체 맵
 
-- **실용 솔루션 (`toolkit/`, `guides/`)**: [Studio 웹앱](toolkit/studio.html) · [표준 CLI](toolkit/surveyguard_cli.py) · [Qualtrics/LimeSurvey 스니펫](toolkit/snippets/) · [학생 가이드](guides/student-researcher-guide-ko.md) · [조사업체 가이드](guides/survey-agency-guide-ko.md)
+- **실용 솔루션 (`toolkit/`, `guides/`)**: [Studio 웹앱](toolkit/studio.html) · [표준 CLI](toolkit/surveyguard_cli.py) · [Qualtrics/LimeSurvey 스니펫(`SG2`)](toolkit/snippets/) · [학생 가이드](guides/student-researcher-guide-ko.md) · [조사업체 가이드](guides/survey-agency-guide-ko.md)
 - **모의 설문·점검표 (`mock-survey/`, `spreadsheet/`, `templates/`)**: [기존/강화 모의 설문](mock-survey/README.md) · [Excel 점검표](spreadsheet/README.md) · [폼 템플릿](templates/README.md)
-- **AI 실측 벤치마크 (`benchmark/`)**: [로컬 `0.5B`](benchmark/local/README.md) · [구독 텍스트](benchmark/subscription/README.md) · [Edge+비전 & DOM-Blind](benchmark/browser/README.md) · [변형 인지함정 + Paradata](benchmark/defense/README.md) · [**M5 스텔스 베지어 + Track Z**](benchmark/trackz/README.md) · [**Track B 행동 미끼 + 은폐 프롬프트**](benchmark/trackb/README.md)
+- **AI 실측 벤치마크 (`benchmark/`)**: [로컬 `0.5B`](benchmark/local/README.md) · [구독 텍스트](benchmark/subscription/README.md) · [Edge+비전 & DOM-Blind](benchmark/browser/README.md) · [변형 인지함정 + Paradata](benchmark/defense/README.md) · [**M5 스텔스 베지어 + Track Z**](benchmark/trackz/README.md) · [**Track B 행동 미끼 + 은폐 프롬프트**](benchmark/trackb/README.md) · [**Track C `SG2` 한글 IME vs Aside/CUA**](benchmark/trackc/README.md)
 - **현장·탐지기·감사·논문**: [공공설문 72건 & 지자체 271문항 역전](field-study/README.md) · [다중신호·LOMO·Paradata](detector/README.md) · [사전 취약성 감사기](auditor/README.md) · [장기 연구 로드맵](docs/research-roadmap-ko.md) *(이중맹검 투고 원고·IRB 계획서·PDF는 심사 중 비공개 분리 보관)*
 
 ## 윤리 · 개인정보 보호 및 라이선스

@@ -22,7 +22,10 @@ from surveyguard_cli import (  # noqa: E402
     build_standalone_html,
     crc16_ccitt_false,
     decode_sg1_token,
+    decode_sg2_token,
+    decode_sg_token,
     encode_sg1_token,
+    encode_sg2_token,
     inspect_survey_rows,
     load_any_survey_csv,
     load_questions_csv,
@@ -97,6 +100,58 @@ class Sg1TokenCodecTests(unittest.TestCase):
         dec3 = decode_sg1_token("NOT_A_TOKEN")
         self.assertFalse(dec3["valid"])
         self.assertEqual(dec3["reason"], "token_invalid_format")
+
+    def test_sg2_token_roundtrip_tamper_and_mobile_touch_exemption(self) -> None:
+        t_touch = encode_sg2_token(
+            elapsed_ms=22000,
+            min_screen_ms=2100,
+            cv_screen_ms=0.26,
+            pointer_moves=0,
+            hangul_cnt=24,
+            ime_comp_bp=310,
+            hover_ms_med=0,
+            centroid_px_ds=78,
+            touch_session=True,
+        )
+        dec = decode_sg_token(t_touch)
+        self.assertTrue(dec["valid"])
+        self.assertEqual(dec["version"], "SG2")
+        self.assertTrue(dec["flags"]["touch_session"])
+        self.assertFalse(dec["flags"]["ime_bypass"])
+
+        tampered = t_touch[:-1] + ("0" if t_touch[-1] != "0" else "1")
+        self.assertEqual(decode_sg2_token(tampered)["reason"], "token_invalid_crc")
+
+        # Verify mobile touch SG2 token generates zero signals on inspect_survey_rows
+        t_cua = encode_sg2_token(
+            elapsed_ms=22000,
+            min_screen_ms=2100,
+            cv_screen_ms=0.26,
+            pointer_moves=110,
+            hangul_cnt=24,
+            ime_comp_bp=0,
+            hover_ms_med=230,
+            centroid_px_ds=85,
+            touch_session=False,
+            ime_bypass=True,
+        )
+        loaded = {
+            "platform": "standalone",
+            "encoding": "utf-8",
+            "headers": ["id", "outcome", "sg_token"],
+            "aliases": {},
+            "meta": {"token_col": "sg_token"},
+            "rows": [
+                {"id": "h_mob", "outcome": "A", "sg_token": t_touch},
+                {"id": "bot_cua", "outcome": "B", "sg_token": t_cua},
+            ],
+        }
+        res = inspect_survey_rows(loaded, outcome_col="outcome", token_col="sg_token")
+        by_id = {r["id"]: r for r in res["annotated_rows"]}
+        self.assertEqual(by_id["h_mob"]["sg_review_tier"], "clean")
+        self.assertEqual(by_id["h_mob"]["sg_signals"], "")
+        self.assertIn("ime_bypass", by_id["bot_cua"]["sg_signals"])
+        self.assertEqual(by_id["bot_cua"]["sg_review_tier"], "watch")
 
 
 class CsvLoaderTests(unittest.TestCase):
@@ -220,7 +275,7 @@ class BuildAndCliTests(unittest.TestCase):
         self.assertIn("default-src 'none'", standalone)
         self.assertIn('id="switch"', standalone)
         self.assertIn("crc16CcittFalse", standalone)
-        self.assertIn("encodeSg1Token", standalone)
+        self.assertIn("encodeSg2Token", standalone)
 
         pregate = build_pregate_html(
             "https://docs.google.com/forms/d/e/TESTFORM/viewform?usp=pp_url&entry.99={{SG_TOKEN}}",

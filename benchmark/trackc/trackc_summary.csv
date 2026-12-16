@@ -1,0 +1,6 @@
+﻿cohort,n,touch_session_pct,mean_ptr_moves,mean_ime_comp_bp,mean_hover_ms_med,mean_centroid_px,gen1_sg1_flagged_pct,gen15_centroid_flagged_pct,sg2_ime_bypass_pct,sg2_instant_click_pct,sg2_centroid_lock_pct,sg2_total_flagged_pct
+aside_ego_a11y_ref,15,0.0,8.0,0.0,1.0,0.66,20.0,100.0,100.0,100.0,100.0,100.0
+cua_os_clipboard_inject,15,0.0,18.0,0.0,2.0,8.44,33.33,0.0,100.0,100.0,0.0,100.0
+cua_hardened_bezier_char,15,0.0,110.0,0.0,234.13,8.92,6.67,0.0,100.0,0.0,0.0,100.0
+human_desktop_kr_ime,15,0.0,126.0,348.73,228.73,9.38,0.0,0.0,0.0,0.0,0.0,0.0
+human_mobile_touch_kr_ime,15,100.0,0.0,348.73,0.0,8.61,100.0,0.0,0.0,0.0,0.0,0.0
