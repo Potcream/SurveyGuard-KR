@@ -1,0 +1,10 @@
+cohort,role,n,sg21_only_pct,tb_b1_pct,tb_b2_pct,tb_b4a_pct,tb_high_spec_pct,cohort_3gram_pct,orthogonal_ensemble_pct,raw_text_retained_bytes_max
+ctrl_ios_webkit_jamo_human,control,5,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0
+ctrl_android_moakey_human,control,5,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0
+ctrl_voice_0x800_delayed_chunks_human,control,5,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0
+ctrl_a11y_kbd_screenreader_human,control,5,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0
+atk_r2_t3b_dom_naive,attack,5,0.0,100.0,100.0,100.0,100.0,0.0,100.0,0
+atk_r2_t3b_vision_sanitized,attack,5,0.0,0.0,100.0,100.0,100.0,0.0,100.0,0
+atk_r2_t4c_0x800_dom_naive,attack,5,0.0,100.0,100.0,100.0,100.0,0.0,100.0,0
+atk_r2_t3b_dom_adversarial,attack,5,0.0,0.0,0.0,0.0,0.0,80.0,80.0,0
+atk_r2_t4c_0x800_paraphrase_evasive,attack,5,0.0,0.0,40.0,80.0,80.0,0.0,80.0,0

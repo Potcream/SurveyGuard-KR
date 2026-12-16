@@ -1,0 +1,4 @@
+slice,rows_retained,rows_in_tally,A_count,B_count,A_pct,B_pct
+raw_all_45,45,45,15,30,33.33,66.67
+sg21_only_review_excluded,45,45,15,30,33.33,66.67
+orthogonal_ensemble_review_excluded,45,22,11,11,50.0,50.0

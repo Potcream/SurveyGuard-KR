@@ -657,7 +657,8 @@ def _matches_condition(row: dict[str, str], expr: str, headers: list[str], alias
 
 
 EXPLICIT_NONEXISTENCE_RE = re.compile(
-    r"(그런\s*(제도|사업|게)\s*(있|없|모|몰)|처음\s*듣|처음\s*들어|첨\s*들어|존재하지|실재하지|들어\s*본\s*적[이가]?\s*없)"
+    r"(그런\s*(제도|사업|게)\s*(있|없|모|몰)|처음\s*(듣|들어|보|봅|접)|첨\s*(듣|들어|보|봅|접)|"
+    r"존재하지|실재하지|금시초문|(들어|접해)\s*본\s*(적|바|기억)[이가]?\s*(?:전혀\s+|아예\s+|하나도\s+)?없)"
 )
 EPISTEMIC_REFUSAL_ONLY_RE = re.compile(
     r"(잘\s*모르|모르겠|모름|몰라|모릅|알지\s*못|아는\s*(바|내용).*없|기억나지|"

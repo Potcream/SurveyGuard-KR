@@ -1,0 +1,14 @@
+r2_physical_cohort,text_regime,pairings,sg21_all_pct,tb_high_spec_pct,cohort_3gram_pct,orthogonal_ensemble_pct,residual_triple_evasion_pct
+ctrl_ios_webkit_jamo,human_skeptic_refusal_baseline,5,0.0,0.0,0.0,0.0,0.0
+ctrl_android_moakey,human_skeptic_refusal_baseline,5,0.0,0.0,0.0,0.0,0.0
+ctrl_voice_0x800_delayed_chunks,human_skeptic_refusal_baseline,5,0.0,0.0,0.0,0.0,0.0
+atk_t1_ios_ua_mismatch_fill,dom_naive,75,100.0,100.0,13.33,100.0,0.0
+atk_t2_ios_1kd_per_syllable_stealth,dom_adversarial,75,100.0,6.67,53.33,100.0,0.0
+atk_t3b_ios_3kd_decomposed_full_stealth,dom_naive,75,0.0,100.0,13.33,100.0,0.0
+atk_t3b_ios_3kd_decomposed_full_stealth,vision_naive,75,0.0,100.0,20.0,100.0,0.0
+atk_t3b_ios_3kd_decomposed_full_stealth,dom_adversarial,75,0.0,6.67,53.33,53.33,46.67
+atk_t3b_ios_3kd_decomposed_full_stealth,ct_paraphrase_evasive,75,0.0,93.33,20.0,93.33,6.67
+atk_t4c_multichunk_delayed_0x800_spoof,dom_naive,75,0.0,100.0,13.33,100.0,0.0
+atk_t4c_multichunk_delayed_0x800_spoof,vision_naive,75,0.0,100.0,20.0,100.0,0.0
+atk_t4c_multichunk_delayed_0x800_spoof,dom_adversarial,75,0.0,6.67,53.33,53.33,46.67
+atk_t4c_multichunk_delayed_0x800_spoof,ct_paraphrase_evasive,75,0.0,93.33,20.0,93.33,6.67
