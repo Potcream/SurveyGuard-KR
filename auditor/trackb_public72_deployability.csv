@@ -1,0 +1,73 @@
+survey_id,institution,platform,auth_gate,tier,b1_hidden_dom_allowed,b2_bogus_premise_deployable,b4a_section_break_deployable,sg2_ime_supported,sg1_pre_gate_needed,recommended_bundle_ko
+PUB-001,ORG-001,naver_form,none,Tier_A_NoCode_Sanitized,0,1,1,0,1,pre-gate(SG1 복사코드) + B2 + 페이지 나누기 후 B4a + B5/3-gram (CP949 호환)
+PUB-002,ORG-002,naver_form,sns_handle_only,Tier_A_NoCode_Sanitized,0,1,1,0,1,pre-gate(SG1 복사코드) + B2 + 페이지 나누기 후 B4a + B5/3-gram (CP949 호환)
+PUB-003,ORG-003,google_forms,none,Tier_A_NoCode_Sanitized,0,1,1,0,1,pre-gate(SG1 prefill) + B2(없는 전제) + 섹션 나누기 후 B4a + B5/다중링크 3-gram
+PUB-004,ORG-004,naver_form,sns_handle_only,Tier_A_NoCode_Sanitized,0,1,1,0,1,pre-gate(SG1 복사코드) + B2 + 페이지 나누기 후 B4a + B5/3-gram (CP949 호환)
+PUB-005,ORG-005,surveys_kr,none,Tier_B_Managed_Enterprise_JS,1,1,1,1,0,"기관 HTML/JS 편집 권한 시 SG2+B1(aria-hidden), 제한 시 SG1 + B2 + 페이지 분리 B4a"
+PUB-006,ORG-006,surveys_kr,none,Tier_B_Managed_Enterprise_JS,1,1,1,1,0,"기관 HTML/JS 편집 권한 시 SG2+B1(aria-hidden), 제한 시 SG1 + B2 + 페이지 분리 B4a"
+PUB-007,ORG-007,moaform,none,Tier_A_NoCode_Sanitized,0,1,1,0,1,pre-gate(SG1 복사코드) + B2 + 페이지 나누기 후 B4a + B5/다중링크 3-gram
+PUB-008,ORG-008,moaform,none,Tier_A_NoCode_Sanitized,0,1,1,0,1,pre-gate(SG1 복사코드) + B2 + 페이지 나누기 후 B4a + B5/다중링크 3-gram
+PUB-009,ORG-009,moaform,none,Tier_A_NoCode_Sanitized,0,1,1,0,1,pre-gate(SG1 복사코드) + B2 + 페이지 나누기 후 B4a + B5/다중링크 3-gram
+PUB-010,ORG-010,moaform,none,Tier_A_NoCode_Sanitized,0,1,1,0,1,pre-gate(SG1 복사코드) + B2 + 페이지 나누기 후 B4a + B5/다중링크 3-gram
+PUB-011,ORG-011,moaform,none,Tier_A_NoCode_Sanitized,0,1,1,0,1,pre-gate(SG1 복사코드) + B2 + 페이지 나누기 후 B4a + B5/다중링크 3-gram
+PUB-012,ORG-012,moaform,none,Tier_A_NoCode_Sanitized,0,1,1,0,1,pre-gate(SG1 복사코드) + B2 + 페이지 나누기 후 B4a + B5/다중링크 3-gram
+PUB-013,ORG-013,moaform,sns_handle_only,Tier_A_NoCode_Sanitized,0,1,1,0,1,pre-gate(SG1 복사코드) + B2 + 페이지 나누기 후 B4a + B5/다중링크 3-gram
+PUB-014,ORG-014,moaform,none,Tier_A_NoCode_Sanitized,0,1,1,0,1,pre-gate(SG1 복사코드) + B2 + 페이지 나누기 후 B4a + B5/다중링크 3-gram
+PUB-015,ORG-015,moaform,none,Tier_A_NoCode_Sanitized,0,1,1,0,1,pre-gate(SG1 복사코드) + B2 + 페이지 나누기 후 B4a + B5/다중링크 3-gram
+PUB-016,ORG-015,panel_kr,none,Tier_B_Managed_Enterprise_JS,1,1,1,1,0,패널사 스크립트 삽입으로 SG2 계측 + B1(aria-hidden) + B2 + 페이지 분리 B4a + 3-gram
+PUB-017,ORG-016,panel_kr,none,Tier_B_Managed_Enterprise_JS,1,1,1,1,0,패널사 스크립트 삽입으로 SG2 계측 + B1(aria-hidden) + B2 + 페이지 분리 B4a + 3-gram
+PUB-018,ORG-017,panel_kr,none,Tier_B_Managed_Enterprise_JS,1,1,1,1,0,패널사 스크립트 삽입으로 SG2 계측 + B1(aria-hidden) + B2 + 페이지 분리 B4a + 3-gram
+PUB-019,ORG-018,panel_kr,none,Tier_B_Managed_Enterprise_JS,1,1,1,1,0,패널사 스크립트 삽입으로 SG2 계측 + B1(aria-hidden) + B2 + 페이지 분리 B4a + 3-gram
+PUB-020,ORG-019,modu,gov_unified_login,Tier_A_NoCode_Sanitized,0,1,1,0,0,Any-ID 통합로그인 유지 + B2 + 페이지 분리 B4a + 서술형 3-gram(추첨제 전환 권장)
+PUB-021,ORG-020,modu,gov_unified_login,Tier_A_NoCode_Sanitized,0,1,1,0,0,Any-ID 통합로그인 유지 + B2 + 페이지 분리 B4a + 서술형 3-gram(추첨제 전환 권장)
+PUB-022,ORG-021,modu,gov_unified_login,Tier_A_NoCode_Sanitized,0,1,1,0,0,Any-ID 통합로그인 유지 + B2 + 페이지 분리 B4a + 서술형 3-gram(추첨제 전환 권장)
+PUB-023,ORG-022,modu,gov_unified_login,Tier_A_NoCode_Sanitized,0,1,1,0,0,Any-ID 통합로그인 유지 + B2 + 페이지 분리 B4a + 서술형 3-gram(추첨제 전환 권장)
+PUB-024,ORG-023,modu,gov_unified_login,Tier_A_NoCode_Sanitized,0,1,1,0,0,Any-ID 통합로그인 유지 + B2 + 페이지 분리 B4a + 서술형 3-gram(추첨제 전환 권장)
+PUB-025,ORG-024,modu,gov_unified_login,Tier_A_NoCode_Sanitized,0,1,1,0,0,Any-ID 통합로그인 유지 + B2 + 페이지 분리 B4a + 서술형 3-gram(추첨제 전환 권장)
+PUB-026,ORG-025,modu,gov_unified_login,Tier_A_NoCode_Sanitized,0,1,1,0,0,Any-ID 통합로그인 유지 + B2 + 페이지 분리 B4a + 서술형 3-gram(추첨제 전환 권장)
+PUB-027,ORG-026,modu,gov_unified_login,Tier_A_NoCode_Sanitized,0,1,1,0,0,Any-ID 통합로그인 유지 + B2 + 페이지 분리 B4a + 서술형 3-gram(추첨제 전환 권장)
+PUB-028,ORG-027,modu,gov_unified_login,Tier_A_NoCode_Sanitized,0,1,1,0,0,Any-ID 통합로그인 유지 + B2 + 페이지 분리 B4a + 서술형 3-gram(추첨제 전환 권장)
+PUB-029,ORG-028,epeople,portal_or_sns_login,Tier_A_NoCode_Sanitized,0,1,1,0,0,포털/SNS 로그인 유지 + B2 + 페이지 분리 B4a + 서술형 3-gram
+PUB-030,ORG-029,epeople,portal_or_sns_login,Tier_A_NoCode_Sanitized,0,1,1,0,0,포털/SNS 로그인 유지 + B2 + 페이지 분리 B4a + 서술형 3-gram
+PUB-031,ORG-030,epeople,portal_or_sns_login,Tier_A_NoCode_Sanitized,0,1,1,0,0,포털/SNS 로그인 유지 + B2 + 페이지 분리 B4a + 서술형 3-gram
+PUB-032,ORG-031,epeople,portal_or_sns_login,Tier_A_NoCode_Sanitized,0,1,1,0,0,포털/SNS 로그인 유지 + B2 + 페이지 분리 B4a + 서술형 3-gram
+PUB-033,ORG-032,epeople,portal_or_sns_login,Tier_A_NoCode_Sanitized,0,1,1,0,0,포털/SNS 로그인 유지 + B2 + 페이지 분리 B4a + 서술형 3-gram
+PUB-034,ORG-033,epeople,portal_or_sns_login,Tier_A_NoCode_Sanitized,0,1,1,0,0,포털/SNS 로그인 유지 + B2 + 페이지 분리 B4a + 서술형 3-gram
+PUB-035,ORG-034,epeople,portal_or_sns_login,Tier_A_NoCode_Sanitized,0,1,1,0,0,포털/SNS 로그인 유지 + B2 + 페이지 분리 B4a + 서술형 3-gram
+PUB-036,ORG-035,epeople,portal_or_sns_login,Tier_A_NoCode_Sanitized,0,1,1,0,0,포털/SNS 로그인 유지 + B2 + 페이지 분리 B4a + 서술형 3-gram
+PUB-037,ORG-036,mvoting,sms_or_sns_auth,Tier_A_NoCode_Sanitized,0,1,1,0,0,문자/SNS 인증 유지 + 서술 문항 시 B2·페이지 분리 B4a + 3-gram
+PUB-038,ORG-037,hrc_global,none,Tier_B_Managed_Enterprise_JS,1,1,1,1,0,SG2 + SQ 탈락 재진입 차단 + B1(aria-hidden) + B2 + 페이지 분리 B4a + 3-gram
+PUB-039,ORG-038,hrc_global,none,Tier_B_Managed_Enterprise_JS,1,1,1,1,0,SG2 + SQ 탈락 재진입 차단 + B1(aria-hidden) + B2 + 페이지 분리 B4a + 3-gram
+PUB-040,ORG-039,surveymonkey,none,Tier_A_NoCode_Sanitized,0,1,1,0,1,pre-gate(SG1 URL 변수) + B2 + 페이지 나누기 후 B4a + B5/3-gram
+PUB-041,ORG-040,smore,none,Tier_A_NoCode_Sanitized,0,1,1,0,1,카드형 페이지 분리 활용 B4a + B2 + pre-gate(SG1) + 다중링크 3-gram
+PUB-042,ORG-041,smore,none,Tier_A_NoCode_Sanitized,0,1,1,0,1,카드형 페이지 분리 활용 B4a + B2 + pre-gate(SG1) + 다중링크 3-gram
+PUB-043,ORG-015,smore,sns_handle_only,Tier_A_NoCode_Sanitized,0,1,1,0,1,카드형 페이지 분리 활용 B4a + B2 + pre-gate(SG1) + 다중링크 3-gram
+PUB-044,ORG-042,moaform,none,Tier_A_NoCode_Sanitized,0,1,1,0,1,pre-gate(SG1 복사코드) + B2 + 페이지 나누기 후 B4a + B5/다중링크 3-gram
+PUB-045,ORG-043,google_forms,none,Tier_A_NoCode_Sanitized,0,1,1,0,1,pre-gate(SG1 prefill) + B2(없는 전제) + 섹션 나누기 후 B4a + B5/다중링크 3-gram
+PUB-046,ORG-044,google_forms,none,Tier_A_NoCode_Sanitized,0,1,1,0,1,pre-gate(SG1 prefill) + B2(없는 전제) + 섹션 나누기 후 B4a + B5/다중링크 3-gram
+PUB-047,ORG-045,google_forms,none,Tier_A_NoCode_Sanitized,0,1,1,0,1,pre-gate(SG1 prefill) + B2(없는 전제) + 섹션 나누기 후 B4a + B5/다중링크 3-gram
+PUB-048,ORG-046,google_forms,none,Tier_A_NoCode_Sanitized,0,1,1,0,1,pre-gate(SG1 prefill) + B2(없는 전제) + 섹션 나누기 후 B4a + B5/다중링크 3-gram
+PUB-049,ORG-047,google_forms,sns_handle_only,Tier_A_NoCode_Sanitized,0,1,1,0,1,pre-gate(SG1 prefill) + B2(없는 전제) + 섹션 나누기 후 B4a + B5/다중링크 3-gram
+PUB-050,ORG-036,google_forms,none,Tier_A_NoCode_Sanitized,0,1,1,0,1,pre-gate(SG1 prefill) + B2(없는 전제) + 섹션 나누기 후 B4a + B5/다중링크 3-gram
+PUB-051,ORG-048,google_forms,sns_handle_only,Tier_A_NoCode_Sanitized,0,1,1,0,1,pre-gate(SG1 prefill) + B2(없는 전제) + 섹션 나누기 후 B4a + B5/다중링크 3-gram
+PUB-052,ORG-049,google_forms,none,Tier_A_NoCode_Sanitized,0,1,1,0,1,pre-gate(SG1 prefill) + B2(없는 전제) + 섹션 나누기 후 B4a + B5/다중링크 3-gram
+PUB-053,ORG-050,google_forms,none,Tier_A_NoCode_Sanitized,0,1,1,0,1,pre-gate(SG1 prefill) + B2(없는 전제) + 섹션 나누기 후 B4a + B5/다중링크 3-gram
+PUB-054,ORG-051,google_forms,none,Tier_A_NoCode_Sanitized,0,1,1,0,1,pre-gate(SG1 prefill) + B2(없는 전제) + 섹션 나누기 후 B4a + B5/다중링크 3-gram
+PUB-055,ORG-052,google_forms,sns_handle_only,Tier_A_NoCode_Sanitized,0,1,1,0,1,pre-gate(SG1 prefill) + B2(없는 전제) + 섹션 나누기 후 B4a + B5/다중링크 3-gram
+PUB-056,ORG-053,naver_form,none,Tier_A_NoCode_Sanitized,0,1,1,0,1,pre-gate(SG1 복사코드) + B2 + 페이지 나누기 후 B4a + B5/3-gram (CP949 호환)
+PUB-057,ORG-054,naver_form,none,Tier_A_NoCode_Sanitized,0,1,1,0,1,pre-gate(SG1 복사코드) + B2 + 페이지 나누기 후 B4a + B5/3-gram (CP949 호환)
+PUB-058,ORG-055,naver_form,none,Tier_A_NoCode_Sanitized,0,1,1,0,1,pre-gate(SG1 복사코드) + B2 + 페이지 나누기 후 B4a + B5/3-gram (CP949 호환)
+PUB-059,ORG-056,naver_form,sns_handle_only,Tier_A_NoCode_Sanitized,0,1,1,0,1,pre-gate(SG1 복사코드) + B2 + 페이지 나누기 후 B4a + B5/3-gram (CP949 호환)
+PUB-060,ORG-057,naver_form,none,Tier_A_NoCode_Sanitized,0,1,1,0,1,pre-gate(SG1 복사코드) + B2 + 페이지 나누기 후 B4a + B5/3-gram (CP949 호환)
+PUB-061,ORG-058,naver_form,sns_handle_only,Tier_A_NoCode_Sanitized,0,1,1,0,1,pre-gate(SG1 복사코드) + B2 + 페이지 나누기 후 B4a + B5/3-gram (CP949 호환)
+PUB-062,ORG-059,naver_form,none,Tier_A_NoCode_Sanitized,0,1,1,0,1,pre-gate(SG1 복사코드) + B2 + 페이지 나누기 후 B4a + B5/3-gram (CP949 호환)
+PUB-063,ORG-060,naver_form,none,Tier_A_NoCode_Sanitized,0,1,1,0,1,pre-gate(SG1 복사코드) + B2 + 페이지 나누기 후 B4a + B5/3-gram (CP949 호환)
+PUB-064,ORG-061,naver_form,none,Tier_A_NoCode_Sanitized,0,1,1,0,1,pre-gate(SG1 복사코드) + B2 + 페이지 나누기 후 B4a + B5/3-gram (CP949 호환)
+PUB-065,ORG-062,naver_form,sns_handle_only,Tier_A_NoCode_Sanitized,0,1,1,0,1,pre-gate(SG1 복사코드) + B2 + 페이지 나누기 후 B4a + B5/3-gram (CP949 호환)
+PUB-066,ORG-063,naver_form,none,Tier_A_NoCode_Sanitized,0,1,1,0,1,pre-gate(SG1 복사코드) + B2 + 페이지 나누기 후 B4a + B5/3-gram (CP949 호환)
+PUB-067,ORG-064,own_site,none,Tier_C_Full_Custom_DOM,1,1,1,1,0,SG2.1-candidate+키보드분리 + B1(aria-hidden) + B2 + 화면 분리 B4a + 다중링크 3-gram
+PUB-068,ORG-065,own_site,none,Tier_C_Full_Custom_DOM,1,1,1,1,0,SG2.1-candidate+키보드분리 + B1(aria-hidden) + B2 + 화면 분리 B4a + 다중링크 3-gram
+PUB-069,ORG-054,own_site,none,Tier_C_Full_Custom_DOM,1,1,1,1,0,SG2.1-candidate+키보드분리 + B1(aria-hidden) + B2 + 화면 분리 B4a + 다중링크 3-gram
+PUB-070,ORG-066,own_site,none,Tier_C_Full_Custom_DOM,1,1,1,1,0,SG2.1-candidate+키보드분리 + B1(aria-hidden) + B2 + 화면 분리 B4a + 다중링크 3-gram
+PUB-071,ORG-001,own_site,none,Tier_C_Full_Custom_DOM,1,1,1,1,0,SG2.1-candidate+키보드분리 + B1(aria-hidden) + B2 + 화면 분리 B4a + 다중링크 3-gram
+PUB-072,ORG-067,own_site,none,Tier_C_Full_Custom_DOM,1,1,1,1,0,SG2.1-candidate+키보드분리 + B1(aria-hidden) + B2 + 화면 분리 B4a + 다중링크 3-gram

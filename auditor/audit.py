@@ -197,7 +197,16 @@ def main() -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("--spec-json", type=Path, help="Optional single JSON spec to audit")
     parser.add_argument("--expected-n", type=int, default=100)
+    parser.add_argument("--trackb-platform", help="Print Track B + SG1/SG2 survivability policy for a platform slug")
     args = parser.parse_args()
+
+    if args.trackb_platform:
+        if str(AUDITOR_DIR) not in sys.path:
+            sys.path.insert(0, str(AUDITOR_DIR))
+        from trackb_platform_survivability import get_platform_survivability  # noqa: E402
+
+        print(json.dumps(get_platform_survivability(args.trackb_platform), ensure_ascii=False, indent=2))
+        return 0
 
     if args.spec_json:
         spec = json.loads(args.spec_json.read_text(encoding="utf-8"))

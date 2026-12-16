@@ -59,8 +59,8 @@
 4. Qualtrics `Data & Analysis` / LimeSurvey 응답 목록에서 두 테스트 행의 `sg_token` 열에 **`SG2.`** (또는 사전 게이트 연동 시 `SG1.`)으로 시작하는 토큰이 빈칸 없이 저장되었는지 확인하고, CSV로 내려받아 `studio.html`에 올렸을 때 리허설 A와 B의 파싱·점검 등급이 의도대로 구분되는지 확인합니다.
 5. 검증 완료 후 테스트 응답 행을 본 실사 표본에서 분리(`Preview` / `Test` 제외)한 뒤 실사를 개시합니다.
 
-> **HTML 제어형 숨은 DOM 지시(`aria-hidden="true"`), Aside/Computer Use 한계 및 `SG2` 방어 (`Track B · Track C 실증`)**:  
-> - 자체 HTML·Qualtrics·LimeSurvey에 숨은 DOM 지시 마커를 넣을 때는 시각장애인 스크린리더 오탐을 막기 위해 반드시 **`aria-hidden="true" tabindex="-1"`** 속성을 함께 부여해야 합니다(`toolkit/studio.html` Tab 2 프리셋 참고). 단, 스크린리더용 `aria-hidden` 때문에 접근성 트리를 읽는 **Aside/`ego`류 에이전트**와 스크린샷 기반 **Computer Use**에는 숨은 DOM이 안 낚입니다(`0%`).  
+> **HTML 제어형 숨은 DOM 지시(`aria-hidden="true"`), 무코드 폼 생존성 매트릭스 및 `SG2` 방어 (`Track B · Track C 실증`)**:  
+> - 자체 HTML·Qualtrics·LimeSurvey(`Tier B/C`)에 숨은 DOM 지시 마커(`B1`)를 넣을 때는 시각장애인 스크린리더 오탐을 막기 위해 반드시 **`aria-hidden="true" tabindex="-1"`** 속성을 함께 부여해야 합니다(`toolkit/studio.html` Tab 2 프리셋 참고). 반면 **구글·네이버·모아폼 등 무코드 폼(`Tier A`)** 에서는 `<span aria-hidden="true">` HTML이 이스케이프(`&lt;`)되어 인간에게 노출되므로 `B1` 사용을 금지하고 **`B2`(없는 전제) + 페이지 분리 `B4a`(비선택 회상) + 코호트 3-gram 동질성 + `pre-gate.html` `SG1`** 만 조합합니다([auditor/trackb_platform_matrix.csv](../auditor/trackb_platform_matrix.csv)). 단, 스크린리더용 `aria-hidden`과 `visible_dom_sanitizer`·Aside/`ego`·순수 비전 CUA 앞에서는 `B1` 생존율이 **`0%`** 로 떨어지므로 가시 구조 미끼(`B2`·`B4a`)·`SG2` 결합이 필수입니다.  
 > - 최신 `Track C`(75세션 실측, [benchmark/trackc/README.md](../benchmark/trackc/README.md))에서는 서술 문항 한글 자모 조합률(`ime_comp_bp < 30`)·호버 지연·중심클릭·`touch_session` 면제를 통합한 **`SG2` 토큰**이 `Aside/ego(@ref)`·일반/강화 Computer Use를 **100% 적발**하면서 모바일 터치 오탐(`100% → 0%`)을 제거했습니다. 다만 객관식 전용 설문 및 향후 커널 키입력 우회에 대비해 **입구 본인인증 + 추첨제 + 코호트 3-gram 동질성 점검**을 반드시 결합해야 합니다.
 
 ---
