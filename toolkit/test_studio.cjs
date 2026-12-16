@@ -115,7 +115,78 @@ const QUALTRICS_CSV = path.join(TOOLKIT_DIR, 'examples', 'qualtrics_sample_expor
     const sg2Verify = JSON.parse(execFileSync('python', ['-B', CLI_PY, 'verify-token', sg2Match[0]], { encoding: 'utf8' }));
     assert.equal(sg2Verify.valid, true, `Python verify-token rejected JS SG2 token: ${JSON.stringify(sg2Verify)}`);
     assert.equal(sg2Verify.version, 'SG2');
+    assert.equal(sg2Verify.flags.ime_bypass, true, 'Expected .fill() automation to trigger ime_bypass');
     await soloPage.close();
+
+    // Verify simulated voice dictation (insertDictationResult) exempts ime_bypass while paste remains flagged
+    const voicePage = await browser.newPage({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true });
+    voicePage.on('pageerror', (e) => errors.push(`voice pageerror: ${e.message}`));
+    await voicePage.goto(pathToFileURL(soloPath).href);
+    await voicePage.click('#btn-start');
+    for (let step = 0; step < 8; step++) {
+      const taCount = await voicePage.locator('#txt-ans').count();
+      if (taCount > 0) {
+        if (step < 7) {
+          await voicePage.evaluate(() => {
+            const ta = document.querySelector('#txt-ans');
+            ta.focus();
+            ta.value = '음성으로 입력한 도서관 의견입니다';
+            const ev = new InputEvent('input', { bubbles: true, data: '음성으로 입력한 도서관 의견입니다' });
+            Object.defineProperty(ev, 'inputType', { value: 'insertDictationResult' });
+            ta.dispatchEvent(ev);
+          });
+        }
+      } else {
+        await voicePage.locator('input[type="radio"]').first().tap();
+      }
+      await voicePage.click('#btn-next');
+    }
+    const voiceCsv = await (async () => {
+      const [dlCsvVoice] = await Promise.all([voicePage.waitForEvent('download'), voicePage.click('#btn-dl')]);
+      return fs.readFileSync(await dlCsvVoice.path(), 'utf8');
+    })();
+    const sg2Voice = voiceCsv.match(/SG2\.[0-9a-fA-F.]+/);
+    assert(sg2Voice, 'Expected SG2 token on voice dictation run');
+    const sg2VoiceDec = JSON.parse(execFileSync('python', ['-B', CLI_PY, 'verify-token', sg2Voice[0]], { encoding: 'utf8' }));
+    assert.equal(sg2VoiceDec.valid, true);
+    assert.equal(sg2VoiceDec.flags.voice_dictation, true);
+    assert.equal(sg2VoiceDec.flags.ime_bypass, false, 'Voice dictation must NOT trigger ime_bypass');
+    assert.equal(sg2VoiceDec.flags.paste_detected, false);
+    await voicePage.close();
+
+    // Verify paste event flags paste_detected in SG2
+    const pastePage = await browser.newPage({ viewport: { width: 1280, height: 840 } });
+    pastePage.on('pageerror', (e) => errors.push(`paste pageerror: ${e.message}`));
+    await pastePage.goto(pathToFileURL(soloPath).href);
+    await pastePage.click('#btn-start');
+    for (let step = 0; step < 8; step++) {
+      const taCount = await pastePage.locator('#txt-ans').count();
+      if (taCount > 0) {
+        if (step < 7) {
+          await pastePage.evaluate(() => {
+            const ta = document.querySelector('#txt-ans');
+            ta.focus();
+            ta.value = '복사 붙여넣기한 도서관 의견입니다';
+            const ev = new InputEvent('input', { bubbles: true, data: '복사 붙여넣기한 도서관 의견입니다' });
+            Object.defineProperty(ev, 'inputType', { value: 'insertFromPaste' });
+            ta.dispatchEvent(ev);
+          });
+        }
+      } else {
+        await pastePage.locator('input[type="radio"]').first().check();
+      }
+      await pastePage.click('#btn-next');
+    }
+    const pasteCsv = await (async () => {
+      const [dlCsvPaste] = await Promise.all([pastePage.waitForEvent('download'), pastePage.click('#btn-dl')]);
+      return fs.readFileSync(await dlCsvPaste.path(), 'utf8');
+    })();
+    const sg2Paste = pasteCsv.match(/SG2\.[0-9a-fA-F.]+/);
+    assert(sg2Paste, 'Expected SG2 token on paste run');
+    const sg2PasteDec = JSON.parse(execFileSync('python', ['-B', CLI_PY, 'verify-token', sg2Paste[0]], { encoding: 'utf8' }));
+    assert.equal(sg2PasteDec.valid, true);
+    assert.equal(sg2PasteDec.flags.paste_detected, true, 'Paste must trigger paste_detected');
+    await pastePage.close();
 
     await page.click('#load-preset');
     await page.fill('#inp-prefill-url', 'https://docs.google.com/forms/d/e/EXAMPLE/viewform?usp=pp_url&entry.999999={{SG_TOKEN}}');

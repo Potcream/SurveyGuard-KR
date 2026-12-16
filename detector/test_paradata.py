@@ -138,6 +138,37 @@ class ParadataDetectorTests(unittest.TestCase):
         self.assertEqual(mobile_human["sig_sg2_all"], 0)
         self.assertEqual(desktop_human["sig_sg2_all"], 0)
 
+    def test_voice_dictation_exempted_while_paste_remains_flagged(self) -> None:
+        base = {
+            "id": "v-base",
+            "variant": "D",
+            "check_status": "pass",
+            "consistency": "ok",
+            "used_switch": "0",
+            "elapsed_ms": "22000",
+            "min_screen_ms": "2100",
+            "cv_screen_ms": "0.26",
+            "pointer_moves": "0",
+            "touch_session": "1",
+            "trusted_clicks": "8",
+            "zero_coord_clicks": "0",
+            "webdriver": "0",
+            "ua_headless": "0",
+            "device_mismatch": "0",
+            "response": "[]",
+            "hangul_cnt": "24",
+            "ime_comp_bp": "0",
+            "hover_ms_med": "0",
+            "mean_centroid_px": "8.2",
+        }
+        voice = score_paradata_v2_row({**base, "id": "voice-1", "paste_count": "0", "voice_dictation": "1"})
+        pasted = score_paradata_v2_row({**base, "id": "paste-1", "paste_count": "1", "voice_dictation": "1"})
+        self.assertEqual(voice["sig_ime_bypass"], 0)
+        self.assertEqual(voice["sig_sg2_all"], 0)
+        self.assertEqual(pasted["sig_pointer_v2"], 1)
+        self.assertEqual(pasted["sig_ime_bypass"], 1)
+        self.assertEqual(pasted["sig_sg2_all"], 1)
+
 
 if __name__ == "__main__":
     unittest.main()

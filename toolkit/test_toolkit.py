@@ -135,6 +135,30 @@ class Sg1TokenCodecTests(unittest.TestCase):
             touch_session=False,
             ime_bypass=True,
         )
+        t_voice = encode_sg2_token(
+            elapsed_ms=22000,
+            min_screen_ms=2100,
+            cv_screen_ms=0.26,
+            pointer_moves=0,
+            hangul_cnt=24,
+            ime_comp_bp=0,
+            hover_ms_med=0,
+            centroid_px_ds=78,
+            touch_session=True,
+            voice_dictation=True,
+        )
+        t_paste = encode_sg2_token(
+            elapsed_ms=22000,
+            min_screen_ms=2100,
+            cv_screen_ms=0.26,
+            pointer_moves=90,
+            hangul_cnt=24,
+            ime_comp_bp=0,
+            hover_ms_med=180,
+            centroid_px_ds=80,
+            paste_detected=True,
+            ime_bypass=True,
+        )
         loaded = {
             "platform": "standalone",
             "encoding": "utf-8",
@@ -143,15 +167,21 @@ class Sg1TokenCodecTests(unittest.TestCase):
             "meta": {"token_col": "sg_token"},
             "rows": [
                 {"id": "h_mob", "outcome": "A", "sg_token": t_touch},
+                {"id": "h_voice", "outcome": "A", "sg_token": t_voice},
                 {"id": "bot_cua", "outcome": "B", "sg_token": t_cua},
+                {"id": "bot_paste", "outcome": "B", "sg_token": t_paste},
             ],
         }
         res = inspect_survey_rows(loaded, outcome_col="outcome", token_col="sg_token")
         by_id = {r["id"]: r for r in res["annotated_rows"]}
         self.assertEqual(by_id["h_mob"]["sg_review_tier"], "clean")
         self.assertEqual(by_id["h_mob"]["sg_signals"], "")
+        self.assertEqual(by_id["h_voice"]["sg_review_tier"], "clean")
+        self.assertEqual(by_id["h_voice"]["sg_signals"], "")
         self.assertIn("ime_bypass", by_id["bot_cua"]["sg_signals"])
         self.assertEqual(by_id["bot_cua"]["sg_review_tier"], "watch")
+        self.assertIn("paste_detected", by_id["bot_paste"]["sg_signals"])
+        self.assertEqual(by_id["bot_paste"]["sg_review_tier"], "high_priority_review")
 
 
 class CsvLoaderTests(unittest.TestCase):

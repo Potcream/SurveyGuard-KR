@@ -19,6 +19,33 @@ retained.
 비영리 학술 연구, 논문 심사·재현 검증, 대학 수업 및 학생 개인의 학위논문 연구를
 위한 열람·다운로드·로컬 실행만을 무상으로 허용합니다.
 
+1-B. Korean Public-Sector Direct Official Use Exception (대한민국 공공기관 직접 공무 이용 특례)
+Notwithstanding the general restriction in Section 2 on internal business operations,
+permission is hereby granted, free of charge, to central and local government agencies
+of the Republic of Korea (중앙행정기관 및 지방자치단체), statutory public institutions
+under the Act on the Management of Public Institutions and local public enterprises
+(공공기관 및 지방공기업), and national or public schools and public research institutes
+(국·공립학교 및 국책·공공연구기관) solely to download, configure, and execute this
+software internally and directly for non-commercial official public surveys, citizen polls,
+or policy quality audits carried out by their own personnel, provided that:
+(a) proper attribution ("Potcream / SurveyGuard-KR") and this full license notice are retained;
+(b) respondent data remain zero-PII and under the institution's sole control; and
+(c) NO external for-profit contractor, private survey agency, commercial panel, or paid
+    outsourced RFP vendor (유료 위탁용역·RFP 수행 민간 사업자) operates, hosts, or
+    bundles this software or its methodology for commercial or paid deliverables without
+    prior written permission from the copyright holder.
+
+제2조의 일반적 기관 실무 제한에도 불구하고, 대한민국 중앙행정기관·지방자치단체,
+「공공기관의 운영에 관한 법률」상 공공기관·지방공기업, 국·공립학교 및 국책·공공연구기관이
+소속 담당자의 직접 수행 공무(자체 대국민·주민 설문조사, 민원 만족도, 정책연구 품질 검수)를
+목적으로 본 소프트웨어·웹 스튜디오·CLI·스니펫을 내부적으로 무료 설치·실행하는 것은
+다음 조건 하에 예외적으로 허용합니다:
+(a) 출처("Potcream / SurveyGuard-KR") 및 본 라이선스 전체 고지를 유지할 것,
+(b) 개인식별정보(PII) 미수집 원칙 하에 기관 자체 통제 환경에서만 운용할 것,
+(c) 민간 설문조사업체·시장조사회사·외부 유료 용역/RFP 수행 수탁사업자가 영리 납품이나
+    위탁 대행에 본 도구를 사용·탑재·재배포하는 경우에는 본 특례가 적용되지 않으며,
+    반드시 저작권자의 사전 서면 허가를 받아야 함.
+
 2. Prohibited Uses Without Prior Written Permission (금지 범위)
 Except with prior written permission from the copyright holder, you may NOT:
 - (No Commercial or For-Profit Use) Use, integrate, or operate this software or

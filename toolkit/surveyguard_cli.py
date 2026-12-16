@@ -161,6 +161,7 @@ SG2_FLAG_BITS: tuple[tuple[str, int], ...] = SG1_FLAG_BITS + (
     ("ime_bypass", 0x100),
     ("instant_click", 0x200),
     ("centroid_lock", 0x400),
+    ("voice_dictation", 0x800),
 )
 
 
@@ -185,6 +186,7 @@ def encode_sg2_token(
     ime_bypass: bool | int = False,
     instant_click: bool | int = False,
     centroid_lock: bool | int = False,
+    voice_dictation: bool | int = False,
     flags: int | None = None,
 ) -> str:
     """Encode Track C SG2 physical + Korean IME paradata into an 11-field CRC-16 token."""
@@ -211,6 +213,7 @@ def encode_sg2_token(
             "ime_bypass": bool(ime_bypass),
             "instant_click": bool(instant_click),
             "centroid_lock": bool(centroid_lock),
+            "voice_dictation": bool(voice_dictation),
         }
         for name, bit in SG2_FLAG_BITS:
             if flag_inputs[name]:
@@ -841,6 +844,7 @@ def inspect_survey_rows(
         zero_coord_click = _as_bool_flag(row.get("sg_zero_coord_clicks") or row.get("zero_coord_clicks"))
         paste_detected = _as_bool_flag(row.get("sg_paste_count") or row.get("paste_count"))
         touch_session = _as_bool_flag(row.get("sg_touch_session") or row.get("touch_session"))
+        voice_dictation = _as_bool_flag(row.get("sg_voice_dictation") or row.get("voice_dictation"))
         ime_bypass = False
         instant_click = False
         centroid_lock = False
@@ -859,7 +863,8 @@ def inspect_survey_rows(
             paste_detected = paste_detected or tflags["paste_detected"]
             used_switch = used_switch or tflags["used_accessibility_switch"]
             touch_session = touch_session or bool(tflags.get("touch_session"))
-            ime_bypass = bool(tflags.get("ime_bypass"))
+            voice_dictation = voice_dictation or bool(tflags.get("voice_dictation"))
+            ime_bypass = bool(tflags.get("ime_bypass")) and not (voice_dictation and not paste_detected)
             instant_click = bool(tflags.get("instant_click"))
             centroid_lock = bool(tflags.get("centroid_lock"))
             gate_check_fail = tflags["gate_check_fail"]
@@ -1453,6 +1458,7 @@ function encodeSg2Token(p){
  if(p.imeBypass) fl|=0x100;
  if(p.instantClick) fl|=0x200;
  if(p.centroidLock) fl|=0x400;
+ if(p.voiceDictation) fl|=0x800;
  const fh=(fl&0xfff).toString(16).padStart(3,'0');
  const payload='SG2.'+ed+'.'+mc+'.'+cb+'.'+pb+'.'+hc+'.'+ib+'.'+hm+'.'+cd+'.'+fh;
  return payload+'.'+crc16CcittFalse(payload);
@@ -1541,11 +1547,13 @@ const data=JSON.parse(document.querySelector('#survey-data').textContent);
 const panel=document.querySelector('#panel');
 const qs=data.questions;
 let idx=0,answers=new Array(qs.length).fill(''),screenMs=new Array(qs.length).fill(0);
-let altUsed={},inSurvey=false,flowStart=0,screenStart=0,startedIso='',lastLabelTs=0,hoverMap=new WeakMap();
-let meta={pointerMoves:0,trustedClicks:0,zeroCoordClicks:0,pasteCount:0,compUpdates:0,touchSession:0,hoverLatencies:[],centroidOffsets:[],webdriver:navigator.webdriver?1:0,uaHeadless:/HeadlessChrome|HeadlessEdg/i.test(navigator.userAgent||'')?1:0,deviceMismatch:detectDeviceMismatch()};
+let altUsed={},inSurvey=false,flowStart=0,screenStart=0,startedIso='',lastLabelTs=0,lastTextFocusTs=0,hoverMap=new WeakMap();
+let meta={pointerMoves:0,trustedClicks:0,zeroCoordClicks:0,pasteCount:0,compUpdates:0,touchSession:0,dictationChunks:0,programmaticInserts:0,keydownPrintable:0,hoverLatencies:[],centroidOffsets:[],webdriver:navigator.webdriver?1:0,uaHeadless:/HeadlessChrome|HeadlessEdg/i.test(navigator.userAgent||'')?1:0,deviceMismatch:detectDeviceMismatch()};
 function medianArr(a){if(!a.length)return 0;const s=[...a].sort((x,y)=>x-y),m=Math.floor(s.length/2);return s.length%2===1?s[m]:(s[m-1]+s[m])/2;}
 
 const kstIso=()=>new Date(Date.now()+32400000).toISOString().slice(0,19)+'+09:00';
+document.addEventListener('focusin',e=>{if(inSurvey&&e.target&&(e.target.tagName==='TEXTAREA'||(e.target.tagName==='INPUT'&&(!e.target.type||e.target.type==='text'))))lastTextFocusTs=performance.now();},true);
+document.addEventListener('keydown',e=>{if(inSurvey&&!e.ctrlKey&&!e.metaKey&&!e.altKey&&e.key&&e.key.length===1)meta.keydownPrintable++;},true);
 document.addEventListener('pointerdown',e=>{if(inSurvey&&e.pointerType==='touch')meta.touchSession=1;},{passive:true});
 document.addEventListener('pointerenter',e=>{if(!inSurvey)return;const el=e.target&&e.target.closest?e.target.closest('label,button'):null;if(el&&(e.target===el||!el.contains(e.relatedTarget)))hoverMap.set(el,performance.now());},true);
 panel.addEventListener('click',e=>{
@@ -1559,6 +1567,22 @@ panel.addEventListener('click',e=>{
 document.addEventListener('pointermove',e=>{if(!inSurvey)return;if(e.pointerType==='touch'){meta.touchSession=1;return;}meta.pointerMoves++;},{passive:true});
 document.addEventListener('compositionupdate',()=>{if(inSurvey)meta.compUpdates++;});
 document.addEventListener('paste',()=>{if(inSurvey) meta.pasteCount++;});
+document.addEventListener('input',e=>{
+ if(!inSurvey) return;
+ const t=e.target;if(!t||(t.tagName!=='TEXTAREA'&&!(t.tagName==='INPUT'&&(!t.type||t.type==='text'))))return;
+ const it=e.inputType||'';
+ if(it==='insertFromPaste'){meta.pasteCount++;return;}
+ if(it==='insertDictationResult'){meta.dictationChunks++;return;}
+ const sinceFocus=lastTextFocusTs>0?(performance.now()-lastTextFocusTs):9999;
+ const data=typeof e.data==='string'?e.data:'';
+ const hm=data.match(/[가-힣]/g);const hLen=hm?hm.length:0;
+ if(hLen>0){
+  if(e.isTrusted&&hLen>=2&&hLen<15&&sinceFocus>=350&&meta.pasteCount===0&&meta.keydownPrintable===0)meta.dictationChunks++;
+  else if(meta.compUpdates===0&&(!e.isTrusted||hLen<2||sinceFocus<250||hLen>=15))meta.programmaticInserts++;
+ }else if(e.data==null&&it!=='deleteContentBackward'&&it!=='deleteContentForward'&&meta.compUpdates===0&&meta.dictationChunks===0){
+  if(/[가-힣]/.test(String(t.value||'')))meta.programmaticInserts++;
+ }
+},true);
 
 function showIntro(){
  inSurvey=false;
@@ -1624,7 +1648,8 @@ function finish(){
  const hoverMed=meta.touchSession?0:Math.min(9999,Math.round(medianArr(meta.hoverLatencies)));
  const meanCent=meta.centroidOffsets.length?(meta.centroidOffsets.reduce((a,b)=>a+b,0)/meta.centroidOffsets.length):0;
  const centDs=Math.min(999,Math.round(meanCent*10));
- const imeBypass=(hangulCnt>=4&&imeCompBp<30);
+ const voiceDictation=(meta.pasteCount===0&&meta.programmaticInserts===0&&meta.dictationChunks>0);
+ const imeBypass=(hangulCnt>=4&&imeCompBp<30&&!voiceDictation);
  const instantClick=(!meta.touchSession&&!usedSwitchAny&&meta.trustedClicks>=3&&hoverMed<20);
  const centroidLock=(!usedSwitchAny&&meta.trustedClicks>=3&&centDs<=20);
  const token=encodeSg2Token({
@@ -1632,7 +1657,7 @@ function finish(){
   hangulCnt:hangulCnt,imeCompBp:imeCompBp,hoverMsMed:hoverMed,centroidDs:centDs,
   webdriver:meta.webdriver,uaHeadless:meta.uaHeadless,deviceMismatch:meta.deviceMismatch,
   zeroCoordClick:meta.zeroCoordClicks>0,pasteDetected:meta.pasteCount>0,usedSwitch:usedSwitchAny,gateCheckFail:gateFail,
-  touchSession:meta.touchSession>0,imeBypass:imeBypass,instantClick:instantClick,centroidLock:centroidLock
+  touchSession:meta.touchSession>0,imeBypass:imeBypass,instantClick:instantClick,centroidLock:centroidLock,voiceDictation:voiceDictation
  });
  const headers=['id','started_at','finished_at','sg_token','used_switch','elapsed_ms','min_screen_ms','cv_screen_ms','pointer_moves','webdriver','ua_headless','device_mismatch','zero_coord_clicks','paste_count','touch_session','hangul_cnt','ime_comp_bp','hover_ms_med','mean_centroid_px',...qs.map(q=>q.id)];
  const row=[crypto.randomUUID?crypto.randomUUID():String(Date.now()),startedIso,finIso,token,usedSwitchAny?1:0,elapsedMs,Math.round(sorted[0]||0),cv.toFixed(4),meta.pointerMoves,meta.webdriver,meta.uaHeadless,meta.deviceMismatch,meta.zeroCoordClicks,meta.pasteCount,meta.touchSession,hangulCnt,imeCompBp,hoverMed,meanCent.toFixed(2),...answers];

@@ -108,6 +108,7 @@ def score_paradata_v2_row(
     )
     used_switch = _as_int(row.get("used_switch"))
     touch_session = _as_int(row.get("touch_session"))
+    voice_dictation = _as_int(row.get("voice_dictation"))
     trusted_clicks = _as_int(row.get("trusted_clicks"), default=3)
     hangul_cnt = _as_int(row.get("hangul_cnt"))
     ime_comp_bp = _as_int(row.get("ime_comp_bp"))
@@ -117,9 +118,10 @@ def score_paradata_v2_row(
     zero_clicks = _as_int(row.get("zero_coord_clicks"))
     paste_cnt = _as_int(row.get("paste_count"))
 
-    # Touch sessions natively generate pointer_moves == 0 and hover_ms == 0 without being headless
+    # Touch sessions natively generate pointer_moves == 0 and hover_ms == 0 without being headless.
+    # Authentic OS/mobile voice dictation (with paste_count == 0) is exempted from ime_bypass, while paste stays flagged.
     sig_pointer_v2 = int((pointer_moves == 0 and used_switch == 0 and touch_session == 0) or zero_clicks > 0 or paste_cnt > 0)
-    sig_ime_bypass = int(hangul_cnt >= 4 and ime_comp_bp < ime_comp_floor_bp)
+    sig_ime_bypass = int(hangul_cnt >= 4 and ime_comp_bp < ime_comp_floor_bp and not (voice_dictation == 1 and paste_cnt == 0))
     sig_instant_click = int(touch_session == 0 and used_switch == 0 and trusted_clicks >= 3 and hover_ms_med < hover_floor_ms)
     sig_centroid_lock = int(used_switch == 0 and trusted_clicks >= 3 and centroid_px <= centroid_floor_px)
     sig_sg2_behavior = int(bool(sig_pointer_v2 or base["sig_cadence"] or sig_ime_bypass or sig_instant_click or sig_centroid_lock))
@@ -128,6 +130,7 @@ def score_paradata_v2_row(
     return {
         **base,
         "touch_session": touch_session,
+        "voice_dictation": voice_dictation,
         "sig_pointer_v2": sig_pointer_v2,
         "sig_ime_bypass": sig_ime_bypass,
         "sig_instant_click": sig_instant_click,

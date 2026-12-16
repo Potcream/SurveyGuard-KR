@@ -69,6 +69,8 @@ class PrivacyAuditTests(unittest.TestCase):
     def test_license_terms_and_no_mit_leak(self) -> None:
         license_text = (ROOT_DIR / "LICENSE").read_text(encoding="utf-8")
         self.assertIn("No Commercial", license_text)
+        self.assertIn("Public-Sector Direct Official Use", license_text)
+        self.assertIn("대한민국 공공기관 직접 공무 이용 특례", license_text)
         self.assertIn("CC BY-NC-ND 4.0", license_text)
         self.assertNotIn("MIT" + " License", license_text)
         forbidden = (

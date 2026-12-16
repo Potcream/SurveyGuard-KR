@@ -2,9 +2,9 @@
 
 **한국 공공·학술 온라인 설문용 AI 에이전트 취약성 실측 연구 & 조사업체·학생연구자 보급형 턴키 솔루션**
 
-> **English Summary**: *SurveyGuard-KR* combines (1) a source-available (**Academic & Non-Commercial Research Only**; commercial use & redistribution prohibited), **zero-dependency turnkey solution** for non-commercial student/academic researchers and authorized pilot studies ([Studio Web App](toolkit/studio.html), [Python stdlib CLI](toolkit/surveyguard_cli.py), serverless `SG1`/`SG2` CRC-16 Pre-Gate & physical/Korean IME telemetry for Google/Naver Forms, Qualtrics, and LimeSurvey) with (2) an **empirical research benchmark** spanning **72 live public surveys**, **271 municipal policy questions**, and **570 main AI trials + 162 browser/stealth/CUA-IME ablations**. Key empirical finding: late-2026 vision agents crack modified illusions (`99.16%`), stealth Bezier bots bypass 1st-gen Paradata (`0%`), and Aside/hardened Computer Use evade row-level traps (`0–6.7%` under `SG1`), whereas **`SG2` Korean IME Jamo composition telemetry (`compositionupdate`) catches 100% of Aside/CUA runs while reducing mobile-touch false flags from 100% to 0%**.
+> **English Summary**: *SurveyGuard-KR* combines (1) a source-available (**Academic Research & Korean Public-Sector Direct Official Use**; commercial/outsourced agency use & redistribution prohibited), **zero-dependency turnkey solution** for non-commercial student/academic researchers and Korean public institutions ([Studio Web App](toolkit/studio.html), [Python stdlib CLI](toolkit/surveyguard_cli.py), serverless `SG1`/`SG2` CRC-16 Pre-Gate & physical/Korean IME telemetry for Google/Naver Forms, Qualtrics, and LimeSurvey) with (2) an **empirical research benchmark** spanning **72 live public surveys**, **271 municipal policy questions**, and **570 main AI trials + 162 browser/stealth/CUA-IME ablations**. Key empirical finding: late-2026 vision agents crack modified illusions (`99.16%`), stealth Bezier bots bypass 1st-gen Paradata (`0%`), and Aside/hardened Computer Use evade row-level traps (`0–6.7%` under `SG1`), whereas **`SG2` Korean IME Jamo composition telemetry (`compositionupdate`) catches 100% of Aside/CUA runs while flagging paste (`100%`) and exempting mobile touch (`100%→0%`) and OS/mobile voice dictation (`0x800`)**.
 
-> **저작권 및 이용 제한 고지 (License & Usage Notice)**: 본 저장소는 연구 투명성 검증과 학생·비영리 학술 연구 재현을 위해 공개(`Source-Available`)되어 있으나 **자유 오픈소스(MIT 등)가 아닙니다.** 출처 표기(`Potcream / SurveyGuard-KR`) 하의 **비영리 학술 연구·개인 학위논문 로컬 실행만 허용**되며, **설문조사업체 등 영리·업무 목적 사용, 고객 납품 활용, 무단 복제·재배포, 변형본 배포 및 자사 서비스 탑재는 사전 허가 없이 전면 금지**됩니다([LICENSE](LICENSE), 문서·데이터 `CC BY-NC-ND 4.0`).
+> **저작권 및 이용 제한 고지 (License & Usage Notice)**: 본 저장소는 연구 투명성 검증·학생 연구 및 **대한민국 공공기관 직접 공무 활용**을 위해 공개(`Source-Available`)되어 있으나 **자유 오픈소스(MIT 등)가 아닙니다.** 출처 표기(`Potcream / SurveyGuard-KR`) 하의 **비영리 학술 연구·개인 학위논문 및 공공기관 자체 직접 공무 설문 실행만 무상 허용(제1-B조 특례)** 되며, **민간 설문조사업체·유료 위탁용역(RFP) 수행 사업자 등 영리·납품 사용, 무단 복제·재배포, 변형본 배포 및 자사 서비스 탑재는 사전 허가 없이 전면 금지**됩니다([LICENSE](LICENSE), 문서·데이터 `CC BY-NC-ND 4.0`).
 
 ---
 
@@ -15,6 +15,7 @@ Python이나 코딩을 몰라도 **브라우저에서 아래 도구를 바로 �
 - **무설치 올인원 웹 스튜디오**: [toolkit/studio.html](toolkit/studio.html) *(로컬 PC 브라우저 처리 · 외부 전송 0건 · `UTF-8`/`CP949`·Qualtrics 3행 헤더 지원 · `다지선다` + `리커트` 민감도 비교표 + 노코드 설문/사전 게이트 빌더)*
 - **학생연구자용 10분 가이드 (구글폼 · 네이버폼 · 모아폼 · IRB · 논문 문구)**: [guides/student-researcher-guide-ko.md](guides/student-researcher-guide-ko.md)
 - **설문조사 업체 · 발주처 가이드 (Qualtrics · LimeSurvey 스니펫 · RFP · 납품 검수표)**: [guides/survey-agency-guide-ko.md](guides/survey-agency-guide-ko.md)
+- **공공기관 · 공공 GitLab 등록 안내 (공무원 3분 적용 · 제1-B조 무상 특례)**: [docs/public-gitlab-overview-ko.md](docs/public-gitlab-overview-ko.md)
 - **표준 라이브러리 CLI & 플랫폼 예제**: [toolkit/surveyguard_cli.py](toolkit/surveyguard_cli.py) · [Qualtrics/LimeSurvey 스니펫](toolkit/snippets/) · [예제 CSV 3종](toolkit/examples/)
 
 ```powershell
@@ -69,4 +70,4 @@ python -B -m unittest discover -s auditor -v
 ## 윤리 · 개인정보 보호 및 라이선스
 
 - 실제 외부 공공설문에 더미/테스트 응답을 제출하지 않았으며, 개인정보·접속 로그·자유서술 원문을 수집·보존하지 않았습니다([benchmark/test_privacy.py](benchmark/test_privacy.py), `field-study/test_field.py` 자동 검증).
-- 코드는 [학술·비영리 연구 전용 라이선스(상업적 이용·무단 재배포·변형 배포 금지)](LICENSE)를 따르며, 문서·집계 요약은 `CC BY-NC-ND 4.0`(공공설문 원천 집계는 `pb.lofin365.go.kr` · `data.go.kr` 공개 출처 기준)을 따릅니다.
+- 코드는 [학술·비영리 + 대한민국 공공기관 직접 공무 특례 라이선스(민간 영리·위탁용역·무단 재배포 금지)](LICENSE)를 따르며, 문서·집계 요약은 `CC BY-NC-ND 4.0`(공공설문 원천 집계는 `pb.lofin365.go.kr` · `data.go.kr` 공개 출처 기준)을 따릅니다.

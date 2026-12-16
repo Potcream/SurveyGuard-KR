@@ -72,6 +72,9 @@
       compUpdates: 0,
       hangulCnt: 0,
       touchSession: 0,
+      dictationChunks: 0,
+      programmaticInserts: 0,
+      keydownPrintable: 0,
       hoverLatencies: [],
       centroidOffsets: [],
       usedSwitch: 0,
@@ -160,6 +163,7 @@
       : 0;
     var centDs = Math.min(999, Math.round(centMean * 10));
 
+    var voiceDictation = (state.pasteCount === 0 && state.programmaticInserts === 0 && state.dictationChunks > 0) ? 1 : 0;
     var ua = navigator.userAgent || '';
     var fl = 0;
     if (navigator.webdriver) fl |= 0x001;
@@ -170,9 +174,10 @@
     if (state.usedSwitch) fl |= 0x020;
     if (state.gateCheckFail) fl |= 0x040;
     if (state.touchSession) fl |= 0x080;
-    if (hCnt >= 4 && imeCompBp < 30) fl |= 0x100;
+    if (hCnt >= 4 && imeCompBp < 30 && !voiceDictation) fl |= 0x100;
     if (!state.touchSession && !state.usedSwitch && state.trustedClicks >= 3 && hoverMed < 20) fl |= 0x200;
     if (!state.usedSwitch && state.trustedClicks >= 3 && centDs <= 20) fl |= 0x400;
+    if (voiceDictation) fl |= 0x800;
 
     var flagsHex = (fl & 0xfff).toString(16).padStart(3, '0');
     var payload = 'SG2.' + elapsedDs + '.' + minCs + '.' + cvBp + '.' + ptrBucket + '.' +
@@ -229,13 +234,51 @@
     }
   }, true);
 
+  var lastTextFocusTs = 0;
+  document.addEventListener('focusin', function (e) {
+    if (e.target && (e.target.tagName === 'TEXTAREA' || (e.target.tagName === 'INPUT' && (!e.target.type || e.target.type === 'text')))) {
+      lastTextFocusTs = performance.now();
+    }
+  }, true);
+  document.addEventListener('keydown', function (e) {
+    if (!e.ctrlKey && !e.metaKey && !e.altKey && e.key && e.key.length === 1) {
+      state.keydownPrintable = (state.keydownPrintable || 0) + 1;
+    }
+  }, true);
   document.addEventListener('compositionupdate', function () {
     state.compUpdates += 1;
   });
-
   document.addEventListener('paste', function () {
     state.pasteCount += 1;
   });
+  document.addEventListener('input', function (e) {
+    var t = e.target;
+    if (!t || (t.tagName !== 'TEXTAREA' && !(t.tagName === 'INPUT' && (!t.type || t.type === 'text')))) return;
+    var it = e.inputType || '';
+    if (it === 'insertFromPaste') {
+      state.pasteCount += 1;
+      return;
+    }
+    if (it === 'insertDictationResult') {
+      state.dictationChunks = (state.dictationChunks || 0) + 1;
+      return;
+    }
+    var sinceFocus = lastTextFocusTs > 0 ? (performance.now() - lastTextFocusTs) : 9999;
+    var data = typeof e.data === 'string' ? e.data : '';
+    var hMatches = data.match(/[가-힣]/g);
+    var hLen = hMatches ? hMatches.length : 0;
+    if (hLen > 0) {
+      if (e.isTrusted && hLen >= 2 && hLen < 15 && sinceFocus >= 350 && state.pasteCount === 0 && (state.keydownPrintable || 0) === 0) {
+        state.dictationChunks = (state.dictationChunks || 0) + 1;
+      } else if (state.compUpdates === 0 && (!e.isTrusted || hLen < 2 || sinceFocus < 250 || hLen >= 15)) {
+        state.programmaticInserts = (state.programmaticInserts || 0) + 1;
+      }
+    } else if (e.data == null && it !== 'deleteContentBackward' && it !== 'deleteContentForward' && state.compUpdates === 0 && state.dictationChunks === 0) {
+      if (/[가-힣]/.test(String(t.value || ''))) {
+        state.programmaticInserts = (state.programmaticInserts || 0) + 1;
+      }
+    }
+  }, true);
 
   function writeTokenOnTransition() {
     if (flushed) return;
