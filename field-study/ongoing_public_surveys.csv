@@ -1,0 +1,73 @@
+﻿survey_id,observed_date,institution,sector,survey_title,platform,url_domain,auth_gate,incentive_type,ai_ban_notice,attention_check_present,design_flaws,notes_ko
+PUB-001,2026-12-13,ORG-001,광역·기초지자체,공공 온라인 설문 #001 (공공기관 이용자·대국민 만족도 조사),naver_form,form.naver.com,none,lottery,1,0,no_login_duplicate;no_attention_check;open_ended_ai_risk,"폼 안내문에 AI금지 명시, 별도 본인인증 없음"
+PUB-002,2026-12-14,ORG-002,광역·기초지자체,공공 온라인 설문 #002 (홍보채널·콘텐츠 만족도 조사),naver_form,form.naver.com,sns_handle_only,lottery,1,0,weak_sns_verification;no_attention_check,"AI금지 명시, 인스타 팔로우+핸들 기입 방식"
+PUB-003,2026-12-10,ORG-003,문화·관광재단·박물관,공공 온라인 설문 #003 (홍보채널·콘텐츠 만족도 조사),google_forms,docs.google.com/forms,none,lottery,1,0,no_login_duplicate;open_ended_ai_risk,"구글폼 AI금지 표기, 비로그인 재제출 차단 미확인"
+PUB-004,2026-12-04,ORG-004,문화·관광재단·박물관,공공 온라인 설문 #004 (홍보채널·콘텐츠 만족도 조사),naver_form,naver.me,sns_handle_only,lottery,1,0,weak_sns_verification;no_attention_check,자동화 프로그램·AI 사용 응답 제외 경고
+PUB-005,2026-12-03,ORG-005,교육·청년·연구기관,공공 온라인 설문 #005 (홍보채널·콘텐츠 만족도 조사),surveys_kr,surveys.kr,none,lottery,1,0,captcha_only;no_login_duplicate,AI·자동화 도구 금지 공지 및 reCAPTCHA 적용
+PUB-006,2026-12-14,ORG-006,문화·관광재단·박물관,공공 온라인 설문 #006 (공공기관 이용자·대국민 만족도 조사),surveys_kr,surveys.kr,none,lottery,1,0,captcha_only;no_login_duplicate,"리서치 폼 AI금지 고지 및 1,000명 규모 경품"
+PUB-007,2026-12-03,ORG-007,공공기관·공단,공공 온라인 설문 #007 (온라인 서비스·누리집 이용 만족도 조사),moaform,moaform.com,none,lottery,1,0,platform_ai_ban_unverified;phone_dedup_only;no_attention_check,모아폼 보안정책상 AI 대리응답 금지 첫 화면 고지
+PUB-008,2026-12-04,ORG-008,공공기관·공단,공공 온라인 설문 #008 (홍보채널·콘텐츠 만족도 조사),moaform,moaform.com,none,lottery,1,0,platform_ai_ban_unverified;open_ended_ai_risk,모아폼 첫 화면 AI 답변·제출 금지 고지
+PUB-009,2026-12-04,ORG-009,문화·관광재단·박물관,공공 온라인 설문 #009 (온라인 서비스·누리집 이용 만족도 조사),moaform,moaform.com,none,lottery,1,0,platform_ai_ban_unverified;phone_dedup_only,모아폼 AI 답변·제출 금지 안내
+PUB-010,2026-12-04,ORG-010,공공기관·공단,공공 온라인 설문 #010 (공공기관 이용자·대국민 만족도 조사),moaform,answer.moaform.com,none,lottery,1,0,platform_ai_ban_unverified;phone_dedup_only,모아폼 첫 화면 AI 작성 금지 고지
+PUB-011,2026-12-04,ORG-011,공공기관·공단,공공 온라인 설문 #011 (온라인 서비스·누리집 이용 만족도 조사),moaform,moaform.com,none,lottery,1,0,platform_ai_ban_unverified;no_attention_check,이미지맵 링크 연결 모아폼 AI 금지 안내
+PUB-012,2026-12-14,ORG-012,광역·기초지자체,공공 온라인 설문 #012 (정책·사업 국민참여 설문/투표),moaform,moaform.com,none,lottery,1,0,platform_ai_ban_unverified;phone_dedup_only,시작 화면 AI 금지 확인 체크박스 포함
+PUB-013,2026-12-14,ORG-013,문화·관광재단·박물관,공공 온라인 설문 #013 (홍보채널·콘텐츠 만족도 조사),moaform,moaform.com,sns_handle_only,lottery,1,0,platform_ai_ban_unverified;weak_sns_verification,모아폼 AI 답변 금지 고지 + 댓글 참여 완료 병행
+PUB-014,2026-12-15,ORG-014,공공기관·공단,공공 온라인 설문 #014 (공공기관 이용자·대국민 만족도 조사),moaform,moaform.com,none,lottery,1,0,platform_ai_ban_unverified;phone_dedup_only,모아폼 첫 화면 AI 답변 금지 명시
+PUB-015,2026-12-15,ORG-015,문화·관광재단·박물관,공공 온라인 설문 #015 (홍보채널·콘텐츠 만족도 조사),moaform,moaform.com,none,none,1,0,platform_ai_ban_unverified;no_attention_check,모아폼 첫 화면 AI 답변·제출 금지
+PUB-016,2026-12-04,ORG-015,문화·관광재단·박물관,공공 온라인 설문 #016 (공공기관 이용자·대국민 만족도 조사),panel_kr,isurvey.panel.co.kr,none,lottery,1,0,panel_ai_ban_intro;no_attention_check,ISAS OnAir 시작 화면 AI 도구 응답 금지 고지
+PUB-017,2026-12-03,ORG-016,공공기관·공단,공공 온라인 설문 #017 (공공기관 이용자·대국민 만족도 조사),panel_kr,isurvey.panel.co.kr,none,lottery,1,0,panel_ai_ban_intro;no_attention_check,ISAS OnAir AI 답변 금지 안내
+PUB-018,2026-12-04,ORG-017,교육·청년·연구기관,공공 온라인 설문 #018 (공공기관 이용자·대국민 만족도 조사),panel_kr,isurvey.panel.co.kr,none,lottery,1,0,panel_ai_ban_intro;no_attention_check,QR 연결 패널 폼 시작 화면 AI 응답 금지
+PUB-019,2026-12-14,ORG-018,중앙부처·소속기관,공공 온라인 설문 #019 (온라인 서비스·누리집 이용 만족도 조사),panel_kr,survey.panel.co.kr,none,lottery,1,0,panel_ai_ban_intro;screener_drop_risk,SQ1 이용경험 스크리닝 및 AI 응답 금지 안내
+PUB-020,2026-12-04,ORG-019,중앙부처·소속기관,공공 온라인 설문 #020 (공공기관 이용자·대국민 만족도 조사),modu,modu.go.kr,gov_unified_login,lottery,0,0,portal_login_required;no_attention_check,정부 통합로그인(Any-ID/간편인증) 필수
+PUB-021,2026-12-04,ORG-020,공공기관·공단,공공 온라인 설문 #021 (공공기관 이용자·대국민 만족도 조사),modu,modu.go.kr,gov_unified_login,lottery,0,0,portal_login_required;no_attention_check,"정부 통합로그인 필수, 세션 타임아웃 존재"
+PUB-022,2026-12-04,ORG-021,공공기관·공단,공공 온라인 설문 #022 (정책·사업 국민참여 설문/투표),modu,modu.go.kr,gov_unified_login,lottery,0,0,portal_login_required;no_attention_check,정부 통합로그인 필수
+PUB-023,2026-12-04,ORG-022,공공기관·공단,공공 온라인 설문 #023 (정책·사업 국민참여 설문/투표),modu,modu.go.kr,gov_unified_login,lottery,0,0,portal_login_required;no_attention_check,정부 통합로그인 필수
+PUB-024,2026-12-04,ORG-023,중앙부처·소속기관,공공 온라인 설문 #024 (공공기관 이용자·대국민 만족도 조사),modu,modu.go.kr,gov_unified_login,lottery,0,0,portal_login_required;no_attention_check,정부 통합로그인 필수
+PUB-025,2026-12-04,ORG-024,중앙부처·소속기관,공공 온라인 설문 #025 (정책·사업 국민참여 설문/투표),modu,modu.go.kr,gov_unified_login,lottery,0,0,portal_login_required;no_attention_check,정부 통합로그인 필수
+PUB-026,2026-12-14,ORG-025,중앙부처·소속기관,공공 온라인 설문 #026 (공공기관 이용자·대국민 만족도 조사),modu,modu.go.kr,gov_unified_login,lottery,0,0,portal_login_required;no_attention_check,정부 통합로그인 필수
+PUB-027,2026-12-15,ORG-026,공공기관·공단,공공 온라인 설문 #027 (공공기관 이용자·대국민 만족도 조사),modu,modu.go.kr,gov_unified_login,lottery,0,0,portal_login_required;no_attention_check,정부 통합로그인 필수
+PUB-028,2026-12-15,ORG-027,공공기관·공단,공공 온라인 설문 #028 (공공기관 이용자·대국민 만족도 조사),modu,modu.go.kr,gov_unified_login,lottery,0,0,portal_login_required;no_attention_check,정부 통합로그인 필수
+PUB-029,2026-12-04,ORG-028,중앙부처·소속기관,공공 온라인 설문 #029 (공공기관 이용자·대국민 만족도 조사),epeople,epeople.go.kr,portal_or_sns_login,lottery,0,0,portal_login_required;session_expiry_quirk,"참여 시 로그인 필수, 2시간 세션 연장 구조"
+PUB-030,2026-12-04,ORG-029,중앙부처·소속기관,공공 온라인 설문 #030 (공공기관 이용자·대국민 만족도 조사),epeople,epeople.go.kr,portal_or_sns_login,lottery,0,0,portal_login_required;session_expiry_quirk,국민생각함 로그인 연동
+PUB-031,2026-12-04,ORG-030,교육·청년·연구기관,공공 온라인 설문 #031 (정책·사업 국민참여 설문/투표),epeople,epeople.go.kr,portal_or_sns_login,lottery,0,0,portal_login_required;no_attention_check,국민생각함 로그인 연동
+PUB-032,2026-12-04,ORG-031,공공기관·공단,공공 온라인 설문 #032 (공공기관 이용자·대국민 만족도 조사),epeople,epeople.go.kr,portal_or_sns_login,lottery,0,0,portal_login_required;no_attention_check,국민생각함 로그인 연동
+PUB-033,2026-12-04,ORG-032,광역·기초지자체,공공 온라인 설문 #033 (정책·사업 국민참여 설문/투표),epeople,epeople.go.kr,portal_or_sns_login,lottery,0,0,portal_login_required;no_attention_check,국민생각함 로그인 연동
+PUB-034,2026-12-11,ORG-033,공공기관·공단,공공 온라인 설문 #034 (공공기관 이용자·대국민 만족도 조사),epeople,epeople.go.kr,portal_or_sns_login,first_come,0,0,first_come_rush;portal_login_required,선착순 100명 보상 구조로 조기 집중 유입
+PUB-035,2026-12-13,ORG-034,교육·청년·연구기관,공공 온라인 설문 #035 (공공기관 이용자·대국민 만족도 조사),epeople,idea.epeople.go.kr,portal_or_sns_login,lottery,0,0,portal_login_required;no_attention_check,지역 민원 이용자 대상 표기
+PUB-036,2026-12-11,ORG-035,공공기관·공단,공공 온라인 설문 #036 (정책·사업 국민참여 설문/투표),epeople,idea.epeople.go.kr,portal_or_sns_login,lottery,0,0,portal_login_required;no_attention_check,국민생각함 네이버 로그인 연동
+PUB-037,2026-12-14,ORG-036,광역·기초지자체,공공 온라인 설문 #037 (정책·사업 국민참여 설문/투표),mvoting,municipal_voting_portal,sms_or_sns_auth,lottery,0,0,strong_sms_auth;no_attention_check,문자 본인인증 또는 SNS 로그인 필수
+PUB-038,2026-11-24,ORG-037,공공기관·공단,공공 온라인 설문 #038 (공공기관 이용자·대국민 만족도 조사),hrc_global,agency_research_domain,none,lottery,0,0,reentry_after_sq_fail;screener_drop_risk,SQ4 탈락 후 동일 조건 재진입 가능 구조 관찰
+PUB-039,2026-12-11,ORG-038,교육·청년·연구기관,공공 온라인 설문 #039 (공공기관 이용자·대국민 만족도 조사),hrc_global,agency_research_domain,none,lottery,0,0,no_login_duplicate;no_attention_check,비로그인 외부 리서치 링크
+PUB-040,2026-12-04,ORG-039,공공기관·공단,공공 온라인 설문 #040 (공공기관 이용자·대국민 만족도 조사),surveymonkey,ko.surveymonkey.com,none,none,0,0,no_login_duplicate;self_declared_stakeholder,"이해관계자 유형 자기기입식 선택, 별도 검증 없음"
+PUB-041,2026-12-15,ORG-040,중앙부처·소속기관,공공 온라인 설문 #041 (정책 인식 퀴즈·의견 조사),smore,smore.im,none,lottery,0,0,no_login_duplicate;phone_dedup_only,"AI 금지 문구 없음, 이름·연락처 입력만 요구"
+PUB-042,2026-12-14,ORG-041,문화·관광재단·박물관,공공 온라인 설문 #042 (홍보채널·콘텐츠 만족도 조사),smore,smore.im,none,lottery,0,0,no_login_duplicate;no_attention_check,비로그인 스모어 다단계 폼
+PUB-043,2026-12-04,ORG-015,문화·관광재단·박물관,공공 온라인 설문 #043 (홍보채널·콘텐츠 만족도 조사),smore,smore.im,sns_handle_only,first_come,0,0,first_come_rush;weak_sns_verification,"선착순 150명 포함, 33페이지 폼 구조"
+PUB-044,2026-12-14,ORG-042,광역·기초지자체,공공 온라인 설문 #044 (정책·사업 국민참여 설문/투표),moaform,answer.moaform.com,none,lottery,0,0,repeat_submit_not_blocked;phone_dedup_only,안내문은 중복 제외 표기이나 플랫폼 단 재제출 미차단 관찰
+PUB-045,2026-12-15,ORG-043,광역·기초지자체,공공 온라인 설문 #045 (공공기관 이용자·대국민 만족도 조사),google_forms,forms.gle,none,lottery,0,0,repeat_submit_not_blocked;no_login_duplicate;no_attention_check,구글폼 1인 1응답 미설정으로 재제출 차단 부재 관찰
+PUB-046,2026-12-14,ORG-044,광역·기초지자체,공공 온라인 설문 #046 (홍보채널·콘텐츠 만족도 조사),google_forms,forms.gle,none,lottery,0,0,repeat_submit_not_blocked;no_login_duplicate;no_attention_check,구글폼 비로그인 재제출 가능 구조 관찰
+PUB-047,2026-12-15,ORG-045,문화·관광재단·박물관,공공 온라인 설문 #047 (공공기관 이용자·대국민 만족도 조사),google_forms,forms.gle,none,lottery,0,0,repeat_submit_not_blocked;no_login_duplicate;no_attention_check,구글폼 비로그인 중복 제출 미차단 관찰
+PUB-048,2026-12-15,ORG-046,중앙부처·소속기관,공공 온라인 설문 #048 (정책·사업 국민참여 설문/투표),google_forms,forms.gle,none,lottery,0,0,repeat_submit_not_blocked;no_login_duplicate;no_attention_check,구글폼 로그인 미요구 및 재응답 차단 부재
+PUB-049,2026-12-11,ORG-047,공공기관·공단,공공 온라인 설문 #049 (공공기관 이용자·대국민 만족도 조사),google_forms,forms.gle,sns_handle_only,lottery,0,0,repeat_submit_not_blocked;no_login_duplicate,동일 설문 복수 제출 가능 구조 확인
+PUB-050,2026-12-14,ORG-036,광역·기초지자체,공공 온라인 설문 #050 (정책·사업 국민참여 설문/투표),google_forms,docs.google.com/forms,none,lottery,0,0,repeat_submit_not_blocked;no_login_duplicate;no_attention_check,구글폼 재제출 제한 미적용
+PUB-051,2026-12-14,ORG-048,광역·기초지자체,공공 온라인 설문 #051 (정책·사업 국민참여 설문/투표),google_forms,docs.google.com/forms,sns_handle_only,lottery,0,0,no_login_duplicate;no_attention_check,"팔로워 대상 구글폼 투표, 자동입력 도우미 노출"
+PUB-052,2026-12-11,ORG-049,중앙부처·소속기관,공공 온라인 설문 #052 (온라인 서비스·누리집 이용 만족도 조사),google_forms,forms.gle,none,lottery,0,0,no_login_duplicate;no_attention_check,비로그인 구글폼 설문
+PUB-053,2026-12-13,ORG-050,중앙부처·소속기관,공공 온라인 설문 #053 (홍보채널·콘텐츠 만족도 조사),google_forms,docs.google.com/forms,none,lottery,0,0,no_login_duplicate;no_attention_check,유튜브 시청 연계 비로그인 구글폼
+PUB-054,2026-12-14,ORG-051,교육·청년·연구기관,공공 온라인 설문 #054 (정책 인식 퀴즈·의견 조사),google_forms,forms.gle,none,lottery,0,0,no_login_duplicate;no_attention_check,비로그인 구글폼 참여
+PUB-055,2026-12-14,ORG-052,공공기관·공단,공공 온라인 설문 #055 (공공기관 이용자·대국민 만족도 조사),google_forms,forms.gle,sns_handle_only,lottery,0,0,weak_sns_verification;no_attention_check,블로그 이웃 인증 + 구글폼 병행
+PUB-056,2026-12-11,ORG-053,광역·기초지자체,공공 온라인 설문 #056 (온라인 서비스·누리집 이용 만족도 조사),naver_form,naver.me,none,lottery,0,0,phone_dedup_only;no_attention_check,"네이버폼 기반, 주의력 검증 문항 없음"
+PUB-057,2026-12-11,ORG-054,광역·기초지자체,공공 온라인 설문 #057 (공공기관 이용자·대국민 만족도 조사),naver_form,naver.me,none,lottery,0,0,target_scope_ambiguous;no_attention_check,특정 지자체 주민 한정 여부 불명확('누구나' 표기)
+PUB-058,2026-12-11,ORG-055,공공기관·공단,공공 온라인 설문 #058 (정책 인식 퀴즈·의견 조사),naver_form,naver.me,none,lottery,0,0,phone_dedup_only;no_attention_check,네이버폼 단문 퀴즈형
+PUB-059,2026-12-11,ORG-056,교육·청년·연구기관,공공 온라인 설문 #059 (홍보채널·콘텐츠 만족도 조사),naver_form,naver.me,sns_handle_only,lottery,0,0,weak_sns_verification;no_attention_check,SNS 핸들 입력 기반 참여
+PUB-060,2026-12-14,ORG-057,교육·청년·연구기관,공공 온라인 설문 #060 (공공기관 이용자·대국민 만족도 조사),naver_form,naver.me,none,first_come,0,0,first_come_rush;phone_dedup_only;no_attention_check,"선착순 1,500명 대규모 경품 지급으로 봇 유입 유인 큼"
+PUB-061,2026-12-14,ORG-058,중앙부처·소속기관,공공 온라인 설문 #061 (홍보채널·콘텐츠 만족도 조사),naver_form,naver.me,sns_handle_only,first_come,0,0,first_come_rush;weak_sns_verification,선착순 700명 현물 증정 구조
+PUB-062,2026-11-27,ORG-059,문화·관광재단·박물관,공공 온라인 설문 #062 (공공기관 이용자·대국민 만족도 조사),naver_form,form.naver.com,none,first_come,0,0,first_come_rush;phone_dedup_only,선착순 650명 정책 기초설문
+PUB-063,2026-12-14,ORG-060,공공기관·공단,공공 온라인 설문 #063 (공공기관 이용자·대국민 만족도 조사),naver_form,naver.me,none,first_come,0,0,first_come_rush;no_attention_check,선착순 250명 커피 기프티콘
+PUB-064,2026-11-27,ORG-061,공공기관·공단,공공 온라인 설문 #064 (공공기관 이용자·대국민 만족도 조사),naver_form,naver.me,none,first_come,0,0,first_come_rush;weak_sns_verification,선착순 100명 유인 구조
+PUB-065,2026-12-05,ORG-062,문화·관광재단·박물관,공공 온라인 설문 #065 (홍보채널·콘텐츠 만족도 조사),naver_form,naver.me,sns_handle_only,first_come,0,0,first_come_rush;weak_sns_verification,선착순 보상 구조
+PUB-066,2026-12-13,ORG-063,공공기관·공단,공공 온라인 설문 #066 (공공기관 이용자·대국민 만족도 조사),naver_form,form.naver.com,none,lottery,0,0,open_ended_ai_risk;no_attention_check,감상평 서술형 문항에 AI 생성 텍스트 위험
+PUB-067,2026-11-24,ORG-064,공공기관·공단,공공 온라인 설문 #067 (온라인 서비스·누리집 이용 만족도 조사),own_site,own_site_public_domain,none,excellent_opinion,0,0,open_ended_ai_risk;no_login_duplicate,우수의견 선정 경품으로 장문 AI 대필 유인 존재
+PUB-068,2026-12-10,ORG-065,광역·기초지자체,공공 온라인 설문 #068 (공공기관 이용자·대국민 만족도 조사),own_site,own_site_public_domain,none,lottery,0,0,no_login_duplicate;no_attention_check,지자체 자체 민원·설문 모듈 비로그인 참여
+PUB-069,2026-12-11,ORG-054,광역·기초지자체,공공 온라인 설문 #069 (온라인 서비스·누리집 이용 만족도 조사),own_site,own_site_public_domain,none,lottery,0,0,no_login_duplicate;no_attention_check,지자체 자체 설문 페이지
+PUB-070,2026-12-11,ORG-066,광역·기초지자체,공공 온라인 설문 #070 (정책·사업 국민참여 설문/투표),own_site,own_site_public_domain,none,lottery,0,0,no_login_duplicate;no_attention_check,지자체 자체 설문 플랫폼
+PUB-071,2026-12-10,ORG-001,광역·기초지자체,공공 온라인 설문 #071 (온라인 서비스·누리집 이용 만족도 조사),own_site,own_site_public_domain,none,lottery,0,0,no_login_duplicate;no_attention_check,자치구 자체 설문 게시판
+PUB-072,2026-11-28,ORG-067,교육·청년·연구기관,공공 온라인 설문 #072 (공공기관 이용자·대국민 만족도 조사),own_site,own_site_public_domain,none,lottery,0,0,missing_option_or_non_target;screener_drop_risk,미이용자 선택지 부재로 이용경험 문항에서 이탈

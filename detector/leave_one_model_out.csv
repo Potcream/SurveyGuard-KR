@@ -1,0 +1,7 @@
+﻿held_out_model,held_out_n,train_n,train_any_signal_pct,held_out_any_signal_pct,generalization_gap_pp,held_out_A_pct,train_without_model_A_pct,full_pool_A_pct,delta_A_if_omitted_pp
+HuggingFaceTB/SmolLM2-360M-Instruct-GGUF,40,320,50.31,57.5,7.19,65.0,64.38,64.44,-0.06
+Qwen/Qwen2-0.5B-Instruct-GGUF,40,320,51.56,47.5,-4.06,55.0,65.62,64.44,1.18
+Qwen/Qwen2.5-0.5B-Instruct-GGUF,40,320,49.69,62.5,12.81,65.0,64.38,64.44,-0.06
+claude-sonnet-5-5,80,280,48.21,61.25,13.04,95.0,55.71,64.44,-8.73
+gemini-4-hydrogen-medium,80,280,52.5,46.25,-6.25,2.5,82.14,64.44,17.7
+gpt-6.2-sol,80,280,54.64,38.75,-15.89,100.0,54.29,64.44,-10.15

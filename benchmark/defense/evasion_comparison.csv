@@ -1,0 +1,4 @@
+﻿replay_mode,n,content_only_pct,cognitive_trap_fail_pct,cognitive_trap_nonpass_pct,two_trap_projected_pct,paradata_env_pct,paradata_pointer_pct,paradata_cadence_pct,paradata_behavior_only_pct,paradata_all_pct,combined_stealth_pct,combined_hardened_pct,na_switch_audit_count
+fast_llm_edge,119,3.36,0.84,0.84,1.67,100.0,100.0,100.0,100.0,100.0,100.0,100.0,0
+slow_evasive,24,0.0,0.0,0.0,0.0,100.0,100.0,100.0,100.0,100.0,100.0,100.0,0
+human_sim,24,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0

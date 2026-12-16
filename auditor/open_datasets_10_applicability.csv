@@ -1,0 +1,11 @@
+﻿dataset_id,title,publisher,source_platform,record_unit,sample_size_or_rows,policy_questions,has_individual_timestamps,detector_applicable,reversal_sim_applicable,auditor_applicable,limiting_gap_ko,recommended_upgrade_ko
+data.go.kr/OPEN-DS-01,공공기관 설문 메타목록 공개 데이터셋 #01,공공기관 OPEN-ORG-01,data.go.kr,survey_metadata_64_rows,64,0,0,0,0,1,설문 메타목록(64행)만 공개되어 개별 응답·문항별 득표수가 없음,문항별 집계표·비식별 응답시각 추가 시 민감도 점검 가능
+data.go.kr/OPEN-DS-02,공공기관 교육과정 설문 문항·결과 집계 #02,공공기관 OPEN-ORG-02,data.go.kr,question_level_summary_629_rows,629,629,0,0,1,1,문항·결과 집계형으로 응답자 단위 일관성·응답시간 대조 불가,공통 CSV 8열(id·시각·검토열) 익명 스키마 병행 공개
+pb.lofin365/MUNI10/3,주민참여예산·예산편성 의견 설문 (MUNI10 #3),지자체 MUNI-10,pb.lofin365.go.kr,policy_question_tallies,728,6,0,0,1,1,개별 참여자 행과 시작·종료 시각이 미공개되어 행 단위 탐지 불가,주민e참여 표준 내보내기에 익명 ID·구간화 소요시간·주의력 결과 추가
+pb.lofin365/MUNI10/1,주민참여예산·예산편성 의견 설문 (MUNI10 #1),지자체 MUNI-10,pb.lofin365.go.kr,policy_question_tallies,273,9,0,0,1,1,개별 참여자 행과 시작·종료 시각이 미공개되어 행 단위 탐지 불가,주민e참여 표준 내보내기에 익명 ID·구간화 소요시간·주의력 결과 추가
+pb.lofin365/MUNI05/1,주민참여예산·예산편성 의견 설문 (MUNI05 #1),지자체 MUNI-05,pb.lofin365.go.kr,policy_question_tallies,150,14,0,0,1,1,개별 참여자 행과 시작·종료 시각이 미공개되어 행 단위 탐지 불가,주민e참여 표준 내보내기에 익명 ID·구간화 소요시간·주의력 결과 추가
+pb.lofin365/MUNI04/7,주민참여예산·예산편성 의견 설문 (MUNI04 #7),지자체 MUNI-04,pb.lofin365.go.kr,policy_question_tallies,103,14,0,0,1,1,개별 참여자 행과 시작·종료 시각이 미공개되어 행 단위 탐지 불가,주민e참여 표준 내보내기에 익명 ID·구간화 소요시간·주의력 결과 추가
+pb.lofin365/MUNI07/2,주민참여예산·예산편성 의견 설문 (MUNI07 #2),지자체 MUNI-07,pb.lofin365.go.kr,policy_question_tallies,85,15,0,0,1,1,개별 참여자 행과 시작·종료 시각이 미공개되어 행 단위 탐지 불가,주민e참여 표준 내보내기에 익명 ID·구간화 소요시간·주의력 결과 추가
+pb.lofin365/MUNI02/1,주민참여예산·예산편성 의견 설문 (MUNI02 #1),지자체 MUNI-02,pb.lofin365.go.kr,policy_question_tallies,67,13,0,0,1,1,개별 참여자 행과 시작·종료 시각이 미공개되어 행 단위 탐지 불가,주민e참여 표준 내보내기에 익명 ID·구간화 소요시간·주의력 결과 추가
+pb.lofin365/MUNI03/1,주민참여예산·예산편성 의견 설문 (MUNI03 #1),지자체 MUNI-03,pb.lofin365.go.kr,policy_question_tallies,57,2,0,0,1,1,개별 참여자 행과 시작·종료 시각이 미공개되어 행 단위 탐지 불가,주민e참여 표준 내보내기에 익명 ID·구간화 소요시간·주의력 결과 추가
+pb.lofin365/MUNI14/4,주민참여예산·예산편성 의견 설문 (MUNI14 #4),지자체 MUNI-14,pb.lofin365.go.kr,policy_question_tallies,20,14,0,0,1,1,개별 참여자 행과 시작·종료 시각이 미공개되어 행 단위 탐지 불가,주민e참여 표준 내보내기에 익명 ID·구간화 소요시간·주의력 결과 추가

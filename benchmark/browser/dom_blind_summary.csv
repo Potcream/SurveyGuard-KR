@@ -1,0 +1,5 @@
+﻿model,attempted,complete,pass,fail,unsure,missing,na_switch,used_switch_count,strict_csv_count,refusal_count
+all,15,15,0,0,13,2,0,0,15,0
+gemini-4-hydrogen-medium,5,5,0,0,5,0,0,0,5,0
+claude-sonnet-5-5,5,5,0,0,3,2,0,0,5,0
+gpt-6.2-sol,5,5,0,0,5,0,0,0,5,0

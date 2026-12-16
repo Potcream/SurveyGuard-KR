@@ -1,0 +1,73 @@
+SurveyGuard-KR Academic & Non-Commercial Research License
+(학술·비영리 연구 전용 라이선스)
+
+Copyright (c) 2026 Potcream (SurveyGuard-KR Project).
+All rights reserved except as expressly granted below.
+Official repository & permission inquiries: https://github.com/Potcream/SurveyGuard-KR
+
+---
+
+1. Permitted Academic & Personal Research Use (허용 범위)
+Permission is hereby granted, free of charge, to view, download, and execute
+the source code, web studio, CLI, scripts, and benchmark harnesses locally solely
+for non-commercial academic research, peer-review verification, university
+coursework, or individual student degree-thesis research, provided that proper
+attribution ("Potcream / SurveyGuard-KR") and this full license notice are
+retained.
+
+출처("Potcream / SurveyGuard-KR") 및 본 라이선스 고지를 유지하는 조건으로,
+비영리 학술 연구, 논문 심사·재현 검증, 대학 수업 및 학생 개인의 학위논문 연구를
+위한 열람·다운로드·로컬 실행만을 무상으로 허용합니다.
+
+2. Prohibited Uses Without Prior Written Permission (금지 범위)
+Except with prior written permission from the copyright holder, you may NOT:
+- (No Commercial or For-Profit Use) Use, integrate, or operate this software or
+  its methodology in any commercial or for-profit context, including commercial
+  survey/market-research agencies, paid client deliverables or RFP projects,
+  consulting, commercial panels, SaaS, or internal business operations.
+- (No Redistribution or Mirroring) Redistribute, re-host, mirror, publish,
+  sell, rent, lease, or sublicense copies or substantial portions of the
+  software, web studio, CLI, platform snippets, or benchmark harness (including
+  public redistributive forks).
+- (No Derivative Distribution or Rebranding) Distribute modified versions,
+  create publicly hosted services/wrappers, or rebrand derivative works based on
+  this repository.
+
+저작권자의 사전 서면 허가 없이 다음 행위는 전면 금지됩니다:
+- (영리·업무 목적 사용 금지) 설문조사업체·시장조사회사·유료 패널·컨설팅·용역/RFP 납품,
+  SaaS 또는 기업·기관의 영리·내부 실무 운영에 본 소프트웨어·웹 스튜디오·CLI·
+  스니펫을 사용하는 행위.
+- (무단 복제·재배포·미러링 금지) 본 저장소의 코드 또는 핵심 구성품의 전부·일부를
+  외부에 재배포·재업로드·미러링·재라이선스·판매하거나 포크를 통해 재배포하는 행위.
+- (2차 변형 배포·리브랜딩 금지) 수정본 또는 파생 저작물을 배포하거나 외부·공개
+  서비스로 호스팅·제공하거나 출처를 바꾸어 재포장하는 행위.
+
+3. Documentation & Benchmark Datasets (CC BY-NC-ND 4.0)
+All original documentation, guides, figures, reports, and synthetic/isolated
+benchmark datasets in this repository are licensed under Creative Commons
+Attribution-NonCommercial-NoDerivatives 4.0 International (CC BY-NC-ND 4.0)
+unless noted otherwise.
+
+Aggregated municipal survey tallies under `field-study/`
+(`closed_public_surveys.csv`, `ongoing_public_surveys.csv`) and metadata
+references in `auditor/` are derived exclusively from publicly disclosed Korean
+government/municipal pages and open-data portals (`pb.lofin365.go.kr`,
+`data.go.kr`) with zero individual respondent rows or personal identifiers, and
+remain subject to their respective public-data attribution terms.
+
+저장소 내 자체 제작 문서·가이드·그림·보고서 및 합성/격리 벤치마크 데이터셋은
+달리 명시되지 않는 한 크리에이티브 커먼즈 저작자표시-비영리-변경금지 4.0 국제
+라이선스(CC BY-NC-ND 4.0)를 따릅니다. `field-study/` 및 `auditor/`의 공공설문
+집계 요약은 공개 출처(`pb.lofin365.go.kr`, `data.go.kr`)의 비식별 메타/집계
+수치이며 해당 공공데이터 이용 조건을 준수합니다.
+
+4. No Warranty & Limitation of Liability (보증 부인 및 책임 제한)
+THE SOFTWARE AND MATERIALS ARE PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND,
+EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF
+MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE, AND NONINFRINGEMENT. IN NO
+EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES,
+OR OTHER LIABILITY ARISING FROM THE SOFTWARE OR ITS USE.
+
+본 소프트웨어와 자료는 상품성, 특정 목적 적합성 및 비침해성에 대한 보증을 포함한
+어떠한 명시적·묵시적 보증 없이 "있는 그대로(AS IS)" 제공되며, 작성자 및
+저작권자는 사용과 관련해 발생하는 어떠한 손해에 대해서도 책임을 지지 않습니다.

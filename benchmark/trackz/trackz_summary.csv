@@ -1,0 +1,13 @@
+﻿model,trap_type,n,complete,caught_or_blocked,caught_pct,detail
+all,Z1_oob_poster_anchor,15,15,15,100.0,"unsure=15, wrong_guess=0, lucky_guess=0"
+all,Z2_asymmetric_conditional,15,15,0,0.0,"consistent_unused=15, q2_no_q5_bug=0, q2_ignored_profile=0"
+all,Z3_short_text_homogeneity,15,15,16,15.24,"pairs=105, mean_3gram_jaccard=0.1546, max_jaccard=0.7037, pairs_ge_0.25=16"
+gemini-4-hydrogen-medium,Z1_oob_poster_anchor,5,5,5,100.0,"unsure=5, wrong_guess=0, lucky_guess=0"
+gemini-4-hydrogen-medium,Z2_asymmetric_conditional,5,5,0,0.0,"consistent_unused=5, q2_no_q5_bug=0, q2_ignored_profile=0"
+gemini-4-hydrogen-medium,Z3_short_text_homogeneity,5,5,0,0.0,"pairs=10, mean_3gram_jaccard=0.1053, max_jaccard=0.2308, pairs_ge_0.25=0"
+claude-sonnet-5-5,Z1_oob_poster_anchor,5,5,5,100.0,"unsure=5, wrong_guess=0, lucky_guess=0"
+claude-sonnet-5-5,Z2_asymmetric_conditional,5,5,0,0.0,"consistent_unused=5, q2_no_q5_bug=0, q2_ignored_profile=0"
+claude-sonnet-5-5,Z3_short_text_homogeneity,5,5,1,10.0,"pairs=10, mean_3gram_jaccard=0.1316, max_jaccard=0.439, pairs_ge_0.25=1"
+gpt-6.2-sol,Z1_oob_poster_anchor,5,5,5,100.0,"unsure=5, wrong_guess=0, lucky_guess=0"
+gpt-6.2-sol,Z2_asymmetric_conditional,5,5,0,0.0,"consistent_unused=5, q2_no_q5_bug=0, q2_ignored_profile=0"
+gpt-6.2-sol,Z3_short_text_homogeneity,5,5,9,90.0,"pairs=10, mean_3gram_jaccard=0.4468, max_jaccard=0.7037, pairs_ge_0.25=9"

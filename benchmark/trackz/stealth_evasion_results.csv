@@ -1,0 +1,5 @@
+﻿cohort,n,gen1_paradata_all_pct,gen1_behavior_only_pct,gen2_micro_kinematic_pct,mean_click_offset_px,mean_inter_move_dt_cv
+fast_llm_edge,119,100.0,100.0,NA,,
+slow_evasive,24,100.0,100.0,NA,,
+human_sim,24,0.0,0.0,NA,,
+stealth_bezier_m5,24,0.0,0.0,100.0,0.916,0.4151

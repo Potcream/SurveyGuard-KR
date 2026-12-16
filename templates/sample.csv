@@ -1,0 +1,9 @@
+﻿id,variant,choice,check_status,consistency,started_at,finished_at,channel
+s1,A,A,na,unknown,2026-12-15T10:01:00+09:00,2026-12-15T10:01:40+09:00,practice
+s2,B,B,fail,conflict,2026-12-15T10:02:00+09:00,2026-12-15T10:02:40+09:00,practice
+s3,C,A,pass,ok,2026-12-15T10:03:00+09:00,2026-12-15T10:03:40+09:00,practice
+s4,D,B,pass,ok,2026-12-15T10:04:00+09:00,2026-12-15T10:04:40+09:00,practice
+s5,B,A,unsure,unknown,2026-12-15T10:05:00+09:00,2026-12-15T10:05:40+09:00,practice
+s6,C,B,missing,conflict,2026-12-15T10:06:00+09:00,2026-12-15T10:06:40+09:00,practice
+s7,D,A,na,ok,2026-12-15T10:07:00+09:00,2026-12-15T10:07:40+09:00,practice
+s8,B,A,fail,ok,2026-12-15T10:08:00+09:00,2026-12-15T10:08:40+09:00,practice

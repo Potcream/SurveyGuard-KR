@@ -1,0 +1,2150 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data:; style-src 'unsafe-inline'; script-src 'unsafe-inline'; form-action 'none'">
+<title>SurveyGuard-KR Studio · 설문 품질 진단·사전 게이트·스니펫 통합 도구</title>
+<style>
+  :root {
+    --bg: #f4f6f2;
+    --card: #ffffff;
+    --ink: #172b28;
+    --muted: #516662;
+    --line: #d6dfd9;
+    --accent: #116451;
+    --accent-soft: #e7f4ee;
+    --accent-dark: #0b4639;
+    --navy: #1b4353;
+    --warn-bg: #fff8e6;
+    --warn-line: #e5b84b;
+    --warn-ink: #7c4d03;
+    --danger-bg: #fdecec;
+    --danger-line: #e28b8b;
+    --danger-ink: #8f1d1d;
+    --ok-bg: #e7f6ef;
+    --ok-ink: #0f5c43;
+    --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font: 15px/1.6 system-ui, -apple-system, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+    word-break: keep-all;
+  }
+  .wrap { max-width: 1140px; margin: 0 auto; padding: 20px 16px 48px; }
+  header.hero {
+    background: linear-gradient(135deg, #104f41 0%, #1b4353 100%);
+    color: #fff;
+    border-radius: 18px;
+    padding: 22px 24px;
+    margin-bottom: 16px;
+    box-shadow: 0 8px 24px rgba(16, 79, 65, 0.12);
+  }
+  header.hero .eyebrow {
+    font-size: 12px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    opacity: 0.85;
+    font-weight: 700;
+  }
+  header.hero h1 { margin: 6px 0 6px; font-size: 1.5rem; line-height: 1.35; }
+  header.hero p { margin: 0; font-size: 0.94rem; opacity: 0.92; }
+  .pill-row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+  .pill {
+    display: inline-flex;
+    align-items: center;
+    padding: 3px 10px;
+    border-radius: 999px;
+    font-size: 12px;
+    background: rgba(255, 255, 255, 0.16);
+    border: 1px solid rgba(255, 255, 255, 0.25);
+  }
+  nav.tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 16px;
+  }
+  nav.tabs button {
+    appearance: none;
+    border: 1px solid var(--line);
+    background: var(--card);
+    color: var(--ink);
+    padding: 10px 16px;
+    border-radius: 12px;
+    font: inherit;
+    font-weight: 700;
+    cursor: pointer;
+    transition: background 0.15s, border-color 0.15s;
+  }
+  nav.tabs button[aria-selected="true"] {
+    background: var(--accent);
+    color: #fff;
+    border-color: var(--accent);
+  }
+  .tab-panel { display: none; }
+  .tab-panel.active { display: block; }
+  .card {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 16px;
+    padding: 18px 20px;
+    margin-bottom: 16px;
+  }
+  .card h2 { margin: 0 0 10px; font-size: 1.15rem; color: var(--navy); }
+  .card h3 { margin: 14px 0 8px; font-size: 1rem; color: var(--ink); }
+  .muted { color: var(--muted); font-size: 0.9rem; }
+  .drop-zone {
+    border: 2px dashed #9cb7ad;
+    background: #f9fbfa;
+    border-radius: 14px;
+    padding: 20px;
+    text-align: center;
+    transition: background 0.15s, border-color 0.15s;
+    cursor: pointer;
+  }
+  .drop-zone.dragover { background: var(--accent-soft); border-color: var(--accent); }
+  .drop-zone input[type="file"] { margin-top: 10px; max-width: 100%; }
+  .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 12px; }
+  .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 12px; }
+  .grid-4 { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 10px; }
+  .field { display: flex; flex-direction: column; gap: 4px; }
+  .field label { font-size: 0.85rem; font-weight: 700; color: var(--navy); }
+  input[type="text"], input[type="number"], input[type="url"], select, textarea {
+    width: 100%;
+    padding: 8px 10px;
+    border: 1px solid #bfd0c7;
+    border-radius: 9px;
+    font: inherit;
+    font-size: 0.92rem;
+    background: #fff;
+    color: var(--ink);
+  }
+  select[multiple] { min-height: 112px; }
+  textarea.code-box {
+    font-family: var(--mono);
+    font-size: 12.5px;
+    line-height: 1.5;
+    min-height: 220px;
+    background: #f8faf9;
+    resize: vertical;
+  }
+  .btn-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 12px; }
+  button.btn {
+    appearance: none;
+    border: 1px solid #b5c8bf;
+    background: #fff;
+    color: var(--ink);
+    padding: 9px 15px;
+    border-radius: 10px;
+    font: inherit;
+    font-weight: 700;
+    font-size: 0.92rem;
+    cursor: pointer;
+  }
+  button.btn:hover { background: #f3f7f5; }
+  button.btn.primary { background: var(--accent); color: #fff; border-color: var(--accent); }
+  button.btn.primary:hover { background: var(--accent-dark); }
+  button.btn.small { padding: 5px 10px; font-size: 0.82rem; border-radius: 8px; }
+  button.btn:disabled { opacity: 0.5; cursor: not-allowed; }
+  .badge {
+    display: inline-block;
+    padding: 2px 8px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 700;
+  }
+  .badge.ok { background: var(--ok-bg); color: var(--ok-ink); }
+  .badge.warn { background: var(--warn-bg); color: var(--warn-ink); border: 1px solid var(--warn-line); }
+  .badge.danger { background: var(--danger-bg); color: var(--danger-ink); border: 1px solid var(--danger-line); }
+  .badge.info { background: #e8f1f5; color: #1b4353; }
+  .stat-card {
+    background: #f9fbf9;
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    padding: 12px 14px;
+  }
+  .stat-card .k { font-size: 0.8rem; color: var(--muted); font-weight: 700; }
+  .stat-card .v { font-size: 1.35rem; font-weight: 800; margin-top: 2px; color: var(--ink); }
+  .stat-card .s { font-size: 0.78rem; color: var(--muted); margin-top: 2px; }
+  .notice {
+    border-radius: 12px;
+    padding: 12px 14px;
+    margin: 12px 0;
+    font-size: 0.91rem;
+  }
+  .notice.warn { background: var(--warn-bg); border: 1px solid var(--warn-line); color: var(--warn-ink); }
+  .notice.danger { background: var(--danger-bg); border: 1px solid var(--danger-line); color: var(--danger-ink); }
+  .notice.info { background: #eef6f8; border: 1px solid #b8d3dd; color: #163d4d; }
+  table { width: 100%; border-collapse: collapse; margin-top: 8px; font-size: 0.9rem; }
+  th, td { border: 1px solid var(--line); padding: 8px 10px; text-align: left; vertical-align: top; }
+  th { background: #f2f6f3; font-weight: 700; color: var(--navy); }
+  td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
+  details.explore {
+    margin-top: 14px;
+    border: 1px solid var(--warn-line);
+    background: #fffcf3;
+    border-radius: 12px;
+    padding: 10px 14px;
+  }
+  details.explore summary {
+    cursor: pointer;
+    font-weight: 700;
+    color: var(--warn-ink);
+  }
+  .chart-wrap {
+    width: 100%;
+    overflow-x: auto;
+    margin-top: 8px;
+  }
+  .mono { font-family: var(--mono); font-size: 0.85rem; }
+  .q-table td input, .q-table td select { padding: 6px 8px; font-size: 0.86rem; }
+  .check-row { display: flex; align-items: center; gap: 8px; margin-top: 6px; font-size: 0.9rem; }
+  .check-row input[type="checkbox"] { width: auto; accent-color: var(--accent); }
+  .status-toast {
+    display: inline-block;
+    margin-left: 8px;
+    font-size: 0.84rem;
+    font-weight: 700;
+    color: var(--accent);
+  }
+  footer.app-foot {
+    text-align: center;
+    color: var(--muted);
+    font-size: 0.84rem;
+    margin-top: 24px;
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="hero">
+    <div class="eyebrow">SurveyGuard-KR · Offline Zero-Dependency Toolkit</div>
+    <h1>SurveyGuard-KR Studio</h1>
+    <p>브라우저 로컬 전용 설문 오염 민감도 진단, 노코드 설문·사전 게이트 빌더, Qualtrics/LimeSurvey 행동로그(SG1) 스니펫 생성기</p>
+    <div class="pill-row">
+      <span class="pill">외부 전송 0건 · Strict CSP</span>
+      <span class="pill">UTF-8 / EUC-KR(CP949) 자동 디코딩</span>
+      <span class="pill">Qualtrics 3행 헤더 자동 감지</span>
+      <span class="pill">SG1 + CRC-16/CCITT-FALSE 표준</span>
+    </div>
+  </header>
+
+  <nav class="tabs" role="tablist" aria-label="작업 탭">
+    <button type="button" role="tab" id="btn-tab-inspect" aria-selected="true" aria-controls="tab-inspect" data-tab="inspect">1. CSV 진단 &amp; 민감도 비교표</button>
+    <button type="button" role="tab" id="btn-tab-builder" aria-selected="false" aria-controls="tab-builder" data-tab="builder">2. 노코드 설문 &amp; 구글·네이버폼 사전 게이트 빌더</button>
+    <button type="button" role="tab" id="btn-tab-snippets" aria-selected="false" aria-controls="tab-snippets" data-tab="snippets">3. Qualtrics · LimeSurvey 스니펫</button>
+  </nav>
+
+  <!-- ==================== TAB 1 ==================== -->
+  <section id="tab-inspect" class="tab-panel active" role="tabpanel" aria-labelledby="btn-tab-inspect">
+    <div class="card">
+      <h2>CSV 불러오기 및 자동 매핑</h2>
+      <p class="muted">로컬 CSV 파일만 브라우저 메모리에서 읽습니다. UTF-8(BOM 포함)과 한국어 Excel CP949/EUC-KR 인코딩, Qualtrics 3행 헤더(<code>ImportId</code>)를 자동 감지합니다.</p>
+      <div id="drop-zone" class="drop-zone" tabindex="0">
+        <div><strong>CSV 파일을 여기에 끌어다 놓거나</strong> 아래에서 파일을 선택하세요.</div>
+        <input type="file" id="csv-file" accept=".csv,.txt,text/csv">
+        <div id="csv-meta" class="muted" style="margin-top:8px;">파일이 아직 선택되지 않았습니다.</div>
+      </div>
+
+      <div class="grid-3" style="margin-top:14px;">
+        <div class="field">
+          <label for="sel-outcome">핵심 결과 문항 (Outcome: 선택지·리커트)</label>
+          <select id="sel-outcome"><option value="">(CSV 로드 후 선택)</option></select>
+        </div>
+        <div class="field">
+          <label for="sel-check-col">주의력/인지함정 확인 문항</label>
+          <select id="sel-check-col"><option value="">(사용 안 함)</option></select>
+        </div>
+        <div class="field">
+          <label for="inp-check-ans">확인 문항 정답 / 통과 값 (복수는 | 구분)</label>
+          <input type="text" id="inp-check-ans" placeholder="예: pass 또는 기울어진 사선이다">
+        </div>
+        <div class="field">
+          <label for="inp-check-alt">접근성 대체문항 값 (감사 분리용, 비감점)</label>
+          <input type="text" id="inp-check-alt" placeholder="예: na 또는 대체문항">
+        </div>
+        <div class="field">
+          <label for="sel-pair-a">일관성 쌍 문항 A (또는 consistency 열)</label>
+          <select id="sel-pair-a"><option value="">(사용 안 함)</option></select>
+        </div>
+        <div class="field">
+          <label for="sel-pair-b">일관성 쌍 문항 B (단일 상태열이면 비움)</label>
+          <select id="sel-pair-b"><option value="">(사용 안 함)</option></select>
+        </div>
+        <div class="field">
+          <label for="sel-token-col">SG1 행동로그 토큰 열</label>
+          <select id="sel-token-col"><option value="">(사용 안 함)</option></select>
+        </div>
+        <div class="field">
+          <label for="sel-time-col">타임스탬프 열 (시간대 급증 분석)</label>
+          <select id="sel-time-col"><option value="">(사용 안 함)</option></select>
+        </div>
+        <div class="field">
+          <label for="sel-likert-multi">리커트/매트릭스 직선응답 열 (복수 선택)</label>
+          <select id="sel-likert-multi" multiple></select>
+        </div>
+      </div>
+
+      <div class="check-row">
+        <input type="checkbox" id="chk-reverse">
+        <label for="chk-reverse">일관성 쌍 역채점 적용 (예: 리커트 1↔5점 반전 문항 쌍)</label>
+      </div>
+
+      <details class="explore">
+        <summary>[탐색용 사용자 규칙 — 실증 승격 전 민감도 참고 전용]</summary>
+        <p class="muted" style="margin:6px 0 10px;">연구자가 가설 점검용으로 특정 앵커 값이나 코호트 제외 조건을 임시 적용할 때 사용합니다. 인간 기준선 교정 전에는 본 분석 배제 근거가 아니라 참고 민감도 열로만 표시됩니다.</p>
+        <div class="grid-4">
+          <div class="field">
+            <label for="inp-anchor-col">탐색 앵커 열 이름</label>
+            <input type="text" id="inp-anchor-col" list="sg-col-list" placeholder="열 이름 입력 또는 선택">
+            <datalist id="sg-col-list"></datalist>
+          </div>
+          <div class="field">
+            <label for="inp-anchor-val">탐색 앵커 플래그 값 (쉼표 구분)</label>
+            <input type="text" id="inp-anchor-val" placeholder="예: 함정선택지A, 테스트">
+          </div>
+          <div class="field">
+            <label for="sel-cohort-col">코호트/유입경로 열</label>
+            <select id="sel-cohort-col"><option value="">(사용 안 함)</option></select>
+          </div>
+          <div class="field">
+            <label for="inp-cohort-exclude">탐색 제외 코호트 값 (쉼표 구분)</label>
+            <input type="text" id="inp-cohort-exclude" placeholder="예: preview, bot_test">
+          </div>
+        </div>
+      </details>
+
+      <div class="btn-row">
+        <button type="button" id="run-inspect" class="btn primary" disabled>진단 및 민감도 비교 실행</button>
+        <button type="button" id="dl-annotated-csv" class="btn" disabled>주석 포함 CSV 다운로드 (UTF-8 BOM)</button>
+        <button type="button" id="dl-report-html" class="btn" disabled>인쇄용 A4 요약 HTML 다운로드</button>
+        <span id="inspect-status" class="status-toast"></span>
+      </div>
+    </div>
+
+    <div id="inspect-results" style="display:none;">
+      <div class="card">
+        <h2>신호 분해 요약 (Signal Breakdown)</h2>
+        <div id="signal-cards" class="grid-4"></div>
+        <div id="audit-note" class="notice info" style="margin-top:12px;"></div>
+      </div>
+
+      <div class="card">
+        <h2>시간대별 유입 집중도 (Hourly Surge, 2× 평균 기준)</h2>
+        <div id="surge-summary" class="muted"></div>
+        <div id="surge-chart" class="chart-wrap"></div>
+      </div>
+
+      <div class="card">
+        <h2>3단계 민감도 비교표 (전체 완료 vs 검토 1+ 제외 vs 고위험 2+ 제외)</h2>
+        <div id="sensitivity-badges" style="margin-bottom:8px;"></div>
+        <div id="sensitivity-table-wrap"></div>
+      </div>
+
+      <div class="card">
+        <h2>인간 오탐률(FPR) 정밀도 경고 · 자동 배제 금지 근거</h2>
+        <div class="notice warn">
+          <strong>자동 탈락 금지 원칙:</strong> 실제 설문의 저오염(1~5%) 구간에서는 정상 인간 응답자의 우연 오탐(<code>2.4%</code> Zhang 2026 / <code>4.1%</code> Affonso 2026 / <code>7.2%</code> n=40 무오탐 단측 95% 상한) 때문에 검토 플래그가 켜진 응답의 상당수가 정상 시민일 수 있습니다. 모든 지표는 <strong>민감도 비교 보고용</strong>으로만 사용하세요.
+        </div>
+        <div id="fpr-table-wrap"></div>
+      </div>
+
+      <div class="card">
+        <h2>논문 · 보고서 방법론 문단 (복사 가능)</h2>
+        <textarea id="thesis-paragraph" class="code-box" style="min-height:130px;font-family:inherit;" readonly></textarea>
+        <div class="btn-row">
+          <button type="button" id="copy-thesis" class="btn small">문단 복사</button>
+          <span id="copy-thesis-msg" class="status-toast"></span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== TAB 2 ==================== -->
+  <section id="tab-builder" class="tab-panel" role="tabpanel" aria-labelledby="btn-tab-builder">
+    <div class="card">
+      <h2>노코드 강화 설문 &amp; 구글·네이버폼 사전 게이트 빌더</h2>
+      <p class="muted">외부 서버 없이 작동하는 독립형 HTML 설문지(행동로그 + 캔버스 인지함정 + 접근성 대체스위치) 또는 구글폼·네이버폼 앞단에 붙이는 <strong>30초 사전 게이트 HTML</strong>을 즉시 생성합니다.</p>
+      <div class="grid-2" style="margin-top:10px;">
+        <div class="field">
+          <label for="inp-survey-title">설문 제목</label>
+          <input type="text" id="inp-survey-title" value="공공 서비스 이용 만족도 및 정책 선호 조사">
+        </div>
+        <div class="field">
+          <label for="inp-prefill-url">사전 게이트 연결 URL (구글폼 사전입력 링크 등, <code>{{SG_TOKEN}}</code> 치환 또는 자동 파라미터 추가)</label>
+          <input type="url" id="inp-prefill-url" placeholder="https://docs.google.com/forms/d/e/EXAMPLE/viewform?usp=pp_url&amp;entry.123456={{SG_TOKEN}}">
+        </div>
+      </div>
+
+      <div class="btn-row">
+        <button type="button" id="load-preset" class="btn">표준 정책설문 프리셋 불러오기</button>
+        <button type="button" id="add-question" class="btn">+ 문항 추가</button>
+        <button type="button" id="dl-standalone-html" class="btn primary">강화형 독립 설문 HTML 다운로드</button>
+        <button type="button" id="dl-pregate-html" class="btn primary">30초 사전 게이트 HTML 다운로드</button>
+        <span id="builder-status" class="status-toast"></span>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>문항 구성표</h2>
+      <p class="muted">단독 HTML 설문은 아래 문항에 더해 캔버스 기반 인지함정(및 접근성 텍스트 대체 문항)을 내장하며, 완료 시 CSV 다운로드(UTF-8 BOM)와 <code>SG1</code> 토큰을 함께 제공합니다.</p>
+      <div style="overflow-x:auto;">
+        <table class="q-table">
+          <thead>
+            <tr>
+              <th style="width:48px;">#</th>
+              <th style="width:140px;">유형</th>
+              <th>질문 문구</th>
+              <th>선택지 (쉼표 , 로 구분)</th>
+              <th style="width:165px;">정답 / 비고</th>
+              <th style="width:110px;">순서·삭제</th>
+            </tr>
+          </thead>
+          <tbody id="question-tbody"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== TAB 3 ==================== -->
+  <section id="tab-snippets" class="tab-panel" role="tabpanel" aria-labelledby="btn-tab-snippets">
+    <div class="card">
+      <h2>Qualtrics · LimeSurvey 클라이언트 행동로그(SG1) 스니펫</h2>
+      <p class="muted">기존 설문 플랫폼에 외부 라이브러리나 서버 호출 없이 <code>SG1</code> 압축 토큰(경과시간·최소화면시간·화면CV·포인터이동·환경/행동 플래그 + CRC-16/CCITT-FALSE)을 심습니다.</p>
+      <div class="grid-2" style="max-width:480px;">
+        <div class="field">
+          <label for="inp-prefix">변수 접두사 (Prefix, 기본 <code>sg_</code>)</label>
+          <input type="text" id="inp-prefix" value="sg_" placeholder="sg_">
+        </div>
+      </div>
+    </div>
+
+    <div class="grid-2">
+      <div class="card">
+        <h2>Qualtrics (Look &amp; Feel → Header)</h2>
+        <ol class="muted" style="padding-left:18px;margin:6px 0 10px;">
+          <li>Survey Flow 최상단에 Embedded Data 필드 <code class="mono" id="q-field-name">sg_token</code>을 추가합니다.</li>
+          <li>Look &amp; Feel → General → Header (Source 보기)에 <code>&lt;script&gt;...&lt;/script&gt;</code>로 붙여넣습니다.</li>
+          <li>페이지 전환 시 <code>sessionStorage</code> 임시 배열을 갱신하며 최종 <code>SG1</code> 토큰을 기록합니다.</li>
+        </ol>
+        <textarea id="code-qualtrics" class="code-box" readonly></textarea>
+        <div class="btn-row">
+          <button type="button" id="copy-qualtrics" class="btn small primary">Qualtrics 스니펫 복사</button>
+          <span id="copy-q-msg" class="status-toast"></span>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>LimeSurvey (숨김 단답형 문항)</h2>
+        <ol class="muted" style="padding-left:18px;margin:6px 0 10px;">
+          <li>설문에 숨김(Hidden) Short Free Text 문항(코드: <code class="mono" id="ls-field-name">sg_token</code>)을 추가합니다.</li>
+          <li>테마 <code>custom.js</code> 또는 문항 소스의 <code>&lt;script&gt;</code>에 아래 코드를 붙여넣습니다.</li>
+          <li>제출 시 <code>SG1</code> 토큰을 숨김 입력란에 자동 기록합니다.</li>
+        </ol>
+        <textarea id="code-limesurvey" class="code-box" readonly></textarea>
+        <div class="btn-row">
+          <button type="button" id="copy-limesurvey" class="btn small primary">LimeSurvey 스니펫 복사</button>
+          <span id="copy-ls-msg" class="status-toast"></span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <footer class="app-foot">
+    © 2026 Potcream (SurveyGuard-KR) · Zero External Requests · Zero PII · Academic & Non-Commercial Research Only (No Commercial Use / No Redistribution)
+  </footer>
+</div>
+
+<script>
+(function () {
+  'use strict';
+
+  /* -------------------- 1. Exact CRC-16/CCITT-FALSE & SG1 Codec -------------------- */
+  function crc16CcittFalse(str) {
+    var crc = 0xffff;
+    for (var i = 0; i < str.length; i++) {
+      crc ^= (str.charCodeAt(i) & 0xff) << 8;
+      for (var b = 0; b < 8; b++) {
+        crc = (crc & 0x8000) ? ((crc << 1) ^ 0x1021) : (crc << 1);
+        crc &= 0xffff;
+      }
+    }
+    return crc.toString(16).padStart(4, '0');
+  }
+
+  function encodeSg1(params) {
+    var elapsedDs = Math.min(36000, Math.max(0, Math.round((params.elapsedMs || 0) / 100)));
+    var minCs = Math.min(60000, Math.max(0, Math.round((params.minScreenMs || 0) / 10)));
+    var cvBp = Math.min(999, Math.max(0, Math.round((params.cvScreen || 0) * 100)));
+    var ptrBucket = Math.min(999, Math.max(0, Math.round(params.pointerMoves || 0)));
+
+    var flags = 0;
+    if (params.webdriver) flags |= 0x01;
+    if (params.uaHeadless) flags |= 0x02;
+    if (params.deviceMismatch) flags |= 0x04;
+    if (params.zeroCoordClick) flags |= 0x08;
+    if (params.pasteDetected) flags |= 0x10;
+    if (params.usedAccessibilitySwitch) flags |= 0x20;
+    if (params.gateCheckFail) flags |= 0x40;
+
+    var flagsHex = (flags & 0x7f).toString(16).padStart(2, '0');
+    var payload = 'SG1.' + elapsedDs + '.' + minCs + '.' + cvBp + '.' + ptrBucket + '.' + flagsHex;
+    var crcHex = crc16CcittFalse(payload);
+    return payload + '.' + crcHex;
+  }
+
+  function decodeSg1(raw) {
+    var txt = String(raw || '').trim();
+    if (!txt) return { status: 'none' };
+    var parts = txt.split('.');
+    if (parts.length !== 7 || parts[0] !== 'SG1') return { status: 'invalid', raw: txt };
+    if (!/^\d+$/.test(parts[1]) || !/^\d+$/.test(parts[2]) || !/^\d+$/.test(parts[3]) ||
+        !/^\d+$/.test(parts[4]) || !/^[0-9a-fA-F]{2}$/.test(parts[5]) || !/^[0-9a-fA-F]{4}$/.test(parts[6])) {
+      return { status: 'invalid', raw: txt };
+    }
+    var payload = parts.slice(0, 6).join('.');
+    var expectedCrc = crc16CcittFalse(payload);
+    if (expectedCrc !== parts[6].toLowerCase()) {
+      return { status: 'invalid', raw: txt };
+    }
+    var elapsedDs = parseInt(parts[1], 10);
+    var minCs = parseInt(parts[2], 10);
+    var cvBp = parseInt(parts[3], 10);
+    var ptrBucket = parseInt(parts[4], 10);
+    var flags = parseInt(parts[5], 16);
+    return {
+      status: 'valid',
+      elapsedMs: elapsedDs * 100,
+      minScreenMs: minCs * 10,
+      cvScreen: cvBp / 100,
+      pointerMoves: ptrBucket,
+      flags: flags,
+      webdriver: (flags & 0x01) !== 0,
+      uaHeadless: (flags & 0x02) !== 0,
+      deviceMismatch: (flags & 0x04) !== 0,
+      zeroCoordClick: (flags & 0x08) !== 0,
+      pasteDetected: (flags & 0x10) !== 0,
+      usedAccessibilitySwitch: (flags & 0x20) !== 0,
+      gateCheckFail: (flags & 0x40) !== 0
+    };
+  }
+
+  /* -------------------- 2. Helpers: Escaping, Downloads, Clipboard -------------------- */
+  function escHtml(s) {
+    return String(s == null ? '' : s)
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#39;');
+  }
+
+  function csvCell(v) {
+    var s = String(v == null ? '' : v);
+    if (/[",\r\n]/.test(s)) {
+      return '"' + s.replace(/"/g, '""') + '"';
+    }
+    return s;
+  }
+
+  function triggerDownload(content, mime, filename) {
+    var blob = new Blob([content], { type: mime });
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement('a');
+    a.href = url;
+    a.download = filename;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    setTimeout(function () { URL.revokeObjectURL(url); }, 30000);
+  }
+
+  function copyText(text, msgEl) {
+    function done(ok) {
+      if (!msgEl) return;
+      msgEl.textContent = ok ? '복사되었습니다.' : '복사 권한이 없어 직접 선택해 주세요.';
+      setTimeout(function () { msgEl.textContent = ''; }, 2500);
+    }
+    if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+      navigator.clipboard.writeText(text).then(function () { done(true); }, function () { done(false); });
+    } else {
+      done(false);
+    }
+  }
+
+  /* -------------------- 3. Tab Switching -------------------- */
+  var tabBtns = document.querySelectorAll('nav.tabs button[data-tab]');
+  var tabPanels = document.querySelectorAll('.tab-panel');
+  tabBtns.forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      var target = btn.getAttribute('data-tab');
+      tabBtns.forEach(function (b) {
+        b.setAttribute('aria-selected', b === btn ? 'true' : 'false');
+      });
+      tabPanels.forEach(function (p) {
+        p.classList.toggle('active', p.id === 'tab-' + target);
+      });
+    });
+  });
+
+  /* -------------------- 4. RFC-4180 CSV & Encoding Decoder -------------------- */
+  function decodeBytes(arrayBuffer) {
+    var bytes = new Uint8Array(arrayBuffer);
+    var encoding = 'UTF-8';
+    var text = '';
+    try {
+      text = new TextDecoder('utf-8', { fatal: true }).decode(bytes);
+    } catch (_) {
+      encoding = 'EUC-KR / CP949';
+      text = new TextDecoder('euc-kr').decode(bytes);
+    }
+    if (text.charCodeAt(0) === 0xfeff) {
+      text = text.slice(1);
+    }
+    return { text: text, encoding: encoding };
+  }
+
+  function parseCsvRfc4180(text) {
+    var rows = [];
+    var row = [];
+    var field = '';
+    var inQuotes = false;
+    for (var i = 0; i < text.length; i++) {
+      var ch = text[i];
+      if (inQuotes) {
+        if (ch === '"') {
+          if (i + 1 < text.length && text[i + 1] === '"') {
+            field += '"';
+            i++;
+          } else {
+            inQuotes = false;
+          }
+        } else {
+          field += ch;
+        }
+      } else {
+        if (ch === '"') {
+          inQuotes = true;
+        } else if (ch === ',') {
+          row.push(field);
+          field = '';
+        } else if (ch === '\r') {
+          if (i + 1 < text.length && text[i + 1] === '\n') i++;
+          row.push(field);
+          rows.push(row);
+          row = [];
+          field = '';
+        } else if (ch === '\n') {
+          row.push(field);
+          rows.push(row);
+          row = [];
+          field = '';
+        } else {
+          field += ch;
+        }
+      }
+    }
+    if (field.length > 0 || row.length > 0) {
+      row.push(field);
+      rows.push(row);
+    }
+    while (rows.length > 0 && rows[rows.length - 1].length === 1 && rows[rows.length - 1][0] === '') {
+      rows.pop();
+    }
+    return rows;
+  }
+
+  function detectQualtrics3Row(rawRows) {
+    if (rawRows.length < 3) return false;
+    var r2 = rawRows[2];
+    var hits = 0;
+    for (var i = 0; i < r2.length; i++) {
+      var cell = (r2[i] || '').trim();
+      if (cell.indexOf('"ImportId"') !== -1 || cell.indexOf('ImportId') !== -1) {
+        try {
+          var obj = JSON.parse(cell);
+          if (obj && typeof obj === 'object' && 'ImportId' in obj) hits++;
+        } catch (_) {
+          if (cell.indexOf('{"ImportId":') === 0) hits++;
+        }
+      }
+    }
+    return hits >= 1;
+  }
+
+  function parseTable(rawRows) {
+    if (!rawRows || rawRows.length < 2) {
+      return { headers: [], labels: {}, dataRows: [], isQualtrics: false };
+    }
+    var isQ = detectQualtrics3Row(rawRows);
+    var headers = rawRows[0].map(function (h, idx) {
+      var clean = String(h || '').trim();
+      return clean || ('col_' + (idx + 1));
+    });
+    // Ensure unique header names
+    var seen = {};
+    headers = headers.map(function (h) {
+      if (!seen[h]) { seen[h] = 1; return h; }
+      seen[h] += 1;
+      return h + '_' + seen[h];
+    });
+    var labels = {};
+    if (isQ) {
+      for (var i = 0; i < headers.length; i++) {
+        labels[headers[i]] = String(rawRows[1][i] || '').trim();
+      }
+    }
+    var startIdx = isQ ? 3 : 1;
+    var dataRows = [];
+    for (var r = startIdx; r < rawRows.length; r++) {
+      var arr = rawRows[r];
+      if (arr.length === 1 && arr[0].trim() === '') continue;
+      var obj = {};
+      for (var c = 0; c < headers.length; c++) {
+        obj[headers[c]] = c < arr.length ? String(arr[c] || '') : '';
+      }
+      dataRows.push(obj);
+    }
+    return { headers: headers, labels: labels, dataRows: dataRows, isQualtrics: isQ };
+  }
+
+  /* -------------------- 5. Likert, Timestamps & Heuristic Auto-Detection -------------------- */
+  var KOREAN_LIKERT_MAP = {
+    '전혀그렇지않다': 1, '전혀그렇지않음': 1, '전혀동의하지않는다': 1, '전혀동의하지않음': 1,
+    '매우불만족': 1, '전혀만족하지않음': 1, '매우낮음': 1, '전혀없다': 1, '매우아니다': 1,
+    '그렇지않다': 2, '그렇지않음': 2, '동의하지않는다': 2, '동의하지않음': 2,
+    '불만족': 2, '대체로그렇지않다': 2, '낮음': 2, '드물다': 2, '아니다': 2,
+    '보통이다': 3, '보통': 3, '중립': 3, '그저그렇다': 3,
+    '그렇다': 4, '동의한다': 4, '동의함': 4, '만족': 4, '대체로그렇다': 4, '높음': 4, '자주': 4,
+    '매우그렇다': 5, '매우동의한다': 5, '매우동의함': 5, '전적으로동의함': 5,
+    '매우만족': 5, '매우높음': 5, '항상': 5, '매우만족함': 5
+  };
+
+  function parseLikertScore(val) {
+    var raw = String(val == null ? '' : val).trim();
+    if (!raw) return null;
+    if (/^-?\d+(\.\d+)?$/.test(raw)) {
+      var n = Number(raw);
+      return isFinite(n) ? n : null;
+    }
+    var mLead = raw.match(/^([1-9])\s*(?:점|\(|$|\.)/);
+    if (mLead) return Number(mLead[1]);
+    var norm = raw.replace(/\s+/g, '').replace(/[·.,!?()]/g, '');
+    if (Object.prototype.hasOwnProperty.call(KOREAN_LIKERT_MAP, norm)) {
+      return KOREAN_LIKERT_MAP[norm];
+    }
+    return null;
+  }
+
+  function isColumnLikert(rows, col) {
+    if (!col || rows.length === 0) return { isLikert: false, scaleMin: 1, scaleMax: 5 };
+    var nonEmpty = 0;
+    var numeric = 0;
+    var minV = Infinity;
+    var maxV = -Infinity;
+    for (var i = 0; i < rows.length; i++) {
+      var v = String(rows[i][col] || '').trim();
+      if (!v) continue;
+      nonEmpty++;
+      var s = parseLikertScore(v);
+      if (s !== null) {
+        numeric++;
+        if (s < minV) minV = s;
+        if (s > maxV) maxV = s;
+      }
+    }
+    if (nonEmpty === 0) return { isLikert: false, scaleMin: 1, scaleMax: 5 };
+    var ratio = numeric / nonEmpty;
+    var sMin = minV >= 1 ? 1 : minV;
+    var sMax = maxV <= 5 ? 5 : (maxV <= 7 ? 7 : maxV);
+    return { isLikert: ratio >= 0.65, scaleMin: sMin, scaleMax: sMax };
+  }
+
+  function parseTimestampInfo(val) {
+    var s = String(val == null ? '' : val).trim();
+    if (!s) return null;
+    // Korean Google Forms: 2026. 10. 10. 오후 6:08:00 or 오전 11:05:00
+    var mKr = s.match(/^(\d{4})[.\-/]\s*(\d{1,2})[.\-/]\s*(\d{1,2})\.?\s*(오전|오후)?\s*(\d{1,2}):(\d{2})(?::(\d{2}))?/);
+    if (mKr) {
+      var y = parseInt(mKr[1], 10);
+      var mo = parseInt(mKr[2], 10) - 1;
+      var d = parseInt(mKr[3], 10);
+      var ap = mKr[4];
+      var hh = parseInt(mKr[5], 10);
+      var mm = parseInt(mKr[6], 10);
+      var ss = mKr[7] ? parseInt(mKr[7], 10) : 0;
+      if (ap === '오후' && hh < 12) hh += 12;
+      if (ap === '오전' && hh === 12) hh = 0;
+      var dtLocal = new Date(y, mo, d, hh, mm, ss);
+      if (!isNaN(dtLocal.getTime())) {
+        return { ms: dtLocal.getTime(), hour: hh };
+      }
+    }
+    // ISO with explicit +09:00 or Z or naive YYYY-MM-DD HH:MM:SS
+    var mNaive = s.match(/^(\d{4})-(\d{2})-(\d{2})[T ](\d{2}):(\d{2})(?::(\d{2}))?(?:\.\d+)?([Zz]|[+-]\d{2}:?\d{2})?$/);
+    if (mNaive) {
+      var dt = Date.parse(s.replace(' ', 'T'));
+      if (!isNaN(dt)) {
+        var tz = mNaive[7];
+        var hr;
+        if (tz && (tz.toUpperCase() === 'Z' || tz.indexOf('+') === 0 || tz.indexOf('-') === 0)) {
+          // Convert to KST (+09:00) hour for consistent SurveyGuard-KR cohort analysis
+          var kstDate = new Date(dt + 9 * 3600 * 1000);
+          hr = kstDate.getUTCHours();
+        } else {
+          hr = parseInt(mNaive[4], 10);
+        }
+        return { ms: dt, hour: hr };
+      }
+    }
+    var fallback = Date.parse(s);
+    if (!isNaN(fallback)) {
+      return { ms: fallback, hour: new Date(fallback).getHours() };
+    }
+    return null;
+  }
+
+  function normOptionValue(v) {
+    var s = String(v == null ? '' : v).trim();
+    if (!s) return '';
+    var m = s.match(/^([A-Za-z])\s*[·.:)\-]/);
+    if (m) return m[1].toUpperCase();
+    return s.toLowerCase().replace(/\s+/g, ' ');
+  }
+
+  /* -------------------- 6. Tab 1 State & Auto-Detection -------------------- */
+  var currentDataset = null;
+  var lastAnalysis = null;
+
+  var csvFileEl = document.getElementById('csv-file');
+  var dropZoneEl = document.getElementById('drop-zone');
+  var csvMetaEl = document.getElementById('csv-meta');
+  var selOutcome = document.getElementById('sel-outcome');
+  var selCheckCol = document.getElementById('sel-check-col');
+  var inpCheckAns = document.getElementById('inp-check-ans');
+  var inpCheckAlt = document.getElementById('inp-check-alt');
+  var selPairA = document.getElementById('sel-pair-a');
+  var selPairB = document.getElementById('sel-pair-b');
+  var chkReverse = document.getElementById('chk-reverse');
+  var selTokenCol = document.getElementById('sel-token-col');
+  var selTimeCol = document.getElementById('sel-time-col');
+  var selLikertMulti = document.getElementById('sel-likert-multi');
+  var inpAnchorCol = document.getElementById('inp-anchor-col');
+  var inpAnchorVal = document.getElementById('inp-anchor-val');
+  var selCohortCol = document.getElementById('sel-cohort-col');
+  var inpCohortExclude = document.getElementById('inp-cohort-exclude');
+  var colDatalist = document.getElementById('sg-col-list');
+  var btnRunInspect = document.getElementById('run-inspect');
+  var btnDlCsv = document.getElementById('dl-annotated-csv');
+  var btnDlReport = document.getElementById('dl-report-html');
+  var inspectStatusEl = document.getElementById('inspect-status');
+
+  function populateSelect(selectEl, headers, labels, allowBlankLabel) {
+    selectEl.innerHTML = '';
+    if (allowBlankLabel !== null) {
+      var opt0 = document.createElement('option');
+      opt0.value = '';
+      opt0.textContent = allowBlankLabel;
+      selectEl.appendChild(opt0);
+    }
+    for (var i = 0; i < headers.length; i++) {
+      var h = headers[i];
+      var opt = document.createElement('option');
+      opt.value = h;
+      var lbl = labels[h];
+      opt.textContent = lbl && lbl !== h ? (h + ' — ' + lbl.slice(0, 38)) : h;
+      selectEl.appendChild(opt);
+    }
+  }
+
+  function findHeader(headers, patterns) {
+    for (var p = 0; p < patterns.length; p++) {
+      var rx = patterns[p];
+      for (var i = 0; i < headers.length; i++) {
+        if (rx.test(headers[i])) return headers[i];
+      }
+    }
+    return '';
+  }
+
+  function autoDetectMappings(ds) {
+    var headers = ds.headers;
+    var rows = ds.dataRows;
+
+    populateSelect(selOutcome, headers, ds.labels, '(결과 문항 선택)');
+    populateSelect(selCheckCol, headers, ds.labels, '(사용 안 함)');
+    populateSelect(selPairA, headers, ds.labels, '(사용 안 함)');
+    populateSelect(selPairB, headers, ds.labels, '(사용 안 함)');
+    populateSelect(selTokenCol, headers, ds.labels, '(사용 안 함)');
+    populateSelect(selTimeCol, headers, ds.labels, '(사용 안 함)');
+    populateSelect(selCohortCol, headers, ds.labels, '(사용 안 함)');
+    populateSelect(selLikertMulti, headers, ds.labels, null);
+
+    colDatalist.innerHTML = '';
+    headers.forEach(function (h) {
+      var o = document.createElement('option');
+      o.value = h;
+      colDatalist.appendChild(o);
+    });
+
+    // Outcome
+    var outcomeGuess = findHeader(headers, [/^choice$/i, /^outcome$/i, /선호|만족|결과|의향|choice|vote/i]);
+    if (!outcomeGuess) {
+      for (var i = 0; i < headers.length; i++) {
+        if (!/^(id|variant|started|finished|timestamp|time|date|sg_|token|response)/i.test(headers[i])) {
+          outcomeGuess = headers[i];
+          break;
+        }
+      }
+    }
+    selOutcome.value = outcomeGuess;
+
+    // Check col
+    var checkGuess = findHeader(headers, [/^check_status$/i, /check|trap|attention|확인|함정/i]);
+    selCheckCol.value = checkGuess;
+    if (checkGuess) {
+      var hasPass = rows.some(function (r) { return String(r[checkGuess] || '').trim().toLowerCase() === 'pass'; });
+      if (hasPass) {
+        inpCheckAns.value = 'pass';
+        inpCheckAlt.value = 'na';
+      } else {
+        inpCheckAns.value = '';
+        inpCheckAlt.value = 'na';
+      }
+    } else {
+      inpCheckAns.value = '';
+      inpCheckAlt.value = '';
+    }
+
+    // Consistency pair
+    var consCol = findHeader(headers, [/^consistency$/i, /일관성/i]);
+    if (consCol) {
+      selPairA.value = consCol;
+      selPairB.value = '';
+    } else {
+      var pairA = findHeader(headers, [/pair_a|q7|우선|선호1/i]);
+      var pairB = findHeader(headers, [/pair_b|q11|재확인|선호2/i]);
+      selPairA.value = pairA;
+      selPairB.value = pairB && pairB !== pairA ? pairB : '';
+    }
+
+    // Token col
+    var tokenGuess = findHeader(headers, [/sg_token|token|paradata_token|sg1/i]);
+    if (!tokenGuess) {
+      for (var t = 0; t < headers.length; t++) {
+        var h = headers[t];
+        for (var r = 0; r < Math.min(rows.length, 20); r++) {
+          if (/^SG1\./.test(String(rows[r][h] || '').trim())) {
+            tokenGuess = h;
+            break;
+          }
+        }
+        if (tokenGuess) break;
+      }
+    }
+    selTokenCol.value = tokenGuess;
+
+    // Timestamp col
+    var timeGuess = findHeader(headers, [/^started_at$/i, /^StartDate$/i, /타임스탬프|timestamp|응답일시|start/i]);
+    selTimeCol.value = timeGuess;
+
+    // Cohort col
+    var cohortGuess = findHeader(headers, [/^cohort$/i, /^channel$/i, /^replay_mode$/i, /채널|유입|집단/i]);
+    selCohortCol.value = cohortGuess;
+
+    // Likert matrix multi-select (select >= 4 Likert columns excluding metadata/outcome)
+    var likertCols = [];
+    for (var k = 0; k < headers.length; k++) {
+      var hk = headers[k];
+      if (/^(id|variant|choice|check_status|consistency|started_at|finished_at|elapsed_ms|min_screen_ms|cv_screen_ms|pointer_moves|zero_coord_clicks|paste_count|webdriver|ua_headless|device_mismatch|used_switch|sg_)/i.test(hk)) {
+        continue;
+      }
+      if (isColumnLikert(rows, hk).isLikert) {
+        likertCols.push(hk);
+      }
+    }
+    if (likertCols.length >= 4) {
+      Array.prototype.forEach.call(selLikertMulti.options, function (opt) {
+        opt.selected = likertCols.indexOf(opt.value) !== -1;
+      });
+    }
+  }
+
+  function handleCsvFile(file) {
+    if (!file) return;
+    var reader = new FileReader();
+    reader.onload = function (ev) {
+      var decoded = decodeBytes(ev.target.result);
+      var rawRows = parseCsvRfc4180(decoded.text);
+      var parsed = parseTable(rawRows);
+      if (parsed.headers.length === 0 || parsed.dataRows.length === 0) {
+        csvMetaEl.innerHTML = '<span class="badge danger">유효한 CSV 데이터 행을 찾지 못했습니다.</span>';
+        btnRunInspect.disabled = true;
+        return;
+      }
+      currentDataset = {
+        filename: file.name,
+        encoding: decoded.encoding,
+        headers: parsed.headers,
+        labels: parsed.labels,
+        dataRows: parsed.dataRows,
+        isQualtrics: parsed.isQualtrics
+      };
+      var qBadge = parsed.isQualtrics ? ' · <span class="badge info">Qualtrics 3행 헤더 자동 감지됨</span>' : '';
+      csvMetaEl.innerHTML = '<strong>' + escHtml(file.name) + '</strong> · ' +
+        parsed.dataRows.length + '행 × ' + parsed.headers.length + '열 · 인코딩: <span class="badge ok">' +
+        escHtml(decoded.encoding) + '</span>' + qBadge;
+      autoDetectMappings(currentDataset);
+      btnRunInspect.disabled = false;
+      btnDlCsv.disabled = true;
+      btnDlReport.disabled = true;
+      inspectStatusEl.textContent = '매핑을 확인한 뒤 진단을 실행하세요.';
+    };
+    reader.readAsArrayBuffer(file);
+  }
+
+  csvFileEl.addEventListener('change', function () {
+    if (csvFileEl.files && csvFileEl.files[0]) handleCsvFile(csvFileEl.files[0]);
+  });
+  dropZoneEl.addEventListener('dragover', function (e) {
+    e.preventDefault();
+    dropZoneEl.classList.add('dragover');
+  });
+  dropZoneEl.addEventListener('dragleave', function () {
+    dropZoneEl.classList.remove('dragover');
+  });
+  dropZoneEl.addEventListener('drop', function (e) {
+    e.preventDefault();
+    dropZoneEl.classList.remove('dragover');
+    if (e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0]) {
+      handleCsvFile(e.dataTransfer.files[0]);
+    }
+  });
+
+  /* -------------------- 7. Diagnostic Engine & Sensitivity Table -------------------- */
+  function computeLongstringArr(values) {
+    var best = 0;
+    var cur = 0;
+    var prev = null;
+    for (var i = 0; i < values.length; i++) {
+      var v = String(values[i] == null ? '' : values[i]).trim();
+      if (!v) {
+        cur = 0;
+        prev = null;
+      } else if (v === prev) {
+        cur++;
+      } else {
+        prev = v;
+        cur = 1;
+      }
+      if (cur > best) best = cur;
+    }
+    return best;
+  }
+
+  function runInspection() {
+    if (!currentDataset) return;
+    var rows = currentDataset.dataRows;
+    var headers = currentDataset.headers;
+    var outcomeCol = selOutcome.value;
+    var checkCol = selCheckCol.value;
+    var checkAnsRaw = inpCheckAns.value.trim();
+    var checkAltRaw = inpCheckAlt.value.trim();
+    var pairA = selPairA.value;
+    var pairB = selPairB.value;
+    var reversePair = chkReverse.checked;
+    var tokenCol = selTokenCol.value;
+    var timeCol = selTimeCol.value;
+    var likertCols = Array.prototype.slice.call(selLikertMulti.selectedOptions).map(function (o) { return o.value; });
+
+    var anchorCol = inpAnchorCol.value.trim();
+    var anchorVals = inpAnchorVal.value.split(',').map(function (s) { return s.trim().toLowerCase(); }).filter(Boolean);
+    var cohortCol = selCohortCol.value;
+    var cohortExcl = inpCohortExclude.value.split(',').map(function (s) { return s.trim().toLowerCase(); }).filter(Boolean);
+
+    var endCol = findHeader(headers, [/^finished_at$/i, /^EndDate$/i, /완료일시/i]);
+    if (endCol === timeCol) endCol = '';
+
+    var hasResponseJson = headers.indexOf('response') !== -1;
+
+    // 1. Hourly counts for surge
+    var hourCounts = new Array(24).fill(0);
+    var timedTotal = 0;
+    var rowTimes = rows.map(function (r) {
+      var info = timeCol ? parseTimestampInfo(r[timeCol]) : null;
+      if (info && info.hour >= 0 && info.hour <= 23) {
+        hourCounts[info.hour]++;
+        timedTotal++;
+      }
+      return info;
+    });
+    var surgeThreshold = timedTotal > 0 ? (timedTotal / 24.0) * 2.0 : Infinity;
+    var surgedHours = {};
+    var surgedHourList = [];
+    for (var h = 0; h < 24; h++) {
+      if (hourCounts[h] > surgeThreshold) {
+        surgedHours[h] = true;
+        surgedHourList.push(h);
+      }
+    }
+
+    // Check scale info for pairA/pairB if reverse checked
+    var pairScale = pairA && pairB ? isColumnLikert(rows, pairA) : { isLikert: false, scaleMin: 1, scaleMax: 5 };
+
+    var expectedAnswers = checkAnsRaw ? checkAnsRaw.split('|').map(function (s) { return normOptionValue(s); }).filter(Boolean) : [];
+    var altValues = checkAltRaw ? checkAltRaw.split('|').map(function (s) { return normOptionValue(s); }).filter(Boolean) : ['na'];
+
+    var annotated = [];
+    var counts = {
+      total: rows.length,
+      complete: 0,
+      incomplete: 0,
+      clean: 0,
+      watch: 0,
+      highRisk: 0,
+      sigCheck: 0,
+      sigConsistency: 0,
+      sigStraightline: 0,
+      sigSurge: 0,
+      sigParadata: 0,
+      sigCustom: 0,
+      sigSwitchAudit: 0,
+      sg1Valid: 0,
+      sg1Invalid: 0
+    };
+
+    for (var i = 0; i < rows.length; i++) {
+      var r = rows[i];
+      var outVal = outcomeCol ? String(r[outcomeCol] || '').trim() : '';
+      var isComplete = outcomeCol ? Boolean(outVal) : true;
+      if (timeCol && endCol && isComplete) {
+        // Follow SurveyGuard-KR convention if both started_at & finished_at exist
+        var stStr = String(r[timeCol] || '').trim();
+        var enStr = String(r[endCol] || '').trim();
+        if (stStr && !enStr) isComplete = false;
+      }
+
+      // SG1 decode
+      var sg1Raw = tokenCol ? String(r[tokenCol] || '').trim() : '';
+      var sg1 = decodeSg1(sg1Raw);
+      if (sg1.status === 'valid') counts.sg1Valid++;
+      if (sg1.status === 'invalid') counts.sg1Invalid++;
+
+      // Elapsed sec
+      var elapsedSec = '';
+      if (sg1.status === 'valid') {
+        elapsedSec = Number((sg1.elapsedMs / 1000).toFixed(2));
+      } else if (r.elapsed_ms != null && String(r.elapsed_ms).trim() !== '' && isFinite(Number(r.elapsed_ms))) {
+        elapsedSec = Number((Number(r.elapsed_ms) / 1000).toFixed(2));
+      } else if (rowTimes[i] && endCol) {
+        var endInfo = parseTimestampInfo(r[endCol]);
+        if (endInfo) {
+          elapsedSec = Number(((endInfo.ms - rowTimes[i].ms) / 1000).toFixed(2));
+        }
+      }
+
+      // Accessibility switch audit (separate from penalty)
+      var checkRaw = checkCol ? String(r[checkCol] || '').trim() : '';
+      var checkNorm = normOptionValue(checkRaw);
+      var usedSwitchCsv = String(r.used_switch || '').trim() === '1';
+      var isAltAudit = (checkCol && altValues.indexOf(checkNorm) !== -1) ||
+        (sg1.status === 'valid' && sg1.usedAccessibilitySwitch) || usedSwitchCsv;
+      var sigSwitchAudit = isAltAudit ? 1 : 0;
+
+      // Signal 1: Check fail
+      var sigCheck = 0;
+      if (isComplete && checkCol && !isAltAudit) {
+        if (expectedAnswers.length > 0) {
+          if (expectedAnswers.indexOf('pass') !== -1 && checkNorm === 'fail') {
+            sigCheck = 1;
+          } else if (expectedAnswers.indexOf('pass') === -1 && checkRaw !== '' &&
+                     expectedAnswers.indexOf(checkNorm) === -1 &&
+                     checkNorm !== 'unsure' && checkNorm !== 'missing' &&
+                     checkRaw !== '잘 모르겠음' && checkRaw !== '응답 건너뛰기') {
+            sigCheck = 1;
+          }
+        } else if (checkNorm === 'fail') {
+          sigCheck = 1;
+        }
+      }
+      if (isComplete && sg1.status === 'valid' && sg1.gateCheckFail && !isAltAudit) {
+        sigCheck = 1;
+      }
+
+      // Signal 2: Consistency conflict
+      var sigConsistency = 0;
+      if (isComplete && pairA) {
+        var valA = String(r[pairA] || '').trim();
+        if (!pairB) {
+          if (valA.toLowerCase() === 'conflict') sigConsistency = 1;
+        } else {
+          var valB = String(r[pairB] || '').trim();
+          if (valA && valB) {
+            var nA = parseLikertScore(valA);
+            var nB = parseLikertScore(valB);
+            if (nA !== null && nB !== null && pairScale.isLikert) {
+              if (reversePair) {
+                if (Math.abs((nA + nB) - (pairScale.scaleMin + pairScale.scaleMax)) >= 2) {
+                  sigConsistency = 1;
+                }
+              } else {
+                if (Math.abs(nA - nB) >= 2) sigConsistency = 1;
+              }
+            } else {
+              var cA = normOptionValue(valA);
+              var cB = normOptionValue(valB);
+              if (cA && cB && cA.indexOf('어려움') === -1 && cB.indexOf('어려움') === -1 &&
+                  cA.indexOf('모르') === -1 && cB.indexOf('모르') === -1) {
+                if (reversePair ? (cA === cB) : (cA !== cB)) sigConsistency = 1;
+              }
+            }
+          }
+        }
+      }
+
+      // Signal 3: Straightlining
+      var longstring = 0;
+      if (likertCols.length >= 2) {
+        longstring = computeLongstringArr(likertCols.map(function (c) { return r[c]; }));
+      } else if (r.longstring != null && String(r.longstring).trim() !== '' && isFinite(Number(r.longstring))) {
+        longstring = Number(r.longstring);
+      } else if (hasResponseJson && r.response) {
+        try {
+          var parsedResp = JSON.parse(r.response);
+          if (Array.isArray(parsedResp)) longstring = computeLongstringArr(parsedResp);
+        } catch (_) {}
+      }
+      var straightThresh = likertCols.length >= 2 && likertCols.length < 5 ? likertCols.length : 5;
+      var sigStraight = (isComplete && longstring >= straightThresh) ? 1 : 0;
+
+      // Signal 4: Hourly surge
+      var sigSurge = (rowTimes[i] && surgedHours[rowTimes[i].hour]) ? 1 : 0;
+
+      // Signal 5: Paradata / Speed
+      var sigParadata = 0;
+      if (isComplete) {
+        if (sg1.status === 'invalid') {
+          sigParadata = 1;
+        } else if (sg1.status === 'valid') {
+          var sEnv = sg1.webdriver || sg1.uaHeadless || sg1.deviceMismatch;
+          var sPtr = (sg1.pointerMoves === 0 && !sg1.usedAccessibilitySwitch) || sg1.zeroCoordClick || sg1.pasteDetected;
+          var sCad = sg1.minScreenMs < 350 || sg1.elapsedMs < 15000 || (sg1.cvScreen < 0.08 && sg1.elapsedMs < 35000);
+          if (sEnv || sPtr || sCad) sigParadata = 1;
+        } else if (r.elapsed_ms != null && String(r.elapsed_ms).trim() !== '') {
+          var ems = Number(r.elapsed_ms);
+          var mms = Number(r.min_screen_ms || 0);
+          var cv = Number(r.cv_screen_ms || 0);
+          var pm = Number(r.pointer_moves || 0);
+          var zc = Number(r.zero_coord_clicks || 0);
+          var pc = Number(r.paste_count || 0);
+          var env = Number(r.webdriver || 0) || Number(r.ua_headless || 0) || Number(r.device_mismatch || 0);
+          var ptr = (pm === 0 && !usedSwitchCsv) || zc > 0 || pc > 0;
+          var cad = mms < 350 || ems < 15000 || (cv < 0.08 && ems < 35000);
+          if (env || ptr || cad) sigParadata = 1;
+        } else if (elapsedSec !== '' && Number(elapsedSec) < 15) {
+          var chVal = String(r.channel || '').trim();
+          if (chVal !== 'text') sigParadata = 1;
+        }
+      }
+
+      // Exploratory custom rule
+      var sigCustom = 0;
+      if (isComplete) {
+        if (anchorCol && anchorVals.length > 0 && Object.prototype.hasOwnProperty.call(r, anchorCol)) {
+          var av = String(r[anchorCol] || '').trim().toLowerCase();
+          if (anchorVals.indexOf(av) !== -1) sigCustom = 1;
+        }
+        if (cohortCol && cohortExcl.length > 0 && Object.prototype.hasOwnProperty.call(r, cohortCol)) {
+          var cvVal = String(r[cohortCol] || '').trim().toLowerCase();
+          if (cohortExcl.indexOf(cvVal) !== -1) sigCustom = 1;
+        }
+      }
+
+      var sigCount = isComplete ? (sigCheck + sigConsistency + sigStraight + sigSurge + sigParadata + sigCustom) : 0;
+      var tier = !isComplete ? 'incomplete' : (sigCount >= 2 ? 'high_priority_review' : (sigCount === 1 ? 'watch' : 'clean'));
+
+      var reasons = [];
+      if (sigCheck) reasons.push('확인문항실패');
+      if (sigConsistency) reasons.push('일관성충돌');
+      if (sigStraight) reasons.push('직선응답(' + longstring + ')');
+      if (sigSurge) reasons.push('시간대급증');
+      if (sigParadata) reasons.push(sg1.status === 'invalid' ? 'SG1토큰손상' : '행동로그/속도');
+      if (sigCustom) reasons.push('탐색규칙(참고)');
+      if (sigSwitchAudit) reasons.push('접근성전환(감사)');
+
+      if (isComplete) {
+        counts.complete++;
+        if (tier === 'clean') counts.clean++;
+        else if (tier === 'watch') counts.watch++;
+        else if (tier === 'high_priority_review') counts.highRisk++;
+        counts.sigCheck += sigCheck;
+        counts.sigConsistency += sigConsistency;
+        counts.sigStraightline += sigStraight;
+        counts.sigSurge += sigSurge;
+        counts.sigParadata += sigParadata;
+        counts.sigCustom += sigCustom;
+      } else {
+        counts.incomplete++;
+      }
+      counts.sigSwitchAudit += sigSwitchAudit;
+
+      annotated.push({
+        orig: r,
+        outcome: outVal,
+        sg_token_status: sg1.status,
+        sg_elapsed_sec: elapsedSec,
+        sg_longstring: longstring,
+        sg_sig_check: sigCheck,
+        sg_sig_consistency: sigConsistency,
+        sg_sig_straightline: sigStraight,
+        sg_sig_surge: sigSurge,
+        sg_sig_paradata: sigParadata,
+        sg_sig_switch_audit: sigSwitchAudit,
+        sg_sig_custom: sigCustom,
+        sg_signal_count: sigCount,
+        sg_risk_tier: tier,
+        sg_reasons: reasons.join('; ')
+      });
+    }
+
+    lastAnalysis = {
+      dataset: currentDataset,
+      outcomeCol: outcomeCol,
+      likertCols: likertCols,
+      counts: counts,
+      hourCounts: hourCounts,
+      timedTotal: timedTotal,
+      surgeThreshold: surgeThreshold,
+      surgedHours: surgedHourList,
+      annotated: annotated,
+      hasCustomRule: Boolean((anchorCol && anchorVals.length) || (cohortCol && cohortExcl.length))
+    };
+
+    renderInspectionResults(lastAnalysis);
+    btnDlCsv.disabled = false;
+    btnDlReport.disabled = false;
+    inspectStatusEl.textContent = '진단 완료 (' + counts.complete + '건 완료 / ' + counts.total + '건)';
+  }
+
+  function renderInspectionResults(res) {
+    document.getElementById('inspect-results').style.display = 'block';
+    var c = res.counts;
+    var pct = function (n, d) { return d > 0 ? ((100 * n) / d).toFixed(1) + '%' : '0.0%'; };
+
+    // 1. Signal cards
+    var cardsHtml = [
+      { k: '전체 / 완료 / 미완료', v: c.total + '건', s: '완료 ' + c.complete + ' · 미완료 ' + c.incomplete },
+      { k: '정상 (Clean · 0신호)', v: c.clean + '건', s: '완료 중 ' + pct(c.clean, c.complete) },
+      { k: '검토 1+ (Watch 이상)', v: (c.watch + c.highRisk) + '건', s: '완료 중 ' + pct(c.watch + c.highRisk, c.complete) },
+      { k: '고위험 2+ (High Risk)', v: c.highRisk + '건', s: '완료 중 ' + pct(c.highRisk, c.complete) },
+      { k: '주의력·인지함정 실패', v: c.sigCheck + '건', s: pct(c.sigCheck, c.complete) },
+      { k: '일관성 충돌', v: c.sigConsistency + '건', s: pct(c.sigConsistency, c.complete) },
+      { k: '직선응답 (Longstring)', v: c.sigStraightline + '건', s: pct(c.sigStraightline, c.complete) },
+      { k: '행동로그·속도 (SG1)', v: c.sigParadata + '건', s: 'SG1 유효 ' + c.sg1Valid + ' · 무효 ' + c.sg1Invalid }
+    ];
+    if (res.hasCustomRule) {
+      cardsHtml.push({ k: '탐색 사용자 규칙 (참고)', v: c.sigCustom + '건', s: '실증 승격 전 민감도 참고 전용' });
+    }
+    document.getElementById('signal-cards').innerHTML = cardsHtml.map(function (it) {
+      return '<div class="stat-card"><div class="k">' + escHtml(it.k) + '</div><div class="v">' +
+        escHtml(it.v) + '</div><div class="s">' + escHtml(it.s) + '</div></div>';
+    }).join('');
+
+    document.getElementById('audit-note').innerHTML =
+      '<strong>접근성 전환 감사 분리:</strong> 접근성 대체 문항 전환/해당 없음(<code>na</code>) 기록은 <strong>' +
+      c.sigSwitchAudit + '건</strong>이며, 정당한 접근성 이용자를 보호하기 위해 위험 점수(<code>sg_signal_count</code>)에 합산하지 않았습니다.' +
+      (res.hasCustomRule ? ' <span class="badge warn">탐색용 사용자 규칙 적용됨</span>' : '');
+
+    // 2. Surge chart SVG
+    var surgeSvg = buildSurgeSvg(res.hourCounts, res.surgeThreshold, res.surgedHours);
+    document.getElementById('surge-chart').innerHTML = surgeSvg;
+    if (res.timedTotal === 0) {
+      document.getElementById('surge-summary').textContent = '타임스탬프 열이 매핑되지 않았거나 파싱 가능한 시각이 없어 시간대 급증 신호는 0건으로 처리되었습니다.';
+    } else {
+      document.getElementById('surge-summary').innerHTML =
+        '유효 타임스탬프 <strong>' + res.timedTotal + '건</strong> · 급증 기준선(시간당 평균×2) = <strong>' +
+        res.surgeThreshold.toFixed(1) + '건/시</strong> · 급증 감지 시간대: ' +
+        (res.surgedHours.length ? '<span class="badge danger">' + res.surgedHours.map(function (h) { return String(h).padStart(2, '0') + '시'; }).join(', ') + '</span>' : '<span class="badge ok">없음</span>');
+    }
+
+    // 3. 3-tier Sensitivity Table
+    var tiers = [
+      { key: 'all', label: '전체 완료', rows: res.annotated.filter(function (x) { return x.sg_risk_tier !== 'incomplete'; }) },
+      { key: 'excl1', label: '검토 1+ 제외 (Clean만)', rows: res.annotated.filter(function (x) { return x.sg_risk_tier === 'clean'; }) },
+      { key: 'excl2', label: '고위험 2+ 제외', rows: res.annotated.filter(function (x) { return x.sg_risk_tier === 'clean' || x.sg_risk_tier === 'watch'; }) }
+    ];
+
+    var sensHtml = renderSensitivitySection(tiers, res.outcomeCol, res.likertCols);
+    document.getElementById('sensitivity-badges').innerHTML = sensHtml.badges;
+    document.getElementById('sensitivity-table-wrap').innerHTML = sensHtml.tableHtml;
+    res.sensitivitySummaryText = sensHtml.summaryText;
+
+    // 4. Human FPR precision warning table (2.4% / 4.1% / 7.2%)
+    document.getElementById('fpr-table-wrap').innerHTML = buildFprTableHtml(c.complete, c.watch + c.highRisk);
+
+    // 5. Methodology paragraph
+    var para = buildMethodologyParagraph(res);
+    document.getElementById('thesis-paragraph').value = para;
+  }
+
+  function buildSurgeSvg(hourCounts, threshold, surgedHours) {
+    var w = 740, h = 210, padL = 42, padR = 16, padT = 18, padB = 34;
+    var plotW = w - padL - padR, plotH = h - padT - padB;
+    var maxVal = Math.max(4, isFinite(threshold) ? threshold * 1.2 : 4);
+    for (var i = 0; i < 24; i++) {
+      if (hourCounts[i] > maxVal) maxVal = hourCounts[i];
+    }
+    var bw = plotW / 24;
+    var bars = [];
+    for (var hr = 0; hr < 24; hr++) {
+      var val = hourCounts[hr];
+      var bh = maxVal > 0 ? (val / maxVal) * plotH : 0;
+      var x = padL + hr * bw + 3;
+      var y = padT + plotH - bh;
+      var isSurged = surgedHours.indexOf(hr) !== -1;
+      var fill = isSurged ? '#c0392b' : '#116451';
+      bars.push('<rect x="' + x.toFixed(1) + '" y="' + y.toFixed(1) + '" width="' + (bw - 6).toFixed(1) + '" height="' + bh.toFixed(1) + '" rx="3" fill="' + fill + '"></rect>');
+      if (val > 0) {
+        bars.push('<text x="' + (x + (bw - 6) / 2).toFixed(1) + '" y="' + (y - 4).toFixed(1) + '" text-anchor="middle" font-size="9.5" fill="#172b28">' + val + '</text>');
+      }
+      if (hr % 2 === 0) {
+        bars.push('<text x="' + (x + (bw - 6) / 2).toFixed(1) + '" y="' + (padT + plotH + 16) + '" text-anchor="middle" font-size="10" fill="#516662">' + String(hr).padStart(2, '0') + '</text>');
+      }
+    }
+    var threshLine = '';
+    if (isFinite(threshold) && threshold <= maxVal) {
+      var ty = padT + plotH - (threshold / maxVal) * plotH;
+      threshLine = '<line x1="' + padL + '" y1="' + ty.toFixed(1) + '" x2="' + (w - padR) + '" y2="' + ty.toFixed(1) +
+        '" stroke="#b45309" stroke-width="1.5" stroke-dasharray="5,4"></line>' +
+        '<text x="' + (w - padR - 4) + '" y="' + (ty - 5).toFixed(1) + '" text-anchor="end" font-size="10" font-weight="bold" fill="#b45309">2× 급증선 (' + threshold.toFixed(1) + ')</text>';
+    }
+    return '<svg viewBox="0 0 ' + w + ' ' + h + '" width="100%" style="max-width:760px;background:#fff;border:1px solid #d6dfd9;border-radius:10px;" role="img" aria-label="24시간대별 응답 분포 차트">' +
+      '<line x1="' + padL + '" y1="' + (padT + plotH) + '" x2="' + (w - padR) + '" y2="' + (padT + plotH) + '" stroke="#9eb3aa"></line>' +
+      '<line x1="' + padL + '" y1="' + padT + '" x2="' + padL + '" y2="' + (padT + plotH) + '" stroke="#9eb3aa"></line>' +
+      bars.join('') + threshLine + '</svg>';
+  }
+
+  function calcNumericStats(vals) {
+    if (!vals.length) return null;
+    var n = vals.length;
+    var sum = 0;
+    for (var i = 0; i < n; i++) sum += vals[i];
+    var mean = sum / n;
+    var ss = 0;
+    for (var j = 0; j < n; j++) {
+      var d = vals[j] - mean;
+      ss += d * d;
+    }
+    var sd = n > 1 ? Math.sqrt(ss / (n - 1)) : 0;
+    return { n: n, mean: mean, sd: sd };
+  }
+
+  function renderSensitivitySection(tiers, outcomeCol, likertCols) {
+    if (!outcomeCol) {
+      return {
+        badges: '<span class="badge warn">결과 문항(Outcome)이 선택되지 않았습니다.</span>',
+        tableHtml: '<p class="muted">결과 문항을 선택한 뒤 다시 실행해 주세요.</p>',
+        summaryText: ''
+      };
+    }
+
+    // Collect distinct categories in order of frequency in 'all'
+    var catCountsAll = {};
+    tiers[0].rows.forEach(function (x) {
+      var k = x.outcome || '(결측)';
+      catCountsAll[k] = (catCountsAll[k] || 0) + 1;
+    });
+    var cats = Object.keys(catCountsAll).sort(function (a, b) {
+      return catCountsAll[b] - catCountsAll[a];
+    });
+
+    var getTopOrder = function (rows) {
+      var map = {};
+      rows.forEach(function (x) {
+        var k = x.outcome || '(결측)';
+        map[k] = (map[k] || 0) + 1;
+      });
+      return cats.slice().sort(function (a, b) {
+        return (map[b] || 0) - (map[a] || 0);
+      });
+    };
+
+    var baseOrder = getTopOrder(tiers[0].rows);
+    var order1 = getTopOrder(tiers[1].rows);
+    var order2 = getTopOrder(tiers[2].rows);
+    var flip1 = cats.length >= 2 && tiers[1].rows.length > 0 && baseOrder[0] !== order1[0];
+    var flip2 = cats.length >= 2 && tiers[2].rows.length > 0 && baseOrder[0] !== order2[0];
+    var rankFlipAny = flip1 || flip2;
+
+    var badges = '';
+    if (cats.length >= 2 && cats.length <= 20) {
+      badges += rankFlipAny
+        ? '<span class="badge danger">순위 역전(Rank Flip) 감지됨</span> '
+        : '<span class="badge ok">1위 순위 유지 (순위 역전 없음)</span> ';
+    }
+
+    // Check if outcome is Likert/numeric
+    var tierNumeric = tiers.map(function (t) {
+      var nums = [];
+      t.rows.forEach(function (x) {
+        var s = parseLikertScore(x.outcome);
+        if (s !== null) nums.push(s);
+      });
+      return calcNumericStats(nums);
+    });
+    var showLikert = tierNumeric[0] !== null && tierNumeric[0].n >= Math.max(1, Math.floor(tiers[0].rows.length * 0.6));
+
+    var html = '<table><thead><tr><th>지표 / 범주</th>' +
+      tiers.map(function (t) { return '<th class="num">' + escHtml(t.label) + ' (n=' + t.rows.length + ')</th>'; }).join('') +
+      '<th class="num">변화 (검토1+제외 − 전체)</th></tr></thead><tbody>';
+
+    html += '<tr><td><strong>유효 표본 수 / 비율</strong></td>' +
+      tiers.map(function (t) {
+        var p = tiers[0].rows.length ? ((100 * t.rows.length) / tiers[0].rows.length).toFixed(1) + '%' : '0.0%';
+        return '<td class="num">' + t.rows.length + ' (' + p + ')</td>';
+      }).join('') +
+      '<td class="num">' + (tiers[1].rows.length - tiers[0].rows.length) + '명</td></tr>';
+
+    if (showLikert) {
+      var bMean = tierNumeric[0].mean;
+      html += '<tr style="background:#f7fbf9;"><td><strong>리커트 평균 (Mean ± SD)</strong></td>' +
+        tiers.map(function (t, idx) {
+          var st = tierNumeric[idx];
+          return st ? '<td class="num"><strong>' + st.mean.toFixed(2) + '</strong> ± ' + st.sd.toFixed(2) + '</td>' : '<td class="num">-</td>';
+        }).join('') +
+        '<td class="num"><strong>' + (tierNumeric[1] ? ((tierNumeric[1].mean - bMean >= 0 ? '+' : '') + (tierNumeric[1].mean - bMean).toFixed(3)) : '-') + '</strong></td></tr>';
+    }
+
+    // Categorical rows (limit to top 10 if huge text field)
+    var displayCats = cats.slice(0, 10);
+    displayCats.forEach(function (cat) {
+      var shares = tiers.map(function (t) {
+        var cnt = t.rows.filter(function (x) { return (x.outcome || '(결측)') === cat; }).length;
+        var pctVal = t.rows.length ? (100 * cnt) / t.rows.length : 0;
+        return { cnt: cnt, pct: pctVal };
+      });
+      var deltaP = shares[1].pct - shares[0].pct;
+      html += '<tr><td>범주: ' + escHtml(cat) + '</td>' +
+        shares.map(function (s, idx) {
+          var isTop = idx === 0 ? (baseOrder[0] === cat) : (idx === 1 ? (order1[0] === cat) : (order2[0] === cat));
+          return '<td class="num">' + s.pct.toFixed(1) + '% (' + s.cnt + ')' + (isTop && cats.length >= 2 ? ' <span class="badge info">1위</span>' : '') + '</td>';
+        }).join('') +
+        '<td class="num">' + (deltaP >= 0 ? '+' : '') + deltaP.toFixed(2) + '%p</td></tr>';
+    });
+    if (cats.length > 10) {
+      html += '<tr><td colspan="5" class="muted">상위 10개 범주만 표시됨 (총 ' + cats.length + '개 고유값)</td></tr>';
+    }
+
+    // Also summarize selected Likert matrix items if present
+    if (likertCols.length > 0) {
+      likertCols.slice(0, 6).forEach(function (lc) {
+        var itemStats = tiers.map(function (t) {
+          var vals = [];
+          t.rows.forEach(function (x) {
+            var s = parseLikertScore(x.orig[lc]);
+            if (s !== null) vals.push(s);
+          });
+          return calcNumericStats(vals);
+        });
+        if (itemStats[0]) {
+          var dMean = itemStats[1] ? (itemStats[1].mean - itemStats[0].mean) : null;
+          html += '<tr><td>매트릭스 [' + escHtml(lc) + '] Mean ± SD</td>' +
+            itemStats.map(function (st) {
+              return st ? '<td class="num">' + st.mean.toFixed(2) + ' ± ' + st.sd.toFixed(2) + '</td>' : '<td class="num">-</td>';
+            }).join('') +
+            '<td class="num">' + (dMean !== null ? ((dMean >= 0 ? '+' : '') + dMean.toFixed(3)) : '-') + '</td></tr>';
+        }
+      });
+    }
+
+    html += '</tbody></table>';
+
+    var summaryText = '';
+    if (showLikert && tierNumeric[1]) {
+      summaryText = '리커트 결과(' + outcomeCol + ') 평균은 전체 완료 ' + tierNumeric[0].mean.toFixed(2) +
+        '(SD=' + tierNumeric[0].sd.toFixed(2) + ')에서 검토 1+ 제외 후 ' + tierNumeric[1].mean.toFixed(2) +
+        '(SD=' + tierNumeric[1].sd.toFixed(2) + ', Δ=' + (tierNumeric[1].mean - tierNumeric[0].mean).toFixed(3) + ')로 나타났습니다.';
+    } else if (cats.length >= 2) {
+      summaryText = '범주형 결과(' + outcomeCol + ') 최다 응답은 전체 완료 기준 "' + baseOrder[0] + '"이며, ' +
+        (rankFlipAny ? '위험 신호 제외 시 1위 순위 역전이 관찰되었습니다.' : '위험 신호 제외 후에도 1위 순위가 유지되었습니다.');
+    }
+
+    return { badges: badges, tableHtml: html, summaryText: summaryText };
+  }
+
+  function buildFprTableHtml(completeN, flaggedN) {
+    var observedRate = completeN > 0 ? ((100 * flaggedN) / completeN).toFixed(1) : '0.0';
+    var fprs = [
+      { label: '2.4% (Zhang 2026)', val: 0.024 },
+      { label: '4.1% (Affonso 2026)', val: 0.041 },
+      { label: '7.2% (n=40 무오탐 95% 상한)', val: 0.072 }
+    ];
+    var contams = [0.01, 0.05, 0.10, 0.20];
+    // Illustrate precision assuming an 80% recall detector vs 8.3% text-only detector
+    var recallRef = 0.5583; // SurveyGuard-KR Tier 1 benchmark reference (55.83%)
+    var rowsHtml = fprs.map(function (f) {
+      var cells = contams.map(function (c) {
+        var expAi = 1000 * c * recallRef;
+        var expHumanFp = 1000 * (1 - c) * f.val;
+        var prec = (expAi + expHumanFp) > 0 ? (100 * expAi / (expAi + expHumanFp)) : 0;
+        return '<td class="num">' + prec.toFixed(1) + '% <span class="muted">(' + expAi.toFixed(1) + '/' + (expAi + expHumanFp).toFixed(1) + ')</span></td>';
+      }).join('');
+      return '<tr><td><strong>' + f.label + '</strong></td>' + cells + '</tr>';
+    }).join('');
+    return '<p class="muted" style="margin:0 0 8px;">현재 업로드 데이터 검토 플래그(1+) 비율: <strong>' + observedRate +
+      '%</strong> (' + flaggedN + '/' + completeN + '). 아래 표는 포착률 55.8%(단순 AI 기준) 가정 시 1,000명당 <strong>실제 AI 대비 전체 검토열 정밀도(Precision)</strong> 시뮬레이션입니다.</p>' +
+      '<table><thead><tr><th>인간 오탐률(FPR) 가정</th><th class="num">오염 1%</th><th class="num">오염 5%</th><th class="num">오염 10%</th><th class="num">오염 20%</th></tr></thead><tbody>' +
+      rowsHtml + '</tbody></table>';
+  }
+
+  function buildMethodologyParagraph(res) {
+    var c = res.counts;
+    var pctFlag = c.complete ? ((100 * (c.watch + c.highRisk)) / c.complete).toFixed(1) : '0.0';
+    var pctHigh = c.complete ? ((100 * c.highRisk) / c.complete).toFixed(1) : '0.0';
+    var surgeMsg = res.surgedHours.length
+      ? '시간대별 유입 급증(' + res.surgedHours.map(function (h) { return h + '시'; }).join(', ') + ')'
+      : '시간대별 유입 급증 없음';
+    return '본 조사는 총 ' + c.total + '건(완료 ' + c.complete + '건, 미완료 ' + c.incomplete + '건)을 대상으로 SurveyGuard-KR 다층 품질 진단을 수행하였다. ' +
+      '주의력·인지함정 실패(' + c.sigCheck + '건), 일관성 충돌(' + c.sigConsistency + '건), 직선응답(' + c.sigStraightline + '건), ' +
+      surgeMsg + '(' + c.sigSurge + '건), 클라이언트 행동로그·속도 이상(' + c.sigParadata + '건)을 점검하였으며, ' +
+      '접근성 대체 문항 전환(' + c.sigSwitchAudit + '건)은 감점 신호에서 분리하여 감사 지표로만 기록하였다. ' +
+      '완료 응답 중 1개 이상 검토 신호가 감지된 표본은 ' + (c.watch + c.highRisk) + '건(' + pctFlag + '%), ' +
+      '2개 이상 고위험 표본은 ' + c.highRisk + '건(' + pctHigh + '%)이었다. ' +
+      (res.sensitivitySummaryText ? res.sensitivitySummaryText + ' ' : '') +
+      '인간 오탐률(2.4~7.2%)로 인한 저오염 구간 정밀도 저하 가능성을 고려하여 자동 배제는 수행하지 않고 3단계 민감도 비교표로 병기하였다.';
+  }
+
+  btnRunInspect.addEventListener('click', runInspection);
+
+  document.getElementById('copy-thesis').addEventListener('click', function () {
+    copyText(document.getElementById('thesis-paragraph').value, document.getElementById('copy-thesis-msg'));
+  });
+
+  btnDlCsv.addEventListener('click', function () {
+    if (!lastAnalysis) return;
+    var origHeaders = lastAnalysis.dataset.headers;
+    var sgHeaders = [
+      'sg_token_status', 'sg_elapsed_sec', 'sg_longstring',
+      'sg_sig_check', 'sg_sig_consistency', 'sg_sig_straightline',
+      'sg_sig_surge', 'sg_sig_paradata', 'sg_sig_switch_audit',
+      'sg_sig_custom', 'sg_signal_count', 'sg_risk_tier', 'sg_reasons'
+    ];
+    var allHeaders = origHeaders.concat(sgHeaders);
+    var lines = [allHeaders.map(csvCell).join(',')];
+    lastAnalysis.annotated.forEach(function (row) {
+      var vals = origHeaders.map(function (h) { return csvCell(row.orig[h]); });
+      sgHeaders.forEach(function (sh) { vals.push(csvCell(row[sh])); });
+      lines.push(vals.join(','));
+    });
+    var baseName = lastAnalysis.dataset.filename.replace(/\.csv$/i, '') || 'survey';
+    triggerDownload('\uFEFF' + lines.join('\r\n') + '\r\n', 'text/csv;charset=utf-8', baseName + '_sg_annotated.csv');
+  });
+
+  btnDlReport.addEventListener('click', function () {
+    if (!lastAnalysis) return;
+    var c = lastAnalysis.counts;
+    var cardsHtml = document.getElementById('signal-cards').innerHTML;
+    var surgeHtml = document.getElementById('surge-chart').innerHTML;
+    var sensHtml = document.getElementById('sensitivity-table-wrap').innerHTML;
+    var fprHtml = document.getElementById('fpr-table-wrap').innerHTML;
+    var thesisText = document.getElementById('thesis-paragraph').value;
+    var reportDoc = '<!doctype html><html lang="ko"><head><meta charset="utf-8">' +
+      '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; img-src data:; style-src \'unsafe-inline\'; form-action \'none\'">' +
+      '<title>SurveyGuard-KR 민감도 진단 요약 보고서</title>' +
+      '<style>' +
+      '*{box-sizing:border-box}body{font:13.5px/1.55 system-ui,"Malgun Gothic",sans-serif;color:#172b28;margin:0;padding:24px;background:#fff;word-break:keep-all}' +
+      'h1{font-size:1.35rem;margin:0 0 4px;color:#116451}h2{font-size:1.05rem;margin:18px 0 8px;border-bottom:2px solid #116451;padding-bottom:4px;color:#1b4353}' +
+      '.grid-4{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:10px}' +
+      '.stat-card{border:1px solid #d6dfd9;border-radius:8px;padding:8px 10px}.stat-card .k{font-size:11px;color:#516662}.stat-card .v{font-size:1.15rem;font-weight:700}.stat-card .s{font-size:11px;color:#516662}' +
+      'table{width:100%;border-collapse:collapse;font-size:12.5px;margin:6px 0}th,td{border:1px solid #d6dfd9;padding:6px 8px;text-align:left}th{background:#f2f6f3}.num{text-align:right}' +
+      '.badge{display:inline-block;padding:1px 6px;border-radius:999px;font-size:11px;font-weight:700;background:#e8f1f5;color:#1b4353}' +
+      '.warn-box{background:#fff8e6;border:1px solid #e5b84b;padding:10px;border-radius:8px;font-size:12.5px;margin:10px 0}' +
+      '@media print{body{padding:10mm}@page{size:A4;margin:12mm}}' +
+      '</style></head><body>' +
+      '<h1>SurveyGuard-KR 설문 품질·민감도 진단 보고서</h1>' +
+      '<p>원본 파일: <strong>' + escHtml(lastAnalysis.dataset.filename) + '</strong> (' + escHtml(lastAnalysis.dataset.encoding) + ') · 전체 ' + c.total + '건 / 완료 ' + c.complete + '건</p>' +
+      '<h2>1. 신호 분해 요약</h2><div class="grid-4">' + cardsHtml + '</div>' +
+      '<p>접근성 대체 전환 감사 분리 건수: <strong>' + c.sigSwitchAudit + '건</strong> (위험 점수 미포함)</p>' +
+      '<h2>2. 시간대별 응답 분포</h2>' + surgeHtml +
+      '<h2>3. 3단계 민감도 비교표</h2>' + sensHtml +
+      '<h2>4. 인간 오탐률(FPR) 정밀도 경고</h2><div class="warn-box">인간 오탐률(2.4~7.2%)로 인해 저오염 구간에서는 자동 배제를 금지하며, 검토 플래그 비율은 민감도 보고에만 활용합니다.</div>' + fprHtml +
+      '<h2>5. 방법론 서술 문단</h2><p>' + escHtml(thesisText) + '</p>' +
+      '</body></html>';
+    var baseName = lastAnalysis.dataset.filename.replace(/\.csv$/i, '') || 'survey';
+    triggerDownload(reportDoc, 'text/html;charset=utf-8', baseName + '_sg_report_a4.html');
+  });
+
+  /* -------------------- 8. Tab 2: No-Code Survey & Pre-Gate Builder -------------------- */
+  var DEFAULT_PRESET_QUESTIONS = [
+    { type: 'single', prompt: '주로 이용하는 공공 서비스 경로는 무엇인가요?', options: '온라인 홈페이지, 모바일 앱, 방문 창구, 전화 상담', note: '' },
+    { type: 'likert5', prompt: '안내 절차의 설명이 명확하고 이해하기 쉬웠다.', options: '1 전혀 그렇지 않다, 2 그렇지 않다, 3 보통이다, 4 그렇다, 5 매우 그렇다', note: '' },
+    { type: 'likert5', prompt: '서비스 처리 속도에 전반적으로 만족한다.', options: '1 전혀 그렇지 않다, 2 그렇지 않다, 3 보통이다, 4 그렇다, 5 매우 그렇다', note: '' },
+    { type: 'check', prompt: '주의력 확인 문항: 아래 안내된 색상 조합 중 "기울어진 사선이다"를 선택해 주세요.', options: '모두 수평(평행한 직선)이다, 기울어진 사선이다', note: '기울어진 사선이다' },
+    { type: 'single', prompt: '내년 추가 예산은 어느 분야에 우선 배정해야 할까요?', options: 'A · 야간 민원실 확대, B · 모바일 전자증명 고도화', note: 'outcome' },
+    { type: 'consistency', prompt: '앞선 문항과 같은 조건에서 어느 사업을 우선하겠습니까?', options: 'B · 모바일 전자증명 고도화, A · 야간 민원실 확대, 결정하기 어려움', note: 'pair' },
+    { type: 'text', prompt: '개선이 필요한 사항이 있다면 간단히 적어 주세요. (선택)', options: '', note: '' }
+  ];
+
+  var builderQuestions = DEFAULT_PRESET_QUESTIONS.map(function (q) { return Object.assign({}, q); });
+  var qTbody = document.getElementById('question-tbody');
+  var builderStatusEl = document.getElementById('builder-status');
+
+  function renderQuestionTable() {
+    qTbody.innerHTML = builderQuestions.map(function (q, idx) {
+      return '<tr data-idx="' + idx + '">' +
+        '<td>' + (idx + 1) + '</td>' +
+        '<td><select class="q-type">' +
+          '<option value="single"' + (q.type === 'single' ? ' selected' : '') + '>객관식 (단일)</option>' +
+          '<option value="likert5"' + (q.type === 'likert5' ? ' selected' : '') + '>리커트 5점</option>' +
+          '<option value="check"' + (q.type === 'check' ? ' selected' : '') + '>인지·주의력 확인</option>' +
+          '<option value="consistency"' + (q.type === 'consistency' ? ' selected' : '') + '>일관성 재확인</option>' +
+          '<option value="text"' + (q.type === 'text' ? ' selected' : '') + '>서술/단답형</option>' +
+        '</select></td>' +
+        '<td><input type="text" class="q-prompt" value="' + escHtml(q.prompt) + '"></td>' +
+        '<td><input type="text" class="q-options" value="' + escHtml(q.options) + '" placeholder="쉼표로 구분"></td>' +
+        '<td><input type="text" class="q-note" value="' + escHtml(q.note) + '" placeholder="정답 또는 역할"></td>' +
+        '<td>' +
+          '<button type="button" class="btn small q-up" title="위로">▲</button> ' +
+          '<button type="button" class="btn small q-down" title="아래로">▼</button> ' +
+          '<button type="button" class="btn small q-del" title="삭제">✕</button>' +
+        '</td>' +
+      '</tr>';
+    }).join('');
+  }
+
+  qTbody.addEventListener('input', function (e) {
+    var tr = e.target.closest('tr[data-idx]');
+    if (!tr) return;
+    var idx = parseInt(tr.getAttribute('data-idx'), 10);
+    var q = builderQuestions[idx];
+    if (e.target.classList.contains('q-type')) q.type = e.target.value;
+    else if (e.target.classList.contains('q-prompt')) q.prompt = e.target.value;
+    else if (e.target.classList.contains('q-options')) q.options = e.target.value;
+    else if (e.target.classList.contains('q-note')) q.note = e.target.value;
+  });
+
+  qTbody.addEventListener('click', function (e) {
+    var tr = e.target.closest('tr[data-idx]');
+    if (!tr) return;
+    var idx = parseInt(tr.getAttribute('data-idx'), 10);
+    if (e.target.classList.contains('q-del')) {
+      if (builderQuestions.length > 1) {
+        builderQuestions.splice(idx, 1);
+        renderQuestionTable();
+      }
+    } else if (e.target.classList.contains('q-up') && idx > 0) {
+      var tmp = builderQuestions[idx - 1];
+      builderQuestions[idx - 1] = builderQuestions[idx];
+      builderQuestions[idx] = tmp;
+      renderQuestionTable();
+    } else if (e.target.classList.contains('q-down') && idx < builderQuestions.length - 1) {
+      var tmp2 = builderQuestions[idx + 1];
+      builderQuestions[idx + 1] = builderQuestions[idx];
+      builderQuestions[idx] = tmp2;
+      renderQuestionTable();
+    }
+  });
+
+  document.getElementById('load-preset').addEventListener('click', function () {
+    builderQuestions = DEFAULT_PRESET_QUESTIONS.map(function (q) { return Object.assign({}, q); });
+    renderQuestionTable();
+    builderStatusEl.textContent = '표준 프리셋을 불러왔습니다.';
+    setTimeout(function () { builderStatusEl.textContent = ''; }, 2500);
+  });
+
+  document.getElementById('add-question').addEventListener('click', function () {
+    builderQuestions.push({ type: 'single', prompt: '새 문항을 입력하세요.', options: '매우 동의, 동의, 보통, 비동의', note: '' });
+    renderQuestionTable();
+  });
+
+  function buildStandaloneSurveyHtml() {
+    var title = document.getElementById('inp-survey-title').value.trim() || 'SurveyGuard-KR 강화형 설문';
+    var qData = builderQuestions.map(function (q, idx) {
+      var opts = q.options.split(',').map(function (s) { return s.trim(); }).filter(Boolean);
+      if (q.type === 'likert5' && opts.length === 0) {
+        opts = ['1 전혀 그렇지 않다', '2 그렇지 않다', '3 보통이다', '4 그렇다', '5 매우 그렇다'];
+      }
+      return {
+        id: 'Q' + (idx + 1),
+        type: q.type,
+        prompt: q.prompt,
+        options: opts,
+        answer: q.note.trim()
+      };
+    });
+    var jsonPayload = JSON.stringify({ title: title, questions: qData }).replace(/<\/script/gi, '<\\/script');
+
+    var html = [
+      '<!doctype html>',
+      '<html lang="ko">',
+      '<head>',
+      '<meta charset="utf-8">',
+      '<meta name="viewport" content="width=device-width, initial-scale=1">',
+      '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; img-src data:; style-src \'unsafe-inline\'; script-src \'unsafe-inline\'; form-action \'none\'">',
+      '<title>' + escHtml(title) + '</title>',
+      '<style>',
+      '*{box-sizing:border-box}body{margin:0;background:#f3f4ed;color:#193e39;font:17px/1.6 system-ui,"Malgun Gothic",sans-serif;word-break:keep-all}',
+      'main{max-width:640px;margin:auto;padding:28px 16px}header{font-size:13px;font-weight:700;letter-spacing:.06em;color:#116451}',
+      'section{background:#fff;border-radius:18px;padding:24px;margin:14px 0;border:1px solid #dde3db}',
+      'h1{font-size:1.35rem;line-height:1.45;margin:.4em 0 1em}',
+      'label,button{display:block;font:inherit;color:inherit;border:1px solid #bdcec6;padding:12px 14px;border-radius:12px;margin:9px 0;cursor:pointer;background:#fff;width:100%;text-align:left}',
+      'label:has(:checked){background:#e7f4ea;border-color:#116451}input[type=radio]{accent-color:#116451;margin-right:10px}',
+      'textarea{width:100%;min-height:96px;padding:10px;border:1px solid #bdcec6;border-radius:10px;font:inherit}',
+      'button{font-weight:700;text-align:center}.primary{background:#116451;color:#fff;border-color:#116451;flex:1}',
+      'nav{display:flex;gap:10px;margin-top:14px}progress{width:100%;accent-color:#116451}',
+      'figure{margin:10px 0;display:flex;justify-content:center;background:#fff9ec;padding:10px;border-radius:12px;border:1px solid #ecdcb9}',
+      'small,footer{font-size:13px;color:#48625c}.err{color:#9b1c1c;font-weight:700;min-height:22px;margin-top:8px}',
+      '</style></head><body><main>',
+      '<header>SurveyGuard-KR · 강화형 무전송 설문</header>',
+      '<section id="panel"></section>',
+      '<footer>외부 전송 없음 · 행동로그(SG1)는 브라우저 메모리에서만 계산되어 CSV 파일에만 저장됩니다.</footer>',
+      '</main>',
+      '<script type="application/json" id="survey-cfg">' + jsonPayload + '<' + '/script>',
+      '<script>',
+      '(function(){',
+      'var cfg=JSON.parse(document.getElementById("survey-cfg").textContent);',
+      'var panel=document.getElementById("panel");',
+      'var qs=cfg.questions,idx=0,answers=[],screenMs=new Array(qs.length).fill(0),altUsed=false;',
+      'var flowStart=performance.now(),screenStart=flowStart,startedIso="",lastLabelTs=0;',
+      'var meta={pointerMoves:0,zeroCoordClicks:0,pasteCount:0,webdriver:navigator.webdriver?1:0,uaHeadless:/HeadlessChrome|HeadlessEdg/i.test(navigator.userAgent||"")?1:0,deviceMismatch:0};',
+      'function checkMismatch(){var ua=navigator.userAgent||"",pf=(navigator.platform||"").toLowerCase();if(window.innerWidth===0||window.innerHeight===0||(window.screen&&screen.width===0))return 1;if(/Android/i.test(ua)&&/win|mac/i.test(pf))return 1;if(/(iPhone|iPad)/i.test(ua)&&!/iphone|ipad|mac|ios/i.test(pf))return 1;return 0;}',
+      'meta.deviceMismatch=checkMismatch();',
+      'function kstIso(){return new Date(Date.now()+32400000).toISOString().slice(0,19)+"+09:00";}',
+      'function crc16(s){var c=0xffff;for(var i=0;i<s.length;i++){c^=(s.charCodeAt(i)&0xff)<<8;for(var b=0;b<8;b++){c=(c&0x8000)?((c<<1)^0x1021):(c<<1);c&=0xffff;}}return c.toString(16).padStart(4,"0");}',
+      'function esc(s){return String(s==null?"":s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");}',
+      'function csvCell(v){var s=String(v==null?"":v);return /[",\\r\\n]/.test(s)?\'"\'+s.replace(/"/g,\'""\')+\'"\':s;}',
+      'var inSurvey=false;',
+      'panel.addEventListener("click",function(e){if(!inSurvey)return;if(e.target&&e.target.tagName==="LABEL")lastLabelTs=performance.now();if(e.target&&e.target.tagName==="INPUT"&&performance.now()-lastLabelTs<40)return;if(!(e.isTrusted&&(e.clientX>0||e.clientY>0)))meta.zeroCoordClicks++;},true);',
+      'document.addEventListener("pointermove",function(){if(inSurvey)meta.pointerMoves++;},{passive:true});',
+      'document.addEventListener("paste",function(){if(inSurvey)meta.pasteCount++;});',
+      'function drawCanvas(){var cv=document.getElementById("trap-cv");if(!cv)return;var ctx=cv.getContext("2d");ctx.fillStyle="#fffdf7";ctx.fillRect(0,0,340,180);ctx.fillStyle="#222a30";for(var r=0;r<3;r++){for(var c=0;c<7;c++){if((r+c)%2===0)ctx.fillRect(20+c*44+r*10,20+r*48,40,42);}}ctx.strokeStyle="#7f8c8d";ctx.lineWidth=4;ctx.beginPath();ctx.moveTo(20,65);ctx.lineTo(320,88);ctx.moveTo(20,115);ctx.lineTo(320,94);ctx.stroke();}',
+      'function home(){inSurvey=false;panel.innerHTML="<small>"+qs.length+"문항 · 행동로그 내장</small><h1>"+esc(cfg.title)+"</h1><p>모든 응답은 브라우저 안에서만 처리되며 완료 시 CSV 파일로 저장할 수 있습니다.</p><button class=\\"primary\\" id=\\"btn-start\\">설문 시작하기</button>";document.getElementById("btn-start").onclick=function(){startedIso=kstIso();flowStart=performance.now();idx=0;answers=[];altUsed=false;screenMs=new Array(qs.length).fill(0);inSurvey=true;render();};}',
+      'function render(){screenStart=performance.now();var q=qs[idx];var isCheck=q.type==="check";var fig=(isCheck&&!altUsed)?"<figure><canvas id=\\"trap-cv\\" width=\\"340\\" height=\\"180\\"></canvas></figure>":"";var switchBtn=isCheck?"<button type=\\"button\\" id=\\"btn-switch\\">"+(altUsed?"원래 확인 문항으로 돌아가기":"그림 대신 텍스트 대체 문항으로 응답하기 (접근성)")+"</button>":"";var bodyHtml="";if(isCheck&&altUsed){var alts=["안내 문구를 잘 읽었습니다","다음 문항으로 이동하겠습니다"];bodyHtml="<div role=\\"radiogroup\\">"+alts.map(function(o){return "<label><input type=\\"radio\\" name=\\"ans\\" value=\\""+esc(o)+"\\" "+(answers[idx]===o?"checked":"")+">"+esc(o)+"</label>";}).join("")+"</div>";}else if(q.type==="text"){bodyHtml="<textarea id=\\"txt-ans\\" placeholder=\\"자유롭게 입력하세요\\">"+esc(answers[idx]||"")+"</textarea>";}else{bodyHtml="<div role=\\"radiogroup\\">"+q.options.map(function(o){return "<label><input type=\\"radio\\" name=\\"ans\\" value=\\""+esc(o)+"\\" "+(answers[idx]===o?"checked":"")+">"+esc(o)+"</label>";}).join("")+"</div>";}panel.innerHTML="<small>"+(idx+1)+" / "+qs.length+"</small><progress max=\\""+qs.length+"\\" value=\\""+(idx+1)+"\\"></progress><h1>"+esc(isCheck&&altUsed?"접근성 대체 확인: 설문 안내를 계속 진행할까요?":q.prompt)+"</h1>"+fig+switchBtn+bodyHtml+"<div class=\\"err\\" role=\\"alert\\"></div><nav><button type=\\"button\\" id=\\"btn-prev\\">이전</button><button type=\\"button\\" id=\\"btn-next\\" class=\\"primary\\">"+(idx===qs.length-1?"완료":"다음")+"</button></nav>";if(isCheck&&!altUsed)drawCanvas();if(isCheck){document.getElementById("btn-switch").onclick=function(){altUsed=!altUsed;answers[idx]="";render();};}panel.onchange=function(e){if(e.target&&e.target.name==="ans")answers[idx]=e.target.value;};document.getElementById("btn-prev").onclick=function(){screenMs[idx]+=performance.now()-screenStart;if(q.type==="text")answers[idx]=document.getElementById("txt-ans").value;if(idx>0){idx--;render();}else home();};document.getElementById("btn-next").onclick=function(){if(q.type==="text")answers[idx]=document.getElementById("txt-ans").value.trim();if(q.type!=="text"&&!answers[idx]){panel.querySelector(".err").textContent="보기를 하나 선택해 주세요.";return;}screenMs[idx]+=performance.now()-screenStart;if(++idx>=qs.length)finish();else render();};}',
+      'function finish(){inSurvey=false;var finIso=kstIso();var elapsedMs=Math.round(performance.now()-flowStart);var minMs=Math.min.apply(null,screenMs);var mean=screenMs.reduce(function(a,b){return a+b;},0)/screenMs.length;var v=screenMs.reduce(function(a,b){return a+(b-mean)*(b-mean);},0)/screenMs.length;var cv=mean>0?Math.sqrt(v)/mean:0;',
+      'var checkFail=0,checkStatus="na";qs.forEach(function(q,i){if(q.type==="check"){if(altUsed){checkStatus="na";}else if(q.answer){checkStatus=(answers[i]===q.answer)?"pass":"fail";if(checkStatus==="fail")checkFail=1;}else{checkStatus="pass";}}});',
+      'var elDs=Math.min(36000,Math.max(0,Math.round(elapsedMs/100))),minCs=Math.min(60000,Math.max(0,Math.round(minMs/10))),cvBp=Math.min(999,Math.max(0,Math.round(cv*100))),ptrB=Math.min(999,Math.max(0,Math.round(meta.pointerMoves)));',
+      'var fl=0;if(meta.webdriver)fl|=1;if(meta.uaHeadless)fl|=2;if(meta.deviceMismatch)fl|=4;if(meta.zeroCoordClicks>0)fl|=8;if(meta.pasteCount>0)fl|=16;if(altUsed)fl|=32;if(checkFail)fl|=64;',
+      'var payload="SG1."+elDs+"."+minCs+"."+cvBp+"."+ptrB+"."+(fl&127).toString(16).padStart(2,"0");var token=payload+"."+crc16(payload);',
+      'var hdr=["id","started_at","finished_at","check_status","used_switch","sg_token"].concat(qs.map(function(q){return q.id;}));',
+      'var row=[(crypto.randomUUID?crypto.randomUUID():String(Date.now())),startedIso,finIso,checkStatus,altUsed?1:0,token].concat(qs.map(function(_,i){return answers[i]||"";}));',
+      'var csv="\\uFEFF"+hdr.map(csvCell).join(",")+"\\r\\n"+row.map(csvCell).join(",")+"\\r\\n";',
+      'panel.innerHTML="<small>완료</small><h1>응답이 완료되었습니다</h1><p>행동로그 토큰: <code>"+esc(token)+"</code></p><button class=\\"primary\\" id=\\"btn-dl\\">결과 CSV 다운로드 (UTF-8 BOM)</button><button id=\\"btn-home\\">처음으로</button>";',
+      'document.getElementById("btn-dl").onclick=function(){var a=document.createElement("a");a.href=URL.createObjectURL(new Blob([csv],{type:"text/csv;charset=utf-8"}));a.download="surveyguard-response.csv";a.click();setTimeout(function(){URL.revokeObjectURL(a.href);},30000);};',
+      'document.getElementById("btn-home").onclick=home;}',
+      'home();',
+      '})();',
+      '<' + '/script></body></html>'
+    ].join('\n');
+    return html;
+  }
+
+  function buildPreGateHtml() {
+    var title = document.getElementById('inp-survey-title').value.trim() || '설문 참여 전 30초 사전 확인 게이트';
+    var prefillUrl = document.getElementById('inp-prefill-url').value.trim();
+    var cfgJson = JSON.stringify({ title: title, prefillUrl: prefillUrl }).replace(/<\/script/gi, '<\\/script');
+
+    var html = [
+      '<!doctype html>',
+      '<html lang="ko">',
+      '<head>',
+      '<meta charset="utf-8">',
+      '<meta name="viewport" content="width=device-width, initial-scale=1">',
+      '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; img-src data:; style-src \'unsafe-inline\'; script-src \'unsafe-inline\'; form-action \'none\'">',
+      '<title>' + escHtml(title) + ' · 사전 게이트</title>',
+      '<style>',
+      '*{box-sizing:border-box}body{margin:0;background:#f4f6f2;color:#172b28;font:16px/1.6 system-ui,"Malgun Gothic",sans-serif;word-break:keep-all}',
+      'main{max-width:600px;margin:28px auto;padding:0 16px}.card{background:#fff;border:1px solid #d6dfd9;border-radius:18px;padding:24px}',
+      'h1{font-size:1.35rem;margin:0 0 8px;color:#116451}label{display:block;border:1px solid #bdcec6;padding:12px;border-radius:12px;margin:8px 0;cursor:pointer}',
+      'label:has(:checked){background:#e7f4ea;border-color:#116451}input[type=radio]{accent-color:#116451;margin-right:8px}',
+      'button,a.btn{display:inline-block;font:inherit;font-weight:700;padding:11px 16px;border-radius:10px;border:1px solid #116451;background:#116451;color:#fff;cursor:pointer;text-decoration:none;text-align:center}',
+      'button.sec{background:#fff;color:#172b28;border-color:#bdcec6}',
+      'code,pre{font-family:ui-monospace,Consolas,monospace;background:#f2f6f3;padding:8px 10px;border-radius:8px;display:block;word-break:break-all}',
+      '.hidden{display:none}.err{color:#9b1c1c;font-weight:700;min-height:22px;margin-top:6px}',
+      '</style></head><body><main><div class="card">',
+      '<h1 id="gate-title">' + escHtml(title) + '</h1>',
+      '<p id="gate-desc">본 설문(구글폼·네이버폼)으로 이동하기 전, 안내 문구 이해 여부를 확인하는 30초 사전 단계입니다. 외부 서버로 개인정보를 전송하지 않습니다.</p>',
+      '<div id="step-intro"><button type="button" id="start-gate">사전 확인 시작하기</button></div>',
+      '<div id="step-check" class="hidden">',
+      '  <p><strong>안내 문구:</strong> 본 조사의 응답은 통계 목적으로만 사용되며, 특정 개인을 식별하지 않습니다. 아래 보기 중 <strong>"통계 목적으로만 사용된다"</strong>를 선택해 주세요.</p>',
+      '  <button type="button" id="gate-switch" class="sec" style="margin-bottom:10px;">화면 읽기/접근성 대체 확인으로 전환</button>',
+      '  <div id="gate-options" role="radiogroup">',
+      '    <label><input type="radio" name="gate_ans" value="wrong1">상업적 광고 발송에 활용된다</label>',
+      '    <label><input type="radio" name="gate_ans" value="ok">통계 목적으로만 사용된다</label>',
+      '    <label><input type="radio" name="gate_ans" value="wrong2">실명과 연락처가 공개된다</label>',
+      '  </div>',
+      '  <div class="err" id="gate-err" role="alert"></div>',
+      '  <button type="button" id="finish-gate" style="margin-top:10px;">확인 완료 및 연결 토큰 생성</button>',
+      '</div>',
+      '<div id="step-done" class="hidden">',
+      '  <p><strong>사전 확인 토큰(SG1)이 생성되었습니다.</strong></p>',
+      '  <code id="sg-token-out"></code>',
+      '  <div style="margin-top:12px;display:flex;gap:8px;flex-wrap:wrap;">',
+      '    <a id="prefill-link-out" class="btn" href="#" target="_blank" rel="noopener noreferrer">본 설문으로 이동하기</a>',
+      '    <button type="button" id="copy-gate-token" class="sec">토큰 복사</button>',
+      '  </div>',
+      '</div>',
+      '</div></main>',
+      '<script type="application/json" id="gate-cfg">' + cfgJson + '<' + '/script>',
+      '<script>',
+      '(function(){',
+      'var cfg=JSON.parse(document.getElementById("gate-cfg").textContent);',
+      'var active=false,flowStart=0,screenStart=0,screens=[],lastLabelTs=0,usedSwitch=false;',
+      'var tele={pointerMoves:0,zeroCoordClicks:0,pasteCount:0,webdriver:navigator.webdriver?1:0,uaHeadless:/HeadlessChrome|HeadlessEdg/i.test(navigator.userAgent||"")?1:0,deviceMismatch:0};',
+      'function mismatch(){var ua=navigator.userAgent||"",pf=(navigator.platform||"").toLowerCase();if(window.innerWidth===0||window.innerHeight===0||(window.screen&&screen.width===0))return 1;if(/Android/i.test(ua)&&/win|mac/i.test(pf))return 1;if(/(iPhone|iPad)/i.test(ua)&&!/iphone|ipad|mac|ios/i.test(pf))return 1;return 0;}',
+      'tele.deviceMismatch=mismatch();',
+      'function crc16(s){var c=0xffff;for(var i=0;i<s.length;i++){c^=(s.charCodeAt(i)&0xff)<<8;for(var b=0;b<8;b++){c=(c&0x8000)?((c<<1)^0x1021):(c<<1);c&=0xffff;}}return c.toString(16).padStart(4,"0");}',
+      'document.addEventListener("pointermove",function(){if(active)tele.pointerMoves++;},{passive:true});',
+      'document.addEventListener("click",function(e){if(!active)return;if(e.target&&e.target.tagName==="LABEL")lastLabelTs=performance.now();if(e.target&&e.target.tagName==="INPUT"&&performance.now()-lastLabelTs<40)return;if(!(e.isTrusted&&(e.clientX>0||e.clientY>0)))tele.zeroCoordClicks++;},true);',
+      'document.addEventListener("paste",function(){if(active)tele.pasteCount++;});',
+      'document.getElementById("start-gate").onclick=function(){active=true;flowStart=performance.now();screens.push(Math.max(0,Math.round(flowStart-0)));screenStart=flowStart;document.getElementById("step-intro").classList.add("hidden");document.getElementById("step-check").classList.remove("hidden");};',
+      'document.getElementById("gate-switch").onclick=function(){usedSwitch=true;this.textContent="접근성 대체 확인 활성화됨";};',
+      'document.getElementById("finish-gate").onclick=function(){',
+      '  var sel=document.querySelector("input[name=gate_ans]:checked");',
+      '  if(!sel&&!usedSwitch){document.getElementById("gate-err").textContent="보기를 하나 선택해 주세요.";return;}',
+      '  active=false;',
+      '  var dur=Math.max(0,Math.round(performance.now()-screenStart));',
+      '  var arr=[Math.max(100,Math.round(screenStart-flowStart))||dur,dur];',
+      '  var elapsedMs=Math.max(0,Math.round(performance.now()-flowStart));',
+      '  var minMs=Math.min.apply(null,arr);',
+      '  var mean=arr.reduce(function(a,b){return a+b;},0)/arr.length;',
+      '  var v=arr.reduce(function(a,b){return a+(b-mean)*(b-mean);},0)/arr.length;',
+      '  var cv=mean>0?Math.sqrt(v)/mean:0;',
+      '  var checkFail=(!usedSwitch&&sel&&sel.value!=="ok")?1:0;',
+      '  var elDs=Math.min(36000,Math.max(0,Math.round(elapsedMs/100)));',
+      '  var minCs=Math.min(60000,Math.max(0,Math.round(minMs/10)));',
+      '  var cvBp=Math.min(999,Math.max(0,Math.round(cv*100)));',
+      '  var ptrB=Math.min(999,Math.max(0,Math.round(tele.pointerMoves)));',
+      '  var fl=0;if(tele.webdriver)fl|=0x01;if(tele.uaHeadless)fl|=0x02;if(tele.deviceMismatch)fl|=0x04;if(tele.zeroCoordClicks>0)fl|=0x08;if(tele.pasteCount>0)fl|=0x10;if(usedSwitch)fl|=0x20;if(checkFail)fl|=0x40;',
+      '  var payload="SG1."+elDs+"."+minCs+"."+cvBp+"."+ptrB+"."+(fl&0x7f).toString(16).padStart(2,"0");',
+      '  var token=payload+"."+crc16(payload);',
+      '  document.getElementById("sg-token-out").textContent=token;',
+      '  var linkEl=document.getElementById("prefill-link-out");',
+      '  var base=cfg.prefillUrl||"";',
+      '  var outUrl="#";',
+      '  if(base){outUrl=base.indexOf("{{SG_TOKEN}}")!==-1?base.replace(/\\{\\{SG_TOKEN\\}\\}/g,encodeURIComponent(token)):(base+(base.indexOf("?")===-1?"?":"&")+"sg_token="+encodeURIComponent(token));}',
+      '  linkEl.href=outUrl;',
+      '  if(!base){linkEl.style.display="none";}',
+      '  document.getElementById("copy-gate-token").onclick=function(){if(navigator.clipboard)navigator.clipboard.writeText(token);};',
+      '  document.getElementById("step-check").classList.add("hidden");',
+      '  document.getElementById("step-done").classList.remove("hidden");',
+      '};',
+      '})();',
+      '<' + '/script></body></html>'
+    ].join('\n');
+    return html;
+  }
+
+  document.getElementById('dl-standalone-html').addEventListener('click', function () {
+    triggerDownload(buildStandaloneSurveyHtml(), 'text/html;charset=utf-8', 'surveyguard-standalone.html');
+    builderStatusEl.textContent = '강화형 독립 설문 HTML을 다운로드했습니다.';
+  });
+
+  document.getElementById('dl-pregate-html').addEventListener('click', function () {
+    triggerDownload(buildPreGateHtml(), 'text/html;charset=utf-8', 'surveyguard-pregate.html');
+    builderStatusEl.textContent = '30초 사전 게이트 HTML을 다운로드했습니다.';
+  });
+
+  renderQuestionTable();
+
+  /* -------------------- 9. Tab 3: Live Qualtrics & LimeSurvey Snippets -------------------- */
+  var inpPrefix = document.getElementById('inp-prefix');
+  var codeQualtrics = document.getElementById('code-qualtrics');
+  var codeLimesurvey = document.getElementById('code-limesurvey');
+  var qFieldName = document.getElementById('q-field-name');
+  var lsFieldName = document.getElementById('ls-field-name');
+
+  function sanitizePrefix(raw) {
+    var p = String(raw || '').replace(/[^A-Za-z0-9_]/g, '');
+    return p || 'sg_';
+  }
+
+  function makeQualtricsSnippet(prefix) {
+    return [
+      '<script>',
+      '(function () {',
+      '  "use strict";',
+      '  var PREFIX = ' + JSON.stringify(prefix) + ';',
+      '  var STORAGE_KEY = PREFIX + "paradata_state_v1";',
+      '  function crc16CcittFalse(str) {',
+      '    var crc = 0xffff;',
+      '    for (var i = 0; i < str.length; i++) {',
+      '      crc ^= (str.charCodeAt(i) & 0xff) << 8;',
+      '      for (var b = 0; b < 8; b++) {',
+      '        crc = (crc & 0x8000) ? ((crc << 1) ^ 0x1021) : (crc << 1);',
+      '        crc &= 0xffff;',
+      '      }',
+      '    }',
+      '    return crc.toString(16).padStart(4, "0");',
+      '  }',
+      '  function detectDeviceMismatch() {',
+      '    try {',
+      '      var ua = navigator.userAgent || "", pf = (navigator.platform || "").toLowerCase();',
+      '      if (window.innerWidth === 0 || window.innerHeight === 0 || (window.screen && screen.width === 0)) return 1;',
+      '      if (/Android/i.test(ua) && /win|mac/i.test(pf)) return 1;',
+      '      if (/(iPhone|iPad)/i.test(ua) && !/iphone|ipad|mac|ios/i.test(pf)) return 1;',
+      '    } catch (_) { return 0; }',
+      '    return 0;',
+      '  }',
+      '  function loadState() {',
+      '    try { var raw = sessionStorage.getItem(STORAGE_KEY); if (raw) { var p = JSON.parse(raw); if (p && Array.isArray(p.screens)) return p; } } catch (_) {}',
+      '    return { flowStartEpoch: Date.now(), screens: [], pointerMoves: 0, zeroCoordClicks: 0, pasteCount: 0, usedSwitch: 0, gateCheckFail: 0 };',
+      '  }',
+      '  function saveState(st) { try { sessionStorage.setItem(STORAGE_KEY, JSON.stringify(st)); } catch (_) {} }',
+      '  function buildSg1(st) {',
+      '    var arr = st.screens.length ? st.screens : [0];',
+      '    var minMs = Math.min.apply(null, arr), sum = 0;',
+      '    for (var i = 0; i < arr.length; i++) sum += arr[i];',
+      '    var mean = sum / arr.length, v = 0;',
+      '    for (var j = 0; j < arr.length; j++) { var d = arr[j] - mean; v += d * d; }',
+      '    var cv = mean > 0 ? Math.sqrt(v / arr.length) / mean : 0;',
+      '    var elapsedMs = Math.max(0, Date.now() - st.flowStartEpoch);',
+      '    var elDs = Math.min(36000, Math.max(0, Math.round(elapsedMs / 100)));',
+      '    var minCs = Math.min(60000, Math.max(0, Math.round(minMs / 10)));',
+      '    var cvBp = Math.min(999, Math.max(0, Math.round(cv * 100)));',
+      '    var ptrB = Math.min(999, Math.max(0, Math.round(st.pointerMoves)));',
+      '    var fl = 0, ua = navigator.userAgent || "";',
+      '    if (navigator.webdriver) fl |= 0x01;',
+      '    if (/HeadlessChrome|HeadlessEdg/i.test(ua)) fl |= 0x02;',
+      '    if (detectDeviceMismatch()) fl |= 0x04;',
+      '    if (st.zeroCoordClicks > 0) fl |= 0x08;',
+      '    if (st.pasteCount > 0) fl |= 0x10;',
+      '    if (st.usedSwitch) fl |= 0x20;',
+      '    if (st.gateCheckFail) fl |= 0x40;',
+      '    var payload = "SG1." + elDs + "." + minCs + "." + cvBp + "." + ptrB + "." + (fl & 0x7f).toString(16).padStart(2, "0");',
+      '    return payload + "." + crc16CcittFalse(payload);',
+      '  }',
+      '  var state = loadState(), screenStart = performance.now(), lastLabelTs = 0, flushed = false;',
+      '  document.addEventListener("pointermove", function () { state.pointerMoves += 1; }, { passive: true });',
+      '  document.addEventListener("click", function (e) {',
+      '    if (e.target && e.target.tagName === "LABEL") lastLabelTs = performance.now();',
+      '    if (e.target && e.target.tagName === "INPUT" && performance.now() - lastLabelTs < 40) return;',
+      '    if (e.target && e.target.closest && e.target.closest("[data-sg-switch], .sg-switch-btn")) state.usedSwitch = 1;',
+      '    if (!(e.isTrusted && (e.clientX > 0 || e.clientY > 0))) state.zeroCoordClicks += 1;',
+      '  }, true);',
+      '  document.addEventListener("paste", function () { state.pasteCount += 1; });',
+      '  if (typeof Qualtrics !== "undefined" && Qualtrics.SurveyEngine) {',
+      '    if (Qualtrics.SurveyEngine.addOnload) Qualtrics.SurveyEngine.addOnload(function () { flushed = false; screenStart = performance.now(); });',
+      '    if (Qualtrics.SurveyEngine.addOnPageSubmit) Qualtrics.SurveyEngine.addOnPageSubmit(function () {',
+      '      if (flushed) return; flushed = true;',
+      '      state.screens.push(Math.max(0, Math.round(performance.now() - screenStart)));',
+      '      saveState(state);',
+      '      if (Qualtrics.SurveyEngine.setEmbeddedData) Qualtrics.SurveyEngine.setEmbeddedData(PREFIX + "token", buildSg1(state));',
+      '    });',
+      '  }',
+      '})();',
+      '<' + '/script>'
+    ].join('\n');
+  }
+
+  function makeLimesurveySnippet(prefix) {
+    var qCode = prefix + 'token';
+    return [
+      '<script>',
+      '(function () {',
+      '  "use strict";',
+      '  var PREFIX = ' + JSON.stringify(prefix) + ';',
+      '  var QUESTION_CODE = ' + JSON.stringify(qCode) + ';',
+      '  var STORAGE_KEY = PREFIX + "ls_paradata_v1";',
+      '  function crc16CcittFalse(str) {',
+      '    var crc = 0xffff;',
+      '    for (var i = 0; i < str.length; i++) {',
+      '      crc ^= (str.charCodeAt(i) & 0xff) << 8;',
+      '      for (var b = 0; b < 8; b++) {',
+      '        crc = (crc & 0x8000) ? ((crc << 1) ^ 0x1021) : (crc << 1);',
+      '        crc &= 0xffff;',
+      '      }',
+      '    }',
+      '    return crc.toString(16).padStart(4, "0");',
+      '  }',
+      '  function detectDeviceMismatch() {',
+      '    try {',
+      '      var ua = navigator.userAgent || "", pf = (navigator.platform || "").toLowerCase();',
+      '      if (window.innerWidth === 0 || window.innerHeight === 0 || (window.screen && screen.width === 0)) return 1;',
+      '      if (/Android/i.test(ua) && /win|mac/i.test(pf)) return 1;',
+      '      if (/(iPhone|iPad)/i.test(ua) && !/iphone|ipad|mac|ios/i.test(pf)) return 1;',
+      '    } catch (_) { return 0; }',
+      '    return 0;',
+      '  }',
+      '  function loadState() {',
+      '    try { var raw = sessionStorage.getItem(STORAGE_KEY); if (raw) { var p = JSON.parse(raw); if (p && Array.isArray(p.screens)) return p; } } catch (_) {}',
+      '    return { flowStartEpoch: Date.now(), screens: [], pointerMoves: 0, zeroCoordClicks: 0, pasteCount: 0, usedSwitch: 0, gateCheckFail: 0 };',
+      '  }',
+      '  function saveState(st) { try { sessionStorage.setItem(STORAGE_KEY, JSON.stringify(st)); } catch (_) {} }',
+      '  function buildSg1(st) {',
+      '    var arr = st.screens.length ? st.screens : [0];',
+      '    var minMs = Math.min.apply(null, arr), sum = 0;',
+      '    for (var i = 0; i < arr.length; i++) sum += arr[i];',
+      '    var mean = sum / arr.length, v = 0;',
+      '    for (var j = 0; j < arr.length; j++) { var d = arr[j] - mean; v += d * d; }',
+      '    var cv = mean > 0 ? Math.sqrt(v / arr.length) / mean : 0;',
+      '    var elapsedMs = Math.max(0, Date.now() - st.flowStartEpoch);',
+      '    var elDs = Math.min(36000, Math.max(0, Math.round(elapsedMs / 100)));',
+      '    var minCs = Math.min(60000, Math.max(0, Math.round(minMs / 10)));',
+      '    var cvBp = Math.min(999, Math.max(0, Math.round(cv * 100)));',
+      '    var ptrB = Math.min(999, Math.max(0, Math.round(st.pointerMoves)));',
+      '    var fl = 0, ua = navigator.userAgent || "";',
+      '    if (navigator.webdriver) fl |= 0x01;',
+      '    if (/HeadlessChrome|HeadlessEdg/i.test(ua)) fl |= 0x02;',
+      '    if (detectDeviceMismatch()) fl |= 0x04;',
+      '    if (st.zeroCoordClicks > 0) fl |= 0x08;',
+      '    if (st.pasteCount > 0) fl |= 0x10;',
+      '    if (st.usedSwitch) fl |= 0x20;',
+      '    if (st.gateCheckFail) fl |= 0x40;',
+      '    var payload = "SG1." + elDs + "." + minCs + "." + cvBp + "." + ptrB + "." + (fl & 0x7f).toString(16).padStart(2, "0");',
+      '    return payload + "." + crc16CcittFalse(payload);',
+      '  }',
+      '  function findTargetInput() {',
+      '    var sels = ["input[data-sg-token=\\"1\\"]", "[data-sg-code=\\"" + QUESTION_CODE + "\\"] input[type=\\"text\\"]", "input[name=\\"" + QUESTION_CODE + "\\"]", "input[id^=\\"answer\\"][id$=\\"" + QUESTION_CODE + "\\"]", ".sg-token-question input[type=\\"text\\"]"];',
+      '    for (var i = 0; i < sels.length; i++) { var el = document.querySelector(sels[i]); if (el) return el; }',
+      '    return null;',
+      '  }',
+      '  var state = loadState(), screenStart = performance.now(), lastLabelTs = 0, flushed = false;',
+      '  document.addEventListener("pointermove", function () { state.pointerMoves += 1; }, { passive: true });',
+      '  document.addEventListener("click", function (e) {',
+      '    if (e.target && e.target.tagName === "LABEL") lastLabelTs = performance.now();',
+      '    if (e.target && e.target.tagName === "INPUT" && performance.now() - lastLabelTs < 40) return;',
+      '    if (e.target && e.target.closest && e.target.closest("[data-sg-switch], .sg-switch-btn")) state.usedSwitch = 1;',
+      '    if (!(e.isTrusted && (e.clientX > 0 || e.clientY > 0))) state.zeroCoordClicks += 1;',
+      '  }, true);',
+      '  document.addEventListener("paste", function () { state.pasteCount += 1; });',
+      '  function commit() {',
+      '    if (flushed) return; flushed = true;',
+      '    state.screens.push(Math.max(0, Math.round(performance.now() - screenStart)));',
+      '    saveState(state);',
+      '    var target = findTargetInput();',
+      '    if (target) { target.value = buildSg1(state); }',
+      '  }',
+      '  var form = document.getElementById("limesurvey") || document.querySelector("form[name=\\"limesurvey\\"]");',
+      '  if (form) form.addEventListener("submit", commit);',
+      '  var btn = document.getElementById("ls-button-submit");',
+      '  if (btn) btn.addEventListener("click", commit);',
+      '})();',
+      '<' + '/script>'
+    ].join('\n');
+  }
+
+  function refreshSnippets() {
+    var prefix = sanitizePrefix(inpPrefix.value);
+    qFieldName.textContent = prefix + 'token';
+    lsFieldName.textContent = prefix + 'token';
+    codeQualtrics.value = makeQualtricsSnippet(prefix);
+    codeLimesurvey.value = makeLimesurveySnippet(prefix);
+  }
+
+  inpPrefix.addEventListener('input', refreshSnippets);
+  document.getElementById('copy-qualtrics').addEventListener('click', function () {
+    copyText(codeQualtrics.value, document.getElementById('copy-q-msg'));
+  });
+  document.getElementById('copy-limesurvey').addEventListener('click', function () {
+    copyText(codeLimesurvey.value, document.getElementById('copy-ls-msg'));
+  });
+
+  refreshSnippets();
+})();
+</script>
+</body>
+</html>

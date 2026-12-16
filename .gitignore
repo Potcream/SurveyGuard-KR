@@ -1,0 +1,12 @@
+node_modules/
+**/node_modules/
+.tmp/
+**/.tmp/
+__pycache__/
+**/__pycache__/
+*.pyc
+.env
+.env.*
+benchmark/real/
+spreadsheet/custom.xlsx
+*.original.jsonl
