@@ -1,0 +1,11 @@
+stratum,pi_2beolsik_android_unknown,pi_cheonjiin_android_unknown,grid_role,effective_n,post_excess_lambda_mean,nb_L4_q05_bp,nb_L15_q01_bp,nb_L15_q05_bp,nb_L15_q50_bp,nb_L15_q95_bp,nb_L40_q05_bp,unclamped_L15_q05_bp,unclamped_L15_q95_bp,grid_02_08_unclamped_q05_span_bp,grid_02_08_nb_q95_span_bp
+2beolsik,0.0,1.0,endpoint_reference,3.0,1.3504,200.0,213.3,226.7,313.3,586.7,227.5,187.3,491.8,10.8,33.3
+2beolsik,0.2,0.8,core_sensitivity_grid,3.4,1.4318,200.0,213.3,226.7,320.0,600.0,230.0,191.4,505.3,10.8,33.3
+2beolsik,0.5,0.5,core_sensitivity_grid,4.0,1.5289,200.0,213.3,226.7,333.3,620.0,232.5,197.2,519.7,10.8,33.3
+2beolsik,0.8,0.2,core_sensitivity_grid,4.6,1.605,200.0,213.3,226.7,340.0,633.3,235.0,202.2,529.8,10.8,33.3
+2beolsik,1.0,0.0,endpoint_reference,5.0,1.6474,200.0,213.3,233.3,340.0,640.0,235.0,205.3,535.0,10.8,33.3
+cheonjiin,0.0,1.0,endpoint_reference,4.0,2.0015,275.0,300.0,313.3,446.7,846.7,317.5,229.9,803.8,1.4,40.0
+cheonjiin,0.2,0.8,core_sensitivity_grid,3.6,2.0405,275.0,300.0,313.3,446.7,860.0,317.5,228.7,820.0,1.4,40.0
+cheonjiin,0.5,0.5,core_sensitivity_grid,3.0,2.1062,275.0,300.0,313.3,453.3,880.0,317.5,227.3,848.0,1.4,40.0
+cheonjiin,0.8,0.2,core_sensitivity_grid,2.4,2.1816,275.0,300.0,313.3,460.0,900.0,317.5,227.4,881.1,1.4,40.0
+cheonjiin,1.0,0.0,endpoint_reference,2.0,2.2381,275.0,300.0,313.3,460.0,920.0,317.5,229.5,906.0,1.4,40.0
