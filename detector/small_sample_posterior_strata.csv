@@ -1,0 +1,9 @@
+stratum,metric_system,analysis_mode,include_self_exp,use_unknown_mixture,raw_row_count,effective_n,mechanical_offset_bp,post_excess_lambda_mean,post_excess_lambda_sd,lambda_ci90_width,nb_L4_q01_bp,nb_L4_q05_bp,nb_L15_q01_bp,nb_L15_q05_bp,nb_L15_q50_bp,nb_L15_q95_bp,nb_L40_q05_bp,shifted_ln_L15_q05_bp
+ios_jamo_kd,ios_keydown,official_indep_n15,False,True,15,15.0,220.0,1.9923,0.3775,1.12,200.0,225.0,226.7,246.7,386.7,700.0,252.5,256.5
+moakey,non_ios_comp,official_indep_n0_prior_only,False,True,0,0,105.0,1.4015,1.0204,3.22,100.0,100.0,100.0,100.0,180.0,566.7,110.0,120.4
+moakey,non_ios_comp,audit_incl_self_n1,True,True,1,1.0,105.0,0.7967,0.7092,1.96,100.0,100.0,100.0,100.0,140.0,386.7,107.5,108.6
+2beolsik,non_ios_comp,official_indep_latent_mix,False,True,5,3.64,235.0,1.4513,0.5688,1.68,225.0,225.0,233.3,246.7,340.0,626.7,250.0,280.7
+2beolsik,non_ios_comp,determ_unknown_as_2beolsik_ablation,False,False,5,5.0,235.0,1.6443,0.5396,1.68,225.0,225.0,233.3,253.3,360.0,660.0,255.0,285.5
+2beolsik,non_ios_comp,audit_incl_self,True,True,6,4.64,235.0,1.2327,0.4821,1.4,225.0,225.0,233.3,240.0,326.7,573.3,247.5,261.5
+cheonjiin,non_ios_comp,official_indep_latent_mix,False,True,4,3.25,350.0,1.8961,0.7431,2.38,350.0,350.0,346.7,353.3,480.0,886.7,362.5,367.9
+cheonjiin,non_ios_comp,audit_incl_self,True,True,5,4.25,350.0,1.5929,0.6935,2.24,350.0,350.0,346.7,346.7,440.0,853.3,355.0,352.0
