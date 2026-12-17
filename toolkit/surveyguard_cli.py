@@ -1314,7 +1314,7 @@ def build_precision_burden_rows(
     recall_pct: float = 55.83,
     fpr_rates: tuple[tuple[str, float], ...] = (
         ("2.4% (Zhang et al., 2026)", 2.4),
-        ("4.1% (Affonso et al., 2026)", 4.1),
+        ("4.1% (Affonso, 2026)", 4.1),
         ("7.2% (n=40 무오탐 95% 상한)", 7.2),
     ),
     contaminations: tuple[float, ...] = (1.0, 5.0, 10.0, 20.0),

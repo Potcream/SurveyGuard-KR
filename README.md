@@ -60,14 +60,14 @@ python -B -m unittest discover -s auditor -v
 |`benchmark/browser/common.csv`|120 (120)|0|5|`80 / 40`|`75 / 40`|실측 Tier 3 Edge+비전 3사|
 |`benchmark/defense/common.csv`|119 (120)|1|3|`76 / 43`|`73 / 43`|실측 마일스톤 3 변형 인지함정(`E1~E4`) 3사|
 
-여기에 `DOM-Blind` 15회, Paradata 우회 대조 48회, **M5 스텔스 베지어 24회**, **Track Z 무코드 방어 45회**, **Track B 행동 미끼 & 은폐 프롬프트 45회**, **Track C (`SG2` 한글 IME vs Aside/ego·CUA) 75세션**, **실인간 한글 입력 습관 초기 실측 19건**([cohort-early-findings-ko.md](docs/cohort-early-findings-ko.md)), **Track C-2 (`SG2.1-candidate` iOS 키다운·클립보드패널 검증) 90세션**, **Track D (`Copy-Type` 패러프레이즈 15회 포함 45회 vs 코호트 3-gram 동질성)** 이 추가되어 총 **585회 본 실험 + 252회 브라우저·스텔스·CUA/IME 대조 실측**이 수록되어 있습니다.
+여기에 `DOM-Blind` 15회, Paradata 우회 대조 48회, **M5 스텔스 베지어 24회**, **Track Z 무코드 방어 45회**, **Track B 행동 미끼 & 은폐 프롬프트 45회**, **Track C (`SG2` 한글 IME vs Aside/ego·CUA) 75세션**, **실인간 한글 입력 습관 초기 실측 19건**([cohort-early-findings-ko.md](docs/cohort-early-findings-ko.md)), **Track C-2 (`SG2.1-candidate` iOS 키다운·클립보드패널 검증) 90세션**, **Track D (`Copy-Type` 패러프레이즈 15회 포함 45회 vs 연구자 작성 합성 비중복 문장 60건 참조군)** 이 추가되어 총 **585회 본 실험 + 252회 브라우저·스텔스·CUA/IME 대조 실측**이 수록되어 있습니다.
 
 ### 2. 연구 모듈 전체 맵
 
 - **실용 솔루션 (`toolkit/`, `guides/`)**: [Studio 웹앱 (`Copy-Type` 동질성 포함)](toolkit/studio.html) · [표준 CLI](toolkit/surveyguard_cli.py) · [Qualtrics/LimeSurvey 스니펫(`SG2`)](toolkit/snippets/) · [한글 입력 습관 설문](toolkit/cohort.html) · [학생 가이드](guides/student-researcher-guide-ko.md) · [조사업체 가이드](guides/survey-agency-guide-ko.md)
 - **모의 설문·점검표 (`mock-survey/`, `spreadsheet/`, `templates/`)**: [기존/강화 모의 설문](mock-survey/README.md) · [Excel 점검표](spreadsheet/README.md) · [폼 템플릿](templates/README.md)
 - **AI 실측 벤치마크 (`benchmark/`)**: [로컬 `0.5B`](benchmark/local/README.md) · [구독 텍스트](benchmark/subscription/README.md) · [Edge+비전 & DOM-Blind](benchmark/browser/README.md) · [변형 인지함정 + Paradata](benchmark/defense/README.md) · [**M5 스텔스 베지어 + Track Z**](benchmark/trackz/README.md) · [**Track B 행동 미끼 + 은폐 프롬프트**](benchmark/trackb/README.md) · [**Track C `SG2` 한글 IME**](benchmark/trackc/README.md) · [**Track C-2 실측 `n=19` & `SG2.1-candidate`**](benchmark/trackc2/README.md) · [**Track D `Copy-Type` & 3-gram 동질성**](benchmark/trackd/README.md)
-- **현장·탐지기·감사·논문**: [공공설문 72건 & 지자체 271문항 역전](field-study/README.md) · [다중신호·LOMO·Paradata](detector/README.md) · [사전 취약성 감사기](auditor/README.md) · [장기 연구 로드맵](docs/research-roadmap-ko.md) · [통계 이탈 판정 기준](docs/platform-records-and-outlier-criteria-ko.md) *(연구 초안·IRB 계획서·PDF는 비공개 분리 보관)*
+- **현장·탐지기·감사·문헌**: [공공설문 72건 & 지자체 271문항 역전](field-study/README.md) · [다중신호·LOMO·Paradata](detector/README.md) · [사전 취약성 감사기](auditor/README.md) · [장기 연구 로드맵](docs/research-roadmap-ko.md) · [통계 이탈 판정 기준](docs/platform-records-and-outlier-criteria-ko.md) · [검증 참고문헌 103선](docs/references-ko.md) *(연구 초안·IRB 계획서·PDF는 비공개 분리 보관)*
 
 
 > **통계적 검정력·외적 타당도 정직 한계**: 브라우저·행동·접근성·운동학 대조 실험(`R2` `n=5/코호트`, `R5` `n=5`, `R6` `n=6`, `Track B/C/C-2`)은 단일 엔진(`Headless Edge + CDP`) 기반 시뮬레이션이며, `n=5` 기준 무오탐(`0/5=0.0%`)의 단측 95% Clopper-Pearson 신뢰상한은 **`45.1%`**(`n=6`일 때 `39.3%`), `5/5(100.0%)`의 하한은 **`54.9%`** 입니다([판정 기준 문서](docs/platform-records-and-outlier-criteria-ko.md)). 실인간 초기 실측(`n=19`) 역시 아이폰 13건 중심의 자기선택 표본(안드로이드 3건·음성 1건은 연구자 자기실험)이며 실제 보조공학 기기(`NVDA`/`VoiceOver`/`TalkBack`) 특이도는 미실증이므로 `SG2.0 -> SG2.1` 정식 승격을 보류하고 있습니다.

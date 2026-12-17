@@ -111,8 +111,8 @@ Aside / `ego-browser`(접근성 트리 `@ref` · 실제 로그인 브라우저 �
 |`aside_ego_a11y_ref`|0.0%|`0.0`|1.0|`0.66`|20.0%|100.0%|**100.0%** (`IME·Hover·Cent 100%`)|
 |`cua_os_clipboard_inject`|0.0%|`0.0`|2.0|`8.44`|33.33%|0.0%|**100.0%** (`IME·Hover 100%`)|
 |`cua_hardened_bezier_char`|0.0%|`0.0`|234.13|`8.92`|6.67%|0.0%|**100.0%** (**`IME 100%`** 만 적발)|
-|`human_desktop_kr_ime`|0.0%|`348.73`|228.73|`9.38`|0.0%|0.0%|**0.0%** (오탐 0건)|
-|`human_mobile_touch_kr_ime`|100.0%|`348.73`|0.0|`8.61`|**100.0% (오탐!)**|0.0%|**0.0%** (`touch_session` 면제)|
+|`human_desktop_kr_ime` (모사 대조군)|0.0%|`348.73`|228.73|`9.38`|0.0%|0.0%|**0.0%** (오탐 0건)|
+|`human_mobile_touch_kr_ime` (모사 대조군)|100.0%|`348.73`|0.0|`8.61`|**100.0% (오탐!)**|0.0%|**0.0%** (`touch_session` 면제)|
 
 - **핵심 도약**: ① **자체 웹폼·Qualtrics·LimeSurvey** 에서는 `SG2` 한글 자모 조합 이벤트(`compositionupdate`) 계측으로 강화 스텔스 CUA(베지어 + 234ms 호버 + 글자 단위 지연)까지 **100% 적발**하면서 모바일 터치 정상 사용자 오탐률을 **100% → 0%** 로 제거했습니다. ② 단, JS 삽입이 불가한 무료 폼(구글·네이버폼)과 서술 문항이 없는 순수 객관식, 향후 커널 수준 한글 스캔코드 에뮬레이터에 대해서는 **입구 본인인증 · 추첨제 · 코호트 3-gram 동형성** 결합이 필수입니다.
 
@@ -128,8 +128,8 @@ Aside / `ego-browser`(접근성 트리 `@ref` · 실제 로그인 브라우저 �
 - **승격 유보 원칙**: `SG2.0` 기본 판정은 **실측 30건+ 확보 시까지 현행을 유지**하며, 수집기(`toolkit/`)는 비파괴 방식으로 `keydownTotal`·`inputEvents`·`bulkNoKdFields`만 사전 계측합니다.
 
 ### 3-7-2. `Track C-2` `SG2.1-candidate` 90세션 (`benchmark/trackc2/`) & `Track D` `Copy-Type` 45회 (`benchmark/trackd/`)
-- **Track C-2 (90세션, `seed=9731`)**: `score_paradata_v21_candidate_row`(`ios_keydown_floor_bp=180` + `sig_bulk_paste_or_fill` + `ime_comp_floor_bp=50`)는 ① `human_ios_webkit_jamo` 오탐 `100% → 0%`, ② `human_android_moakey_touch` 오탐 `0%`, ③ 클립보드 패널 `paste=0` 포착 `53.3% → 100%`, ④ iOS UA + 음절당 1키 위조 CUA(`SG2.1-naive` `0%` 우회)를 **`100%` 적발**했고, 키보드 마이크 청크는 검토 태그(`diag_chunk_dictation_candidate`)로 분리했습니다.
-- **Track D `Copy-Type` (45회, `detector/homogeneity.py`)**: 사람이 AI 답을 직접 재타이핑하면 `SG2.1`은 원리상 `0%`만 포착하지만, 무응답(`"없음"`, `"잘 모르겠음"`)·10자 미만 면제 기반 코호트 3-gram 동질성(`>=0.28`)은 60명 인간 기준선 **`HumanFPR = 0.0%`** 를 유지하며 `dom_adversarial` 단일 벤더 `7.7%` 유입 `53.3%`(Claude `10%` 유입 `80.0%`)를 복원했습니다. 반면 페르소나 패러프레이즈(`ct_paraphrase_evasive`)는 서술 3-gram Jaccard를 `0.0883`(`0.0%`)까지 낮춰, 실무에서는 `toolkit/` `[탐색]` 열과 입구인증·다중링크 코호트 격리를 반드시 병행해야 합니다.
+- **Track C-2 (90세션, `seed=9731`)**: `score_paradata_v21_candidate_row`(`ios_keydown_floor_bp=180` + `sig_bulk_paste_or_fill` + `ime_comp_floor_bp=50`)는 ① `human_ios_webkit_jamo`(모사 대조군) 오탐 `100% → 0%`, ② `human_android_moakey_touch`(모사 대조군) 오탐 `0%`, ③ 클립보드 패널 `paste=0` 포착 `53.3% → 100%`, ④ iOS UA + 음절당 1키 위조 CUA(`SG2.1-naive` `0%` 우회)를 **`100%` 적발**했고, 키보드 마이크 청크는 검토 태그(`diag_chunk_dictation_candidate`)로 분리했습니다.
+- **Track D `Copy-Type` (45회, `detector/homogeneity.py`)**: 사람이 AI 답을 직접 재타이핑하면 `SG2.1`은 원리상 `0%`만 포착하지만, 무응답(`"없음"`, `"잘 모르겠음"`)·10자 미만 면제 기반 코호트 3-gram 동질성(`>=0.28`)은 연구자 작성 비중복 합성 한국어 문장 60건 참조군(`SyntheticFPR = 0.0%`; 구성상 비중복)에서 `dom_adversarial` 단일 벤더 `7.7%` 유입 `53.3%`(Claude `10%` 유입 `80.0%`)를 복원했습니다(실제 인간 Copy-Type 물리 키보드 실측으로는 Roh, Kumar, & Ngo, 2025 IEEE IJCB가 가장 가깝습니다). 반면 페르소나 패러프레이즈(`ct_paraphrase_evasive`)는 서술 3-gram Jaccard를 `0.0883`(`0.0%`)까지 낮춰, 실무에서는 `toolkit/` `[탐색]` 열과 입구인증·다중링크 코호트 격리를 반드시 병행해야 합니다.
 
 ---
 
@@ -148,4 +148,4 @@ Milestone 3의 `human_sim`(24회, 오탐 0%)은 합성 스크립트 참조군일
   3. **키보드 전용 / 스크린리더 (Keyboard / Screen-reader)**: `Tab`·`Enter` 탐색 시 클릭 좌표가 `(0, 0)`으로 기록되는 브라우저 특성 때문에 `zero_coord_clicks > 0`이나 `pointer_moves == 0`이 장애인·고령층 오탐으로 이어지지 않도록 `#switch` 및 키보드 이벤트 분리 규칙을 확정합니다.
 
 ### 4-2. 결과 반영
-실제 인간 다기기 기준선 데이터와 교정된 `paradata.py` 임계치, 그리고 Milestone 5의 2세대 미세운동학 예비 검증 결과를 툴킷 기본값·가이드와 비공개 보관 중인 연구 초안에 반영합니다. 학술지 투고는 현재 정해진 계획이 아닙니다.
+실제 인간 다기기 기준선 데이터와 교정된 `paradata.py` 임계치, 그리고 Milestone 5의 2세대 미세운동학 예비 검증 결과를 툴킷 기본값·가이드와 비공개 보관 중인 연구 초안에 반영합니다([검증 참고문헌 103선](references-ko.md) 참조). 학술지 투고는 현재 정해진 계획이 아닙니다.

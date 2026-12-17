@@ -30,22 +30,24 @@
 ### 1. 설문 봇 탐지 일반 (선행 있음)
 
 - narslab/survey-bot-detection — 인센티브 온라인 설문의 11개 필터 파이프라인 + ML. 논문: Ruger et al., Data Science for Transportation (2026). 코드: https://github.com/narslab/survey-bot-detection , 논문: https://link.springer.com/article/10.1007/s42421-026-00158-4
-- 통계적 탐지 문헌: Likert 문항만으로 봇을 잡는 비지도 방법(Ilagan & Falk 2024), 베이지안 잠재계층 모델 등. 즉 "응답 데이터만으로 봇 탐지"는 오래된 분야다.
+- 통계적 탐지 문헌: Likert 문항만으로 봇을 잡는 비지도 방법(Falk, Huang, & Ilagan, 2024, PsyArXiv 프리프린트), 베이지안 잠재계층 모델 등. 즉 "응답 데이터만으로 봇 탐지"는 오래된 분야다.
 - 실무 가이드: NN/g "Kick the Bots Out of Your Survey Data" https://www.nngroup.com/articles/survey-bots/
 
 차별점: 이들은 플랫폼 위험 점수(reCAPTCHA 등), 응답 패턴, 행동 타이밍 중심. 한국어 입력 채널 신호는 없음.
 
 ### 2. 프롬프트 인젝션·미끼 문항 (선행 있음)
 
-- "Safeguarding Crowdsourcing Surveys from ChatGPT with Prompt Injection" (2023) — 숨은 지시로 LLM 응답을 드러내는 기법과 오픈소스 도구. https://pdfs.assets.alphaxiv.org/2306.08833v1.pdf
+- Wang, C., Kernan Freire, S., Zhang, M., Wei, J., Goncalves, J., Kostakos, V., Sarsenbayeva, Z., Schneegass, C., Bozzon, A., & Niforatos, E. (2023/출판본). "Safeguarding Crowdsourcing Surveys from ChatGPT through Prompt Injection" (*PACM HCI*, https://doi.org/10.1145/3757503 ; 프리프린트 https://arxiv.org/abs/2306.08833) — 숨은 지시로 LLM 응답을 드러내는 기법과 오픈소스 도구.
 - 즉 Track B의 숨은 DOM 지시(B1)는 아이디어 자체가 새롭지 않다. SurveyGuard의 기여는 한국 공공설문 맥락에서 은폐 프롬프트 조건까지 포함해 신호별 생존 여부를 실측한 것, 그리고 모드 붕괴 같은 코호트 신호를 찾은 것으로 잡아야 한다.
 
 ### 3. 키스트로크·입력 채널 신호 (인접 선행 있음, 단 IME 조합은 아님)
 
+- 한국어 키스트로크로 LLM 도움 작성을 가린 가장 가까운 선행연구: Roh, Kumar, & Ngo (2025, IEEE IJCB, `arXiv:2507.22956`) 및 Roh & Kumar (2025, ICMLA, `arXiv:2509.24807`). 한국 대학생 69명(후속 50명)이 연구실 물리 키보드로 직접 작성·바꿔 쓰기·옮겨 치기(Transcribed = Copy-Type)를 수행할 때의 KeyDown/KeyUp 시간을 자모 단위로 분석했다. 다만 브라우저 IME 조합 이벤트(`compositionstart/update`), 모바일 가상 키보드, 웹 설문 에이전트는 다루지 않는다.
+- 대규모 모바일 타이핑 공개 기준선: Palin et al. (2019, MobileHCI, `Typing37K`, 37,370명)은 모바일 브라우저 타이핑 키 입력을 수집했으나 영어 타자 참가자 데이터이므로 한글 IME 조합 기준선으로는 쓸 수 없고 사람 간 키 입력 밀도 편차를 가늠하는 참고 자료에 그친다.
 - 키스트로크 타이밍으로 AI 저작을 판별하려는 시도와 그 반박: Condrey (2026), "On the Insecurity of Keystroke-Based AI Authorship Detection" https://arxiv.org/abs/2601.17280v1
   - 핵심 반박 두 가지: (a) 사람이 AI 글을 보고 그대로 타이핑하는 copy-type 공격은 운동 신호가 진짜라 못 잡는다. (b) 타이밍 분포를 흉내 낸 위조 공격도 통한다.
-  - SG2에 대한 함의: SG2가 증명하는 것은 "한글 IME로 실제 입력이 일어났다"이지 "내용을 사람이 만들었다"가 아니다. 발표에서 이 구분을 먼저 밝혀야 반박을 피한다. 대리 응답 시나리오(에이전트가 폼을 직접 채움)에서는 유효하지만, 사람이 AI 답을 옮겨 타이핑하는 경우는 범위 밖이라고 명시할 것.
-- IME composition 이벤트 자체는 웹 개발에서 입력 처리용으로 널리 쓰이는 표준 이벤트다. 탐지 신호로 쓴 공개 사례가 안 보인다는 것이지, 이벤트 자체가 새로운 것은 아니다.
+  - SG2에 대한 함의: SG2가 증명하는 것은 "한글 IME로 실제 입력이 일어났다"이지 "내용을 사람이 만들었다"가 아니다. 대리 응답 시나리오(에이전트가 폼을 직접 채움)에서는 유효하지만, 사람이 AI 답을 옮겨 타이핑하는 경우는 범위 밖이며, 인체 대조는 초기 `n=19` 파일럿([cohort-early-findings-ko.md](cohort-early-findings-ko.md)) 외 `Track C`/`C-2` 대조군이 시뮬레이션임을 명시한다.
+- IME composition 이벤트 자체는 웹 개발에서 입력 처리용으로 널리 쓰이는 표준 이벤트다. 동료심사 연구에서 한글·CJK IME 조합 이벤트를 사람/설문 에이전트 판별 신호로 사용한 공개 사례가 확인되지 않았다는 점이 `SG2`의 정확한 차별 범위다([참고문헌 103선](references-ko.md)).
 
 ### 4. 이름 충돌 주의
 

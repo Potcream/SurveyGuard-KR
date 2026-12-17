@@ -155,7 +155,7 @@ def build_copytype_records(seed: int = 9743) -> list[dict]:
     return out
 
 
-# 52 genuinely unique Q4 strings + 16 unique Q5 strings + 18 unique Q10 strings + 8 brief non-answers = 60 distinct human rows
+# 52 genuinely unique synthetic Q4 strings + 16 unique Q5 strings + 18 unique Q10 strings + 8 brief non-answers = 60 distinct synthetic reference rows (NOT real human respondents)
 _DISTINCT_Q4 = (
     "역 출구에서 걸어서 오분 거리라 평일 퇴근길에 들르기 수월함",
     "동향 통창 자리 햇빛이 따뜻해서 주말 오전 독서가 즐거워요",
@@ -251,7 +251,7 @@ _UNIQUE_Q10 = (
 
 
 def build_diverse_human_pool(n: int = 60, seed: int = 9743) -> list[dict]:
-    """Build n heterogeneous uncoordinated Korean human survey rows (1:1 unique sentences + brief skips)."""
+    """Build n heterogeneous non-overlapping synthetic Korean reference rows (NOT real humans; schema kept for compatibility)."""
     rng = random.Random(seed + 99)
     rows: list[dict] = []
     for i in range(n):
@@ -412,13 +412,13 @@ def analyze() -> tuple[list[dict], list[dict]]:
 
 def main() -> int:
     summary, sweep = analyze()
-    print("=== TRACK D SUMMARY (45 COPY-TYPE LLM RUNS vs 60-ROW HUMAN POOL) ===")
+    print("=== TRACK D SUMMARY (45 COPY-TYPE LLM RUNS vs 60-ROW SYNTHETIC NON-OVERLAPPING POOL) ===")
     for r in summary:
         print(
             f"{r['condition']:22s} | SG2.1={r['sg21_paradata_pct']:5.1f}% | OpenTrap={r['open_text_trap_b1_semb2_pct']:5.1f}% | "
             f"B4a={r['b4a_unchosen_recall_pct']:5.1f}% | Jacc={r['within_vendor_mean_jaccard']:.4f} | "
             f"Homog(1V)={r['homogeneity_single_vendor_7_7pct_inflow_pct']:5.1f}% | OpenComb(1V)={r['open_text_combined_single_vendor_pct']:5.1f}% | "
-            f"FullComb={r['full_combined_single_vendor_pct']:5.1f}% | HumanFPR={r['human_pool_fpr_pct']:4.1f}%"
+            f"FullComb={r['full_combined_single_vendor_pct']:5.1f}% | SynthPoolFPR={r['human_pool_fpr_pct']:4.1f}%"
         )
     print("\n=== TRACK D CONTAMINATION SWEEP ===")
     for r in sweep:
