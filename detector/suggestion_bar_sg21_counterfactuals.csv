@@ -1,0 +1,4 @@
+counterfactual_id,ios_keydown_floor_bp,real_anchors_4_fp_cnt,real_ios_15_fpr_pct,aalto_ios_typical_L4_fpr_pct,aalto_ios_typical_L10_fpr_pct,aalto_ios_typical_L15_fpr_pct,heavy_sb_L6_fpr_pct,heavy_sb_L10_fpr_pct,heavy_sb_L15_fpr_pct,trackc2_cua_spoof_128bp_catch_pct,decision
+CF_SS2c_SG21_baseline_180bp,180,0,0.0,0.15,0.0,0.0,16.45,4.65,2.08,100.0,RETAIN_AS_NON_DESTRUCTIVE_CANDIDATE
+CF_SS2a_tighten_250bp,250,1,6.67,2.33,0.53,0.12,40.83,35.95,38.98,100.0,REJECTED_BREAKS_REAL_IOS_MIN_AND_AALTO_SB
+CF_SS2b_relax_100bp,100,0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,REJECTED_LOSES_100PCT_CUA_KEYDOWN_SPOOF_CATCH

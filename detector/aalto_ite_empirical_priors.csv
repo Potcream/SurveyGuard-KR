@@ -1,0 +1,14 @@
+metric_id,subset,value,std_or_note,source_ref
+ite_sample_en_filtered,mobile_native_en,24750.0,raw=46755,Leino et al. (2024) Cell 6
+ite_sample_fi_filtered,mobile_native_fi,8481.0,raw=8661,Leino et al. (2024) Cell 6
+typing37k_mean_wpm,english_web_volunteers_37370,36.2,uncorrected_err_pct=2.34; pred_wpm_corr_neg,Palin et al. (2019) MobileHCI
+kspc_none_mean,en_no_ite,1.1386,sd=0.1029,Leino et al. (2024) Cell 103
+kspc_ac_only_mean,en_autocorrect_only,1.115,sd=0.0836,Leino et al. (2024) Cell 103
+kspc_pred_only_mean,en_suggestion_bar_only,1.0989,sd=0.1022,Leino et al. (2024) Cell 103
+kspc_both_mean,en_sb_plus_ac,1.0734,lowest_kspc_regime,Leino et al. (2024) Cell 103
+corr_prediction_kspc_en_both,en_both_users,-0.5582,all_en=-0.4571 (Cell 29/33),Leino et al. (2024) Cell 33
+corr_age_prediction_en,en_all_mobile,0.2049,fi=+0.1385 (Cell 30); older users rely more on SB,Leino et al. (2024) Cell 29
+sb_user_share_iphone_en,en_iphone_mobile,0.5644,median_ppw=0.0243; both_mean=0.0547,"Leino et al. (2024) Cells 51,69,73"
+sb_user_share_android_en,en_android_mobile,0.7582,median_ppw=0.0459; sd=0.0830; both_mean=0.1129,"Leino et al. (2024) Cells 50,69,73"
+sb_word_saved_chars_iphone,en_iphone_pred_words,3.1602,mean_word_len=6.9547 -> 45.44pct_saved,"Leino et al. (2024) Cells 90,112"
+sb_word_saved_chars_android,en_android_pred_words,2.7921,mean_word_len=6.9547 -> 40.15pct_saved,"Leino et al. (2024) Cells 90,112"
