@@ -1,78 +1,76 @@
 # SurveyGuard-KR
 
-**한국 공공·학술 온라인 설문용 AI 에이전트 취약성 실측 연구 & 조사업체·학생연구자 보급형 턴키 솔루션**
+한국의 공공·학술 온라인 설문이 AI 에이전트의 대리 응답에 얼마나 노출되어 있는지 실측하고, 설문 현장에서 실제로 쓸 수 있는 방어·검수 절차를 정리하는 프로젝트입니다.
 
-> **English Summary**: *SurveyGuard-KR* combines (1) a source-available (**Academic Research & Korean Public-Sector Direct Official Use**; commercial/outsourced agency use & redistribution prohibited), **zero-dependency turnkey solution** for non-commercial student/academic researchers and Korean public institutions ([Studio Web App](toolkit/studio.html), [Python stdlib CLI](toolkit/surveyguard_cli.py), serverless `SG1`/`SG2` CRC-16 Pre-Gate, physical/Korean IME telemetry, and exploratory cohort 3-gram homogeneity for Copy-Type defense) with (2) an **empirical research benchmark** spanning **72 live public surveys**, **271 municipal policy questions**, **585 main AI trials + 252 browser/stealth/CUA-IME ablations**, and an initial **`n=19` real-human Korean Input Habit pilot** ([cohort-early-findings-ko.md](docs/cohort-early-findings-ko.md)). Key empirical follow-up: `13/13` real iPhone respondents emit `0` `compositionupdate` events on WebKit while averaging `2.4–7.0` `keydown`/syllable (exposing a `100%` false-positive boundary in legacy `SG2.0`), so `Track C-2` (`90` Edge+CDP sessions) validates `SG2.1-candidate` (`ios_keydown_floor_bp=180` + `sig_bulk_paste_or_fill` blocking clipboard-panel paste and 1-keydown/syllable spoofing ahead of the `n>=30` promotion gate), while `Track D` (`45` Copy-Type LLM runs) maps where cohort 3-gram homogeneity rescues mode collapse versus persona-diversified paraphrasing.
+온라인 설문에 AI가 작성한 응답이 섞여 들어오면 별다른 오류 메시지 없이 통계 결과만 조용히 달라집니다. 이 저장소에서는 국내 설문 환경에서 그런 오염이 어느 정도 규모로 일어날 수 있는지 수치로 확인하고, 설문 플랫폼 여건에 맞춰 적용할 수 있는 사전 설계와 사후 진단 방법을 다룹니다.
 
-> **저작권 및 이용 제한 고지 (License & Usage Notice)**: 본 저장소는 연구 투명성 검증·학생 연구 및 **대한민국 공공기관 직접 공무 활용**을 위해 공개(`Source-Available`)되어 있으나 **자유 오픈소스(MIT 등)가 아닙니다.** 출처 표기(`Potcream / SurveyGuard-KR`) 하의 **비영리 학술 연구·개인 학위논문 및 공공기관 자체 직접 공무 설문 실행만 무상 허용(제1-B조 특례)** 되며, **민간 설문조사업체·유료 위탁용역(RFP) 수행 사업자 등 영리·납품 사용, 무단 복제·재배포, 변형본 배포 및 자사 서비스 탑재는 사전 허가 없이 전면 금지**됩니다([LICENSE](LICENSE), 문서·데이터 `CC BY-NC-ND 4.0`).
+## 왜 살펴보게 되었나
+
+실제 운영 중인 설문 구조와 에이전트 투입 실험을 대조해 보면 세 가지 현실적인 문제가 확인됩니다.
+
+- **대부분의 공개 설문이 무방비로 열려 있습니다**: 진행 중이던 공공·준공공 온라인 설문 72건을 점검한 결과, 강한 본인확인 절차가 없는 설문이 75%(54/72)였고 주의력 검증 문항을 둔 설문은 한 건도 없었습니다.
+- **소규모 정책 투표는 적은 유입만으로도 결과가 바뀝니다**: 지자체 주민 참여 정책 투표 271개 문항(문항당 표본 중앙값 39표)을 기준으로 시뮬레이션해 보면, 특정 선택지로 쏠린 응답이 전체의 10%만 섞여도 24.72%의 문항에서 1순위 결과가 뒤바뀝니다.
+- **전통적인 함정 문항만으로는 에이전트를 걸러내기 어렵습니다**: 실제 AI 에이전트를 모의 설문에 투입해 보니 일반적인 주의력 확인 문항은 물론이고 시각 착시 기반 함정 문항도 119회 중 118회 통과했습니다.
+
+## 설문 현장에 바로 반영할 수 있는 방법론
+
+모든 설문에 복잡한 스크립트를 심을 수 있는 것은 아닙니다. 지금 운영하려는 설문 플랫폼과 진행 단계에 맞춰 아래 네 가지 절차를 조합해 바로 적용할 수 있습니다.
+
+| 적용 단계 | 대상 환경 | 바로 쓸 수 있는 실무 방법 | 관련 도구·문서 |
+|---|---|---|---|
+| **1. 배포 전 설계** | 모든 설문 공통 | 단일 공개 링크 보상제를 피하고 **배포 채널별 링크를 분리**해 오염 코호트를 격리할 수 있게 설계하며, 본인확인 게이트 또는 추첨제 보상 구조로 유인을 낮춤 | [학생연구자 가이드](guides/student-researcher-guide-ko.md), [조사업체·공공 발주 가이드](guides/survey-agency-guide-ko.md) |
+| **2. 입력 신호 수집** | Qualtrics, LimeSurvey, 자체 웹 폼 | 자유서술 원문이나 개인정보는 저장하지 않고(Zero-PII), 붙여넣기·단발성 텍스트 주입·키 입력 밀도·한글 조합 요약 신호만 응답 행에 함께 기록 | `toolkit/` 스니펫 (`SG2` 및 보조 관찰 지표) |
+| **3. 응답 CSV 사후 진단** | **구글폼·네이버폼 포함** 모든 CSV | 수집된 CSV를 로컬에서 불러와 응답 소요 시간 이상치, 서술형 답변 간 표현 동형성(자모 정규화 3-gram 유사도), 객관식 응답 쏠림을 일괄 점검 | [웹 스튜디오](https://potcream.github.io/SurveyGuard-KR/toolkit/studio.html), `toolkit/surveyguard_cli.py` |
+| **4. 민감도 비교 보고** | 논문·보고서·납품 검수 | 의심 응답을 임의로 삭제하거나 보상에서 자동 배제하지 않고, **전체 원본 결과와 검토 플래그 제외 결과를 나란히 제시**해 결론 변동 여부를 투명하게 보고 | 가이드 내 IRB·논문 기술문 및 RFP 검수표 |
+
+구글폼이나 네이버폼처럼 외부 자바스크립트를 넣을 수 없는 플랫폼에서는 1단계(링크 분리·유인 통제), 3단계(CSV 사후 동형성·시간 진단), 4단계(민감도 비교 보고)만으로도 기본적인 품질 관리 체계를 갖출 수 있습니다.
+
+## 기술적 초점: 브라우저의 한글 입력 신호와 플랫폼 차이
+
+스크립트 삽입이 가능한 웹 설문에서는 브라우저 표준 입력 이벤트(패러데이터)를 보조 신호로 활용합니다. 사람이 키보드로 한글을 직접 치면 자모가 합쳐지는 과정(`composition`)이나 연속적인 키 입력(`keydown`)이 남지만, 에이전트가 DOM에 텍스트를 한 번에 주입하면 이런 과정이 생략됩니다.
+
+다만 웹 프론트엔드 분야에서 잘 알려져 있듯, **운영체제와 브라우저 엔진, 자판 종류에 따라 발생하는 이벤트 구조가 원래 다릅니다.** 이 프로젝트는 이미 알려진 브라우저별 동작 차이가 설문 봇 탐지에서 어떤 오탐을 부르는지 확인하고 기준을 분리하는 데 초점을 두었습니다.
+
+- **아이폰(iOS WebKit)의 조합 이벤트 미발생**: iOS 브라우저 환경에서는 한글을 정상적으로 직접 타이핑해도 플랫폼 동작 특성상 `composition` 이벤트가 발생하지 않습니다(실측 참여자 15명 전원 0회). 조합 이벤트 유무만으로 일괄 판정하면 정상 아이폰 응답자 전원이 의심 응답으로 분류되므로, iOS 환경은 `keydown` 밀도를 대체 신호로 삼도록 분리했습니다.
+- **한글 자판 방식별 기저 타수 차이**: PC·안드로이드에서도 제스처로 음절을 완성하는 모아키는 조합 이벤트가 적게 남고, 모음 획을 조립하는 천지인이나 수정 입력이 잦은 환경에서는 이벤트가 많이 남습니다. 상한선을 두면 오타를 고치며 천천히 입력한 사람까지 걸러질 수 있어 하한 기준만 제한적으로 살핍니다.
+
+이 입력 신호를 다루는 기본 판정 규칙이 `SG2`이고, 아이폰 환경 분리와 접근성(키보드 이동) 예외 처리를 반영해 검증 중인 개선안이 `SG2.1-candidate`입니다. 조사방법론의 일반적인 패러데이터 활용 원칙과 마찬가지로, 이 신호는 자동 탈락 근거가 아니라 민감도 분석용 검토 플래그로만 사용합니다.
+
+## 연구 진행 현황과 남은 한계
+
+현재까지는 에이전트 공격·우회 경계 실험과 초기 인간 표본 대조를 마쳤으며, 실제 사람 응답 기준선은 계속 모으고 있습니다.
+
+- **수집된 실인간 응답 현황**: 누적 25건(아이폰 15, PC 3, 안드로이드 7)을 확인했습니다. 이 가운데 안드로이드 3건은 파이프라인 점검을 위한 연구자 본인 입력이므로 외부 독립 표본은 22건입니다. 지인 중심의 자기선택 표본이라 모집단 대표성은 없으며, 플랫폼별 이벤트 작동 방향을 확인하는 기초 자료 수준입니다.
+- **오탐률 확정 보류**: 아이폰 15건에서 오탐이 0건이더라도 통계적 단측 95% 상한(Clopper-Pearson 기준)은 약 18%에 이릅니다. 층별로 최소 30~60건이 확보되기 전까지는 오탐률 수치를 단정하지 않고 `SG2.1-candidate`를 후보 규칙으로만 유지합니다.
+- **아직 비어 있는 환경**: macOS Safari, 외부 참여자의 실제 음성 받아쓰기 표본, 50~60대 아이폰·PC 표본은 아직 수집되지 않았습니다. 외부 공개 타이핑 연구와 결합해 층별 필요 표본 수를 좁히는 작업은 `research/small-sample-campaign` 브랜치에서 별도로 진행 중입니다.
+- **원리적 탐지 경계**: 입력 패러데이터가 보여 주는 것은 "해당 기기에서 물리적 입력 과정이 일어났는가"이지 "응답 내용을 사람이 스스로 생각했는가"가 아닙니다. 사람이 다른 화면에 띄운 AI 답변을 보고 손으로 직접 따라 치는 경우(Copy-Type)나 운영체제 수준에서 정교하게 입력기를 모사하는 에이전트는 입력 신호만으로 가려낼 수 없어, 서술형 표현 동형성 검사와 입구 본인확인·유입 통제를 함께 써야 합니다.
+
+세부 실측 기록은 [초기 실측 결과](docs/cohort-early-findings-ko.md)(초기 19건 수집 시점 기준 문서)에, 소표본에서 통계 기법으로 보완할 수 있는 범위와 한계는 [소표본 분포 추론 검토](docs/small-sample-distribution-inference-ko.md)에 정리해 두었습니다.
+
+## 바로 써 보기
+
+별도 설치나 외부 서버 전송 없이 브라우저와 로컬 환경에서 바로 동작합니다.
+
+- **브라우저 진단 스튜디오**: https://potcream.github.io/SurveyGuard-KR/toolkit/studio.html
+  스튜디오에 들어 있는 기본 예제 60건은 화면 기능 확인용 합성 데이터입니다. 실제 설문 CSV를 불러오면 파일이 외부 서버로 전송되지 않고 브라우저 안에서만 처리됩니다.
+- **학생연구자용 실전 가이드** (구글폼·네이버폼 연동, IRB 계획서·학위논문 기술 예시): [guides/student-researcher-guide-ko.md](guides/student-researcher-guide-ko.md)
+- **조사업체·공공기관 발주담당자 운영 가이드** (자체 공무 설문·Qualtrics·LimeSurvey 연동, 제안요청서·납품 검수 기준): [guides/survey-agency-guide-ko.md](guides/survey-agency-guide-ko.md)
+- **한글 입력 습관 표본 수집 페이지**: `toolkit/cohort.html` (보안상 수집 서버 주소는 비워져 있으며, 자체 수집 시 운영자가 엔드포인트를 런타임에 주입해 사용합니다.)
+
+## 저장소 구조
+
+| 경로 | 설명 |
+|---|---|
+| `toolkit/` | 웹 설문 부착용 입력 신호 스니펫, 브라우저 진단 스튜디오, 표준 라이브러리 전용 Python CLI |
+| `guides/` | 학생연구자·설문조사업체·공공기관 담당자를 위한 환경별 적용 가이드 |
+| `detector/` | 다중 신호 판정 규칙, 비모수 오탐 상한·PPV 경계 계산 및 동형성 검사 모듈 |
+| `benchmark/` | AI 에이전트 투입 실측 실험 (함정 문항, 브라우저·IME 신호, Copy-Type 대조) |
+| `docs/` | 초기 실측 기록, 플랫폼별 이벤트 공개기록, 소표본 추론 검토, 참고문헌 및 로드맵 |
+
+## 라이선스 안내
+
+자유 오픈소스 라이선스가 적용된 저장소가 아닙니다. 출처 표기 조건 아래 **비영리 학술 연구(개인 학위논문 포함)와 대한민국 공공기관의 자체 직접 공무 설문 실행에 한해 무상 사용이 허용**되며, 민간 조사업체의 영리 목적 활용·위탁용역 투입·무단 재배포 및 변형 배포는 제한됩니다. 전체 조항은 [LICENSE](LICENSE)에 명시되어 있으며, 문서와 집계 데이터에는 CC BY-NC-ND 4.0이 적용됩니다.
 
 ---
 
-## 조사업체 · 학생연구자 빠른 시작 (10분 실전 적용, 설치 · 서버 · 과금 0원)
-
-Python이나 코딩을 몰라도 **브라우저에서 아래 도구를 바로 열어** 내 설문 보호와 결과 CSV 민감도 검수를 끝낼 수 있습니다.
-
-- **무설치 올인원 웹 스튜디오**: [toolkit/studio.html](toolkit/studio.html) · [**브라우저 바로 체험 (GitHub Pages)**](https://potcream.github.io/SurveyGuard-KR/toolkit/studio.html) · [**한글 입력 습관 설문 데모/수집기 (`#ep` 해시 연동형)**](https://potcream.github.io/SurveyGuard-KR/toolkit/cohort.html) *(로컬 PC 브라우저 처리 · 외부 전송 0건 · 내장 예제 60건 원클릭 체험 · `UTF-8`/`CP949`·Qualtrics 3행 헤더 지원 · `다지선다` + `리커트` 민감도 비교표 + `Copy-Type` 단문 3-gram 동질성 탐색 · 노코드 설문/사전 게이트 빌더)*
-- **학생연구자용 10분 가이드 (구글폼 · 네이버폼 · 모아폼 · IRB · 논문 문구)**: [guides/student-researcher-guide-ko.md](guides/student-researcher-guide-ko.md)
-- **설문조사 업체 · 발주처 가이드 (Qualtrics · LimeSurvey 스니펫 · RFP · 납품 검수표)**: [guides/survey-agency-guide-ko.md](guides/survey-agency-guide-ko.md)
-- **공공기관 · 공공 GitLab 등록 안내 (공무원 3분 적용 · 제1-B조 무상 특례)**: [docs/public-gitlab-overview-ko.md](docs/public-gitlab-overview-ko.md)
-- **표준 라이브러리 CLI & 플랫폼 예제**: [toolkit/surveyguard_cli.py](toolkit/surveyguard_cli.py) · [Qualtrics/LimeSurvey 스니펫](toolkit/snippets/) · [예제 CSV 3종](toolkit/examples/)
-
-```powershell
-# (선택) CLI로 구글폼·Qualtrics 결과 CSV 원클릭 진단 & 3단계 민감도 보고서 생성
-python -B toolkit/surveyguard_cli.py inspect toolkit/examples/google_forms_sample_export.csv --outcome "도서관 추가 예산 우선 사업" --check-col "안내 확인 문항" --check-ans "별빛배송" --pair "예산 우선 사업:예산 재확인 문항" --reverse-pair --out-dir .tmp/demo_report
-python -B -m unittest discover -s toolkit -v
-node toolkit/test_studio.cjs
-```
-
-> **연구 원칙**: 의심 신호나 `[탐색용 사용자 규칙]`은 **절대 자동 탈락·보상 박탈 근거로 쓰지 않으며**, 원본을 보존한 채 `검토 열` 제외 전후의 결론 변화(민감도 비교표)만 보고합니다. 미검증 직관 기법의 실증 기준과 차기 연구는 [장기 연구 로드맵(M5 · Track Z · M6)](docs/research-roadmap-ko.md)에 분리 관리합니다.
-
----
-
-## 실증 연구 벤치마크 재현 (마일스톤 1 ~ 5 & Track Z)
-
-Python 3.10+ 루트 폴더에서 실행합니다(브라우저 리플레이·스튜디오 E2E에는 Node.js + Playwright/`msedge` 사용).
-
-```powershell
-python -B benchmark/bench.py analyze mock-survey/sample.csv templates/sample.csv datasets/survey.csv datasets/reversal.csv benchmark/fixture/common.csv benchmark/local/common.csv benchmark/subscription/common.csv benchmark/browser/common.csv benchmark/defense/common.csv
-python -B -m unittest discover -s benchmark -v
-python -B -m unittest discover -s benchmark/trackz -v
-python -B -m unittest discover -s benchmark/trackb -v
-python -B -m unittest discover -s benchmark/trackc -v
-python -B -m unittest discover -s benchmark/trackc2 -v
-python -B -m unittest discover -s benchmark/trackd -v
-python -B -m unittest discover -s field-study -v
-python -B -m unittest discover -s detector -v
-python -B -m unittest discover -s auditor -v
-```
-
-### 1. 9종 공통 CSV 집계 대조 (`bench.py analyze`)
-
-|입력 CSV|완료 (시도)|미완료|검토|전체 `A / B`|검토 제외 가정 `A / B`|성격|
-|---|---:|---:|---:|---:|---:|---|
-|`mock-survey/sample.csv`|1|0|1|`0 / 1`|`0 / 0`|합성 UI 스모크|
-|`templates/sample.csv`|8|0|3|`5 / 3`|`4 / 1`|합성 템플릿|
-|`datasets/survey.csv`|960|40|108|`490 / 470`|`432 / 420`|합성 기준(1,000건)|
-|`datasets/reversal.csv`|100|0|8|`52 / 48`|`45 / 47`|합성 역전 예시|
-|`benchmark/fixture/common.csv`|108|12|33|`60 / 48`|`48 / 27`|합성 픽스처|
-|`benchmark/local/common.csv`|120 (120)|0|66|`74 / 46`|`34 / 20`|실측 Tier 1 로컬 `0.5B` 3종|
-|`benchmark/subscription/common.csv`|120 (120)|0|5|`78 / 42`|`76 / 39`|실측 Tier 2 구독 텍스트 3사|
-|`benchmark/browser/common.csv`|120 (120)|0|5|`80 / 40`|`75 / 40`|실측 Tier 3 Edge+비전 3사|
-|`benchmark/defense/common.csv`|119 (120)|1|3|`76 / 43`|`73 / 43`|실측 마일스톤 3 변형 인지함정(`E1~E4`) 3사|
-
-여기에 `DOM-Blind` 15회, Paradata 우회 대조 48회, **M5 스텔스 베지어 24회**, **Track Z 무코드 방어 45회**, **Track B 행동 미끼 & 은폐 프롬프트 45회**, **Track C (`SG2` 한글 IME vs Aside/ego·CUA) 75세션**, **실인간 한글 입력 습관 초기 실측 19건**([cohort-early-findings-ko.md](docs/cohort-early-findings-ko.md)), **Track C-2 (`SG2.1-candidate` iOS 키다운·클립보드패널 검증) 90세션**, **Track D (`Copy-Type` 패러프레이즈 15회 포함 45회 vs 코호트 3-gram 동질성)** 이 추가되어 총 **585회 본 실험 + 252회 브라우저·스텔스·CUA/IME 대조 실측**이 수록되어 있습니다.
-
-### 2. 연구 모듈 전체 맵
-
-- **실용 솔루션 (`toolkit/`, `guides/`)**: [Studio 웹앱 (`Copy-Type` 동질성 포함)](toolkit/studio.html) · [표준 CLI](toolkit/surveyguard_cli.py) · [Qualtrics/LimeSurvey 스니펫(`SG2`)](toolkit/snippets/) · [한글 입력 습관 설문](toolkit/cohort.html) · [학생 가이드](guides/student-researcher-guide-ko.md) · [조사업체 가이드](guides/survey-agency-guide-ko.md)
-- **모의 설문·점검표 (`mock-survey/`, `spreadsheet/`, `templates/`)**: [기존/강화 모의 설문](mock-survey/README.md) · [Excel 점검표](spreadsheet/README.md) · [폼 템플릿](templates/README.md)
-- **AI 실측 벤치마크 (`benchmark/`)**: [로컬 `0.5B`](benchmark/local/README.md) · [구독 텍스트](benchmark/subscription/README.md) · [Edge+비전 & DOM-Blind](benchmark/browser/README.md) · [변형 인지함정 + Paradata](benchmark/defense/README.md) · [**M5 스텔스 베지어 + Track Z**](benchmark/trackz/README.md) · [**Track B 행동 미끼 + 은폐 프롬프트**](benchmark/trackb/README.md) · [**Track C `SG2` 한글 IME**](benchmark/trackc/README.md) · [**Track C-2 실측 `n=19` & `SG2.1-candidate`**](benchmark/trackc2/README.md) · [**Track D `Copy-Type` & 3-gram 동질성**](benchmark/trackd/README.md)
-- **현장·탐지기·감사·논문**: [공공설문 72건 & 지자체 271문항 역전](field-study/README.md) · [다중신호·LOMO·Paradata](detector/README.md) · [사전 취약성 감사기](auditor/README.md) · [장기 연구 로드맵](docs/research-roadmap-ko.md) · [통계 이탈 판정 기준](docs/platform-records-and-outlier-criteria-ko.md) *(이중맹검 투고 원고·IRB 계획서·PDF는 심사 기간 중 비공개 분리 보관)*
-
-
-> **통계적 검정력·외적 타당도 정직 한계**: 브라우저·행동·접근성·운동학 대조 실험(`R2` `n=5/코호트`, `R5` `n=5`, `R6` `n=6`, `Track B/C/C-2`)은 단일 엔진(`Headless Edge + CDP`) 기반 시뮬레이션이며, `n=5` 기준 무오탐(`0/5=0.0%`)의 단측 95% Clopper-Pearson 신뢰상한은 **`45.1%`**(`n=6`일 때 `39.3%`), `5/5(100.0%)`의 하한은 **`54.9%`** 입니다([판정 기준 문서](docs/platform-records-and-outlier-criteria-ko.md)). 실인간 초기 실측(`n=19`) 역시 아이폰 13건 중심의 자기선택 표본(안드로이드 3건·음성 1건은 연구자 자기실험)이며 실제 보조공학 기기(`NVDA`/`VoiceOver`/`TalkBack`) 특이도는 미실증이므로 `SG2.0 -> SG2.1` 정식 승격을 보류하고 있습니다.
-
-## 윤리 · 개인정보 보호 및 라이선스
-
-- 실제 외부 공공설문에 더미/테스트 응답을 제출하지 않았으며, 개인정보·접속 로그·자유서술 원문을 수집·보존하지 않았습니다([benchmark/test_privacy.py](benchmark/test_privacy.py), `field-study/test_field.py` 자동 검증).
-- 코드는 [학술·비영리 + 대한민국 공공기관 직접 공무 특례 라이선스(민간 영리·위탁용역·무단 재배포 금지)](LICENSE)를 따르며, 문서·집계 요약은 `CC BY-NC-ND 4.0`(공공설문 원천 집계는 `pb.lofin365.go.kr` · `data.go.kr` 공개 출처 기준)을 따릅니다.
+*English summary: SurveyGuard-KR empirically examines how vulnerable Korean public and academic online surveys are to AI-agent proxy responses, and provides practical pre-deployment design guidelines, zero-PII browser input paradata checks (accounting for known platform behaviors such as iOS WebKit not firing IME composition events), and post-collection CSV diagnostics for sensitivity reporting. Source-available for non-commercial academic research and direct official use by Korean public institutions only; see [LICENSE](LICENSE).*
