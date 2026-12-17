@@ -51,7 +51,23 @@
 - `#switch` 접근성 전환은 오탐·처벌 신호와 분리된 감사 열(`na_switch_audit`)로만 기록한다.
 - 결과([evasion_comparison.csv](../benchmark/defense/evasion_comparison.csv)): `fast_llm_edge` (`n=119`) 및 1.5초/화면 고정 지연으로 15초 기준을 회피한 `slow_evasive` (`n=24`) 모두 행동 신호만으로도 `100.0%` 포착된 반면, `human_sim` 합성 대조군(`n=24`)은 `0.0%`를 기록했다. (모바일 터치·키보드 전용 실사용자에 대한 오탐 교정은 비공개 분리 보관된 IRB 프로토콜에 따른 후속 인체 기준선 과제다.)
 
-## 6. 실행 및 검증
+## 6. 확장 탐지·감사 모듈 (R2~R7 · Track B/D · LIT · SS)
+
+기본 규칙(`detect.py`, `paradata.py`) 외에 통합 후속 연구에서 검증된 모듈들이 `detector/`에 포함되어 있습니다.
+
+| 모듈 | 역할 및 주요 산출물 | 관련 테스트 |
+|---|---|---|
+| `homogeneity.py` | 한글 제로폭(`ZERO_WIDTH`) 제거 + NFC/NFD 자모 정규화 3-gram 동형성(Copy-Type 대응) | `test_homogeneity.py` |
+| `closed_ended_psychometrics.py` | 객관식 직선응답(`BG9`)·Mahalanobis/IRV/EO/SC·반사실 오탐 검증 | `test_closed_ended_psychometrics.py` |
+| `literature_synthesis_and_ppv.py` | 선행연구(Westwood/Zhang/Affonso) 기저율·PPV 곡선 및 `n=21`·`n=25`(`n_indep=22`) PPV 감사 | `test_literature_synthesis_and_ppv.py` |
+| `multilayer_matrix.py` | 전 트랙(`SG1/SG2/SG2.1-candidate/Track B/D`) 52개 시나리오 다층 커버리지 행렬 | `test_multilayer.py` |
+| `external_typing_taxonomy.py` | 외부 문헌·공개 데이터(`Moon et al., 2025`, Aalto `Typing37K`/`ITE`, AI Hub 배제) 계층 분류 | `test_external_typing_taxonomy.py` |
+| `suggestion_bar_tail.py` | 모바일 추천단어 바·자동교정 KSPC 하한 꼬리(특히 iOS 단답 `L<=10`) 반과적합 스트레스 분석 | `test_suggestion_bar_tail.py` |
+| `small_sample_inference.py` | 누적 `n=25` (`n_indep=22`) 구조적 0 분리·자판 오프셋·비정규 노출량·`"잘 모름"` 잠재혼합 추론 | `test_small_sample_inference.py` |
+| `conformal_and_r4_planner.py` | 가중/Mondrian 컨포멀 vs Wilks(`n>=59`) 허용구간 격차 및 R4 교차 셀 잔여 표본 계산기 | `test_conformal_and_r4_planner.py` |
+| CUA·접근성·Track B 감사 | `SG2.1-candidate` Red-Team(R2), `(0,0)` 키보드·스크린리더(R5), M5 운동학(R6), Track B 하드닝/앙상블(`TB-R3` 플랫폼 감사는 `auditor/`) | `test_r2_redteam.py`, `test_r5_a11y.py`, `test_r6_kinematics.py`, `test_tb1_hardened_cua.py`, `test_tb2_collateral.py`, `test_tb4_ensemble.py`, `test_tb5_synthesis.py`, `test_ss5_campaign_integrity.py` |
+
+## 7. 실행 및 검증
 
 ```bash
 python -B detector/detect.py datasets/survey.csv
