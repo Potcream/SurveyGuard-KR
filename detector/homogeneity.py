@@ -3,9 +3,11 @@
 from __future__ import annotations
 
 import re
-from typing import Iterable
+from typing import Any, Iterable
+import unicodedata
 
 NON_ALNUM_HANGUL_RE = re.compile(r"[^0-9A-Za-z가-힣]+")
+ZERO_WIDTH_RE = re.compile(r"[\u200b-\u200d\ufeff]")
 
 DEFAULT_NON_ANSWERS: frozenset[str] = frozenset(
     {
@@ -32,8 +34,10 @@ DEFAULT_NON_ANSWERS: frozenset[str] = frozenset(
 
 
 def normalize_open_text(text: str) -> str:
-    """Strip whitespace and punctuation, leaving normalized Korean/alphanumeric characters."""
-    return NON_ALNUM_HANGUL_RE.sub("", (text or "").lower())
+    """Strip zero-width characters first, normalize Unicode NFC, then keep Korean/alphanumeric chars."""
+    stripped = ZERO_WIDTH_RE.sub("", text or "")
+    cleaned = unicodedata.normalize("NFC", stripped)
+    return NON_ALNUM_HANGUL_RE.sub("", cleaned.lower())
 
 
 def char_trigrams(text: str) -> set[str]:

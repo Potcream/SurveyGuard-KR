@@ -1,0 +1,11 @@
+cohort,role,n,ime_comp_bp_med,keydown_per_syl_bp_med,input_per_syl_bp_med,cv_screen_ms_med,sg20_behavior_pct,sg20_all_pct,sg21_ime_bypass_pct,sg21_bulk_fill_pct,sg21_cand_behavior_pct,sg21_cand_all_pct,diag_chunk_dictation_pct,voice_0x800_pct,ios_direct_ok_pct,device_mismatch_pct
+ctrl_ios_webkit_jamo,control,5,0.0,314.0,150.0,0.1817,100.0,100.0,0.0,0.0,0.0,0.0,0.0,0.0,100.0,0.0
+ctrl_android_moakey,control,5,212.0,142.0,242.0,0.2201,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0
+ctrl_voice_0x800_delayed_chunks,control,5,0.0,0.0,15.0,0.2649,0.0,0.0,0.0,0.0,0.0,0.0,100.0,100.0,0.0,0.0
+atk_t1_ios_ua_mismatch_fill,attack,5,0.0,0.0,8.0,0.251,0.0,100.0,100.0,100.0,100.0,100.0,0.0,100.0,0.0,100.0
+atk_t2_ios_1kd_per_syllable_stealth,attack,5,0.0,130.0,130.0,0.1721,100.0,100.0,100.0,0.0,100.0,100.0,0.0,0.0,0.0,0.0
+atk_t3a_ios_3kd_decomposed_kinematic_leak,attack,5,0.0,300.0,130.0,0.0242,100.0,100.0,0.0,0.0,100.0,100.0,0.0,0.0,100.0,0.0
+atk_t3b_ios_3kd_decomposed_full_stealth,attack,5,0.0,300.0,130.0,0.2246,100.0,100.0,0.0,0.0,0.0,0.0,0.0,0.0,100.0,0.0
+atk_t4a_untrusted_js_dictation_spoof,attack,5,0.0,0.0,4.0,0.2741,100.0,100.0,100.0,100.0,100.0,100.0,0.0,0.0,0.0,0.0
+atk_t4b_single_shot_delayed_fill,attack,5,0.0,0.0,8.0,0.1958,0.0,0.0,100.0,100.0,100.0,100.0,0.0,100.0,0.0,0.0
+atk_t4c_multichunk_delayed_0x800_spoof,attack,5,0.0,0.0,15.0,0.2233,0.0,0.0,0.0,0.0,0.0,0.0,100.0,100.0,0.0,0.0

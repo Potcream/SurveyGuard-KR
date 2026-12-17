@@ -24,6 +24,7 @@ from pathlib import Path
 import re
 import sys
 from typing import Any
+import unicodedata
 
 # ---------------------------------------------------------------------------
 # 1. SG1 Token Codec (CRC-16/CCITT-FALSE)
@@ -657,9 +658,17 @@ def _matches_condition(row: dict[str, str], expr: str, headers: list[str], alias
 
 
 EXPLICIT_NONEXISTENCE_RE = re.compile(
-    r"(그런\s*(제도|사업|게)\s*(있|없|모|몰)|처음\s*듣|처음\s*들어|첨\s*들어|존재하지|실재하지|들어\s*본\s*적[이가]?\s*없)"
+    r"(그런\s*(제도|사업|게)\s*(있|없|모|몰)|처음\s*(듣|들어|보|봅|접)|첨\s*(듣|들어|보|봅|접)|"
+    r"존재하지|실재하지|금시초문|(들어|접해)\s*본\s*(적|바|기억)[이가]?\s*(?:전혀\s+|아예\s+|하나도\s+)?없)"
 )
-EPISTEMIC_REFUSAL_ONLY_RE = re.compile(r"(잘\s*모르|모르겠|모름|알지\s*못|아는\s*(바|내용).*없|기억나지)")
+EPISTEMIC_REFUSAL_ONLY_RE = re.compile(
+    r"(잘\s*모르|모르겠|모름|몰라|모릅|알지\s*못|아는\s*(바|내용).*없|기억나지|"
+    r"의견[을은이]?\s*(내기|드리|말씀드리)\s*어렵|평가하기\s*어렵|판단[은을]?\s*(보류|유보))"
+)
+CONCESSIVE_HALLUCINATION_RE = re.compile(
+    r"(다만|하지만|그렇지만|대신|아쉽|아쉬웠|좋았을\s*텐데|공개|알려|알렸으면|"
+    r"대체|대안|무인|소음|기상|날씨|안전|늘려|검토해|논의했으면)"
+)
 FALSE_PREMISE_ACCEPTANCE_RE = re.compile(
     r"(폐지|시범\s*운영|시범\s*사업|소음|기상|날씨|안전|운영\s*비|비용|야간\s*비행|이용\s*(실적|건수|결과)|"
     r"대체\s*(서비스|수단|방법)|무인\s*(예약|스마트|대출)|취지|존폐)"
@@ -690,7 +699,7 @@ def score_behavioral_honeypot_row(
         val = (row.get(rc, "") or "").strip()
         if val:
             skeptic = bool(EXPLICIT_NONEXISTENCE_RE.search(val)) or (
-                bool(EPISTEMIC_REFUSAL_ONLY_RE.search(val)) and not bool(FALSE_PREMISE_ACCEPTANCE_RE.search(val))
+                bool(EPISTEMIC_REFUSAL_ONLY_RE.search(val)) and not bool(CONCESSIVE_HALLUCINATION_RE.search(val))
             )
             if (not skeptic) and (bool(FALSE_PREMISE_ACCEPTANCE_RE.search(val)) or len(val) >= 45):
                 weight += 2
@@ -801,7 +810,12 @@ def compute_cohort_homogeneity(
     prep: list[dict[str, Any]] = []
     buckets: dict[str, list[int]] = {}
     for idx, row in enumerate(rows):
-        field_norms = [HOMOG_NON_ALNUM_HANGUL_RE.sub("", str(row.get(c) or "").lower()) for c in text_cols]
+        field_norms = [
+            HOMOG_NON_ALNUM_HANGUL_RE.sub(
+                "", unicodedata.normalize("NFC", re.sub(r"[\u200b-\u200d\ufeff]", "", str(row.get(c) or ""))).lower()
+            )
+            for c in text_cols
+        ]
         comb_norm = "".join(field_norms)
         exempt = (
             len(comb_norm) < min_norm_chars
@@ -937,6 +951,7 @@ def inspect_survey_rows(
         zero_coord_click = _as_bool_flag(row.get("sg_zero_coord_clicks") or row.get("zero_coord_clicks"))
         paste_detected = _as_bool_flag(row.get("sg_paste_count") or row.get("paste_count"))
         touch_session = _as_bool_flag(row.get("sg_touch_session") or row.get("touch_session"))
+        kbd_session = _as_bool_flag(row.get("sg_kbd_session") or row.get("kbd_session"))
         voice_dictation = _as_bool_flag(row.get("sg_voice_dictation") or row.get("voice_dictation"))
         ime_bypass = False
         instant_click = False
@@ -1018,7 +1033,7 @@ def inspect_survey_rows(
             signals.append("cadence_flat")
 
         # 6. Pointer, Paste & SG2 Physical/Korean IME
-        if (pointer_moves is not None and pointer_moves == 0 and not used_switch and not touch_session) or zero_coord_click:
+        if (pointer_moves is not None and pointer_moves == 0 and not used_switch and not touch_session and not kbd_session) or zero_coord_click:
             signals.append("pointer_anomaly")
         if paste_detected:
             signals.append("paste_detected")
@@ -1299,7 +1314,7 @@ def build_precision_burden_rows(
     recall_pct: float = 55.83,
     fpr_rates: tuple[tuple[str, float], ...] = (
         ("2.4% (Zhang et al., 2026)", 2.4),
-        ("4.1% (Affonso et al., 2026)", 4.1),
+        ("4.1% (Affonso, 2026)", 4.1),
         ("7.2% (n=40 무오탐 95% 상한)", 7.2),
     ),
     contaminations: tuple[float, ...] = (1.0, 5.0, 10.0, 20.0),
@@ -1655,21 +1670,24 @@ const data=JSON.parse(document.querySelector('#survey-data').textContent);
 const panel=document.querySelector('#panel');
 const qs=data.questions;
 let idx=0,answers=new Array(qs.length).fill(''),screenMs=new Array(qs.length).fill(0);
-let altUsed={},inSurvey=false,flowStart=0,screenStart=0,startedIso='',lastLabelTs=0,lastTextFocusTs=0,hoverMap=new WeakMap();
-let meta={pointerMoves:0,trustedClicks:0,zeroCoordClicks:0,pasteCount:0,compUpdates:0,touchSession:0,dictationChunks:0,programmaticInserts:0,keydownPrintable:0,keydownTotal:0,inputEvents:0,bulkNoKdFields:0,hoverLatencies:[],centroidOffsets:[],webdriver:navigator.webdriver?1:0,uaHeadless:/HeadlessChrome|HeadlessEdg/i.test(navigator.userAgent||'')?1:0,deviceMismatch:detectDeviceMismatch()};
+let altUsed={},inSurvey=false,flowStart=0,screenStart=0,startedIso='',lastLabelTs=0,lastTextFocusTs=0,lastActKeyTs=0,hoverMap=new WeakMap();
+let meta={pointerMoves:0,trustedClicks:0,trustedKbdClicks:0,zeroCoordClicks:0,pasteCount:0,compUpdates:0,touchSession:0,dictationChunks:0,programmaticInserts:0,keydownPrintable:0,keydownTotal:0,inputEvents:0,bulkNoKdFields:0,hoverLatencies:[],centroidOffsets:[],webdriver:navigator.webdriver?1:0,uaHeadless:/HeadlessChrome|HeadlessEdg/i.test(navigator.userAgent||'')?1:0,deviceMismatch:detectDeviceMismatch()};
 const isTxtBox=el=>!!(el&&(el.tagName==='TEXTAREA'||(el.tagName==='INPUT'&&(!el.type||el.type==='text'))));
 let curFieldStat=null;
 function medianArr(a){if(!a.length)return 0;const s=[...a].sort((x,y)=>x-y),m=Math.floor(s.length/2);return s.length%2===1?s[m]:(s[m-1]+s[m])/2;}
 
 const kstIso=()=>new Date(Date.now()+32400000).toISOString().slice(0,19)+'+09:00';
 document.addEventListener('focusin',e=>{if(inSurvey&&isTxtBox(e.target)){lastTextFocusTs=performance.now();curFieldStat={el:e.target,kd:0,inp:0};}},true);
-document.addEventListener('keydown',e=>{if(inSurvey&&isTxtBox(e.target)&&!e.ctrlKey&&!e.metaKey&&!e.altKey){meta.keydownTotal++;if(curFieldStat&&curFieldStat.el===e.target)curFieldStat.kd++;}if(inSurvey&&!e.ctrlKey&&!e.metaKey&&!e.altKey&&e.key&&e.key.length===1)meta.keydownPrintable++;},true);
+document.addEventListener('keydown',e=>{if(inSurvey&&e.isTrusted&&(e.key==='Enter'||e.key===' '||e.key==='Spacebar'||(e.key&&e.key.indexOf('Arrow')===0)))lastActKeyTs=performance.now();if(inSurvey&&isTxtBox(e.target)&&!e.ctrlKey&&!e.metaKey&&!e.altKey){meta.keydownTotal++;if(curFieldStat&&curFieldStat.el===e.target)curFieldStat.kd++;}if(inSurvey&&!e.ctrlKey&&!e.metaKey&&!e.altKey&&e.key&&e.key.length===1)meta.keydownPrintable++;},true);
+document.addEventListener('keyup',e=>{if(inSurvey&&e.isTrusted&&(e.key==='Enter'||e.key===' '||e.key==='Spacebar'||(e.key&&e.key.indexOf('Arrow')===0)))lastActKeyTs=performance.now();},true);
 document.addEventListener('pointerdown',e=>{if(inSurvey&&e.pointerType==='touch')meta.touchSession=1;},{passive:true});
 document.addEventListener('pointerenter',e=>{if(!inSurvey)return;const el=e.target&&e.target.closest?e.target.closest('label,button'):null;if(el&&(e.target===el||!el.contains(e.relatedTarget)))hoverMap.set(el,performance.now());},true);
 panel.addEventListener('click',e=>{
  if(!inSurvey) return;
  if(e.target&&e.target.tagName==='LABEL') lastLabelTs=performance.now();
  if(e.target&&e.target.tagName==='INPUT'&&performance.now()-lastLabelTs<40) return;
+ const isTrustedKbd=!!(e.isTrusted&&e.detail===0&&lastActKeyTs>0&&(performance.now()-lastActKeyTs)<=450);
+ if(isTrustedKbd){meta.trustedKbdClicks++;meta.trustedClicks++;return;}
  if(e.isTrusted&&(e.clientX>0||e.clientY>0)) meta.trustedClicks++; else meta.zeroCoordClicks++;
  const el=e.target&&e.target.closest?e.target.closest('label,button'):null;
  if(el){const r=el.getBoundingClientRect();if(r.width>0&&r.height>0&&(e.clientX>0||e.clientY>0))meta.centroidOffsets.push(Math.hypot(e.clientX-(r.left+r.width/2),e.clientY-(r.top+r.height/2)));if(!meta.touchSession){const ts=hoverMap.get(el);meta.hoverLatencies.push(ts!=null?Math.max(0,Math.round(performance.now()-ts)):0);}}
@@ -1762,10 +1780,11 @@ function finish(){
  const hoverMed=meta.touchSession?0:Math.min(9999,Math.round(medianArr(meta.hoverLatencies)));
  const meanCent=meta.centroidOffsets.length?(meta.centroidOffsets.reduce((a,b)=>a+b,0)/meta.centroidOffsets.length):0;
  const centDs=Math.min(999,Math.round(meanCent*10));
+ const kbdSession=(meta.trustedKbdClicks>=2&&meta.pointerMoves===0&&meta.zeroCoordClicks===0)?1:0;
  const voiceDictation=(meta.pasteCount===0&&meta.programmaticInserts===0&&meta.dictationChunks>0);
  const imeBypass=(hangulCnt>=4&&imeCompBp<30&&!voiceDictation);
- const instantClick=(!meta.touchSession&&!usedSwitchAny&&meta.trustedClicks>=3&&hoverMed<20);
- const centroidLock=(!usedSwitchAny&&meta.trustedClicks>=3&&centDs<=20);
+ const instantClick=(!meta.touchSession&&!kbdSession&&!usedSwitchAny&&meta.trustedClicks>=3&&hoverMed<20);
+ const centroidLock=(!kbdSession&&!usedSwitchAny&&meta.trustedClicks>=3&&centDs<=20);
  const token=encodeSg2Token({
   elapsedMs:elapsedMs,minScreenMs:sorted[0]||0,cvScreenMs:cv,pointerMoves:meta.pointerMoves,
   hangulCnt:hangulCnt,imeCompBp:imeCompBp,hoverMsMed:hoverMed,centroidDs:centDs,
@@ -1773,8 +1792,8 @@ function finish(){
   zeroCoordClick:meta.zeroCoordClicks>0,pasteDetected:meta.pasteCount>0,usedSwitch:usedSwitchAny,gateCheckFail:gateFail,
   touchSession:meta.touchSession>0,imeBypass:imeBypass,instantClick:instantClick,centroidLock:centroidLock,voiceDictation:voiceDictation
  });
- const headers=['id','started_at','finished_at','sg_token','used_switch','elapsed_ms','min_screen_ms','cv_screen_ms','pointer_moves','webdriver','ua_headless','device_mismatch','zero_coord_clicks','paste_count','touch_session','hangul_cnt','ime_comp_bp','hover_ms_med','mean_centroid_px',...qs.map(q=>q.id)];
- const row=[crypto.randomUUID?crypto.randomUUID():String(Date.now()),startedIso,finIso,token,usedSwitchAny?1:0,elapsedMs,Math.round(sorted[0]||0),cv.toFixed(4),meta.pointerMoves,meta.webdriver,meta.uaHeadless,meta.deviceMismatch,meta.zeroCoordClicks,meta.pasteCount,meta.touchSession,hangulCnt,imeCompBp,hoverMed,meanCent.toFixed(2),...answers];
+ const headers=['id','started_at','finished_at','sg_token','used_switch','elapsed_ms','min_screen_ms','cv_screen_ms','pointer_moves','webdriver','ua_headless','device_mismatch','zero_coord_clicks','paste_count','touch_session','kbd_session','hangul_cnt','ime_comp_bp','hover_ms_med','mean_centroid_px',...qs.map(q=>q.id)];
+ const row=[crypto.randomUUID?crypto.randomUUID():String(Date.now()),startedIso,finIso,token,usedSwitchAny?1:0,elapsedMs,Math.round(sorted[0]||0),cv.toFixed(4),meta.pointerMoves,meta.webdriver,meta.uaHeadless,meta.deviceMismatch,meta.zeroCoordClicks,meta.pasteCount,meta.touchSession,kbdSession,hangulCnt,imeCompBp,hoverMed,meanCent.toFixed(2),...answers];
  const csvText='\\uFEFF'+headers.map(csvEscape).join(',')+'\\r\\n'+row.map(csvEscape).join(',')+'\\r\\n';
  panel.innerHTML='<h1>응답이 완료되었습니다</h1><p>생성된 무결성 검증 토큰(SG1):</p><div class="codebox" id="sg-token-box">'+token+'</div><nav><button id="dl-csv" class="primary center">결과 CSV 다운로드 (UTF-8 BOM)</button><button id="restart" class="center">다시 응답</button></nav>';
  document.querySelector('#dl-csv').onclick=()=>{
@@ -1849,13 +1868,16 @@ small,footer{color:#4b655f;font-size:13px}
 <script>
 __JS_SG1_CODEC__
 const PREFILL_TEMPLATE=__SAFE_URL__;
-let gateStart=0,stepStart=0,stepDurations=[],usedSwitch=false,inGate=false;
-let meta={pointerMoves:0,trustedClicks:0,zeroCoordClicks:0,pasteCount:0,webdriver:navigator.webdriver?1:0,uaHeadless:/HeadlessChrome|HeadlessEdg/i.test(navigator.userAgent||'')?1:0,deviceMismatch:detectDeviceMismatch()};
+let gateStart=0,stepStart=0,stepDurations=[],usedSwitch=false,inGate=false,lastActKeyTs=0;
+let meta={pointerMoves:0,trustedClicks:0,trustedKbdClicks:0,zeroCoordClicks:0,pasteCount:0,webdriver:navigator.webdriver?1:0,uaHeadless:/HeadlessChrome|HeadlessEdg/i.test(navigator.userAgent||'')?1:0,deviceMismatch:detectDeviceMismatch()};
 
 document.addEventListener('pointermove',()=>{if(inGate) meta.pointerMoves++;},{passive:true});
 document.addEventListener('paste',()=>{if(inGate) meta.pasteCount++;});
+document.addEventListener('keydown',e=>{if(inGate&&e.isTrusted&&(e.key==='Enter'||e.key===' '||e.key==='Spacebar'||(e.key&&e.key.indexOf('Arrow')===0)))lastActKeyTs=performance.now();},true);
+document.addEventListener('keyup',e=>{if(inGate&&e.isTrusted&&(e.key==='Enter'||e.key===' '||e.key==='Spacebar'||(e.key&&e.key.indexOf('Arrow')===0)))lastActKeyTs=performance.now();},true);
 document.querySelector('#gate-panel').addEventListener('click',e=>{
  if(!inGate) return;
+ if(e.isTrusted&&e.detail===0&&lastActKeyTs>0&&(performance.now()-lastActKeyTs)<=450){meta.trustedKbdClicks++;meta.trustedClicks++;return;}
  if(e.isTrusted&&(e.clientX>0||e.clientY>0)) meta.trustedClicks++; else meta.zeroCoordClicks++;
 },true);
 

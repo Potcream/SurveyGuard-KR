@@ -25,7 +25,7 @@
 
 ## 3. 오염률·정상 인간 오탐률별 정밀도 및 오탐 부담 ([precision_burden_simulation.csv](precision_burden_simulation.csv))
 
-인간 오탐률 가정 `{2.4% (Zhang 2026), 4.1% (Affonso 2026), 7.2% (n=40 무오탐 95% 상한)}`과 1,000명당 오염률 `{1%, 5%, 10%, 20%, 40%}` 조합 시:
+인간 오탐률 가정 `{2.4% (Zhang et al., 2026), 4.1% (Affonso, 2026), 7.2% (n=40 무오탐 95% 상한)}`과 1,000명당 오염률 `{1%, 5%, 10%, 20%, 40%}` 조합 시(Altman & Bland, 1994 예측치 정식):
 
 - **`tier2_sub_text` (`recall 8.33%`) 기준 1% 오염(10명 AI)에서**: 인간 오탐이 `2.4%`만 되어도 검토 열 `24.6명` 중 실제 AI는 `0.8명`(**정밀도 `3.39%`**, 억울한 정상 응답 표시 `23.8명`), 오탐률 `7.2%`에서는 정밀도 `1.16%`(`0.8` AI 대 `71.3` 정상 시민 표시)로 급락한다.
 - **`tier1_local_0.5b` (`recall 55.83%`) 기준 5% 오염에서도**: 인간 오탐 `4.1%` 시 정밀도는 `41.75%`(`27.9` AI vs `39.0` 정상 시민 표시)로 과반 이상이 정상 응답이다. **따라서 어떤 계층에서도 자동 제외는 부당하며, 민감도 비교표(`검토 열`)로만 써야 한다.**
@@ -49,7 +49,7 @@
 - `sig_pointer`: `(pointer_moves == 0 && used_switch == 0) || zero_coord_clicks > 0 || paste_count > 0`
 - `sig_cadence`: `min_screen_ms < 350 || elapsed_ms < 15000 || (cv_screen_ms < 0.08 && elapsed_ms < 35000)`
 - `#switch` 접근성 전환은 오탐·처벌 신호와 분리된 감사 열(`na_switch_audit`)로만 기록한다.
-- 결과([evasion_comparison.csv](../benchmark/defense/evasion_comparison.csv)): `fast_llm_edge` (`n=119`) 및 1.5초/화면 고정 지연으로 15초 기준을 회피한 `slow_evasive` (`n=24`) 모두 행동 신호만으로도 `100.0%` 포착된 반면, `human_sim` 합성 대조군(`n=24`)은 `0.0%`를 기록했다. (모바일 터치·키보드 전용 실사용자에 대한 오탐 교정은 이중맹검 심사 보호를 위해 비공개 분리 보관된 IRB 프로토콜에 따른 후속 인체 기준선 과제다.)
+- 결과([evasion_comparison.csv](../benchmark/defense/evasion_comparison.csv)): `fast_llm_edge` (`n=119`) 및 1.5초/화면 고정 지연으로 15초 기준을 회피한 `slow_evasive` (`n=24`) 모두 행동 신호만으로도 `100.0%` 포착된 반면, `human_sim` 합성 대조군(`n=24`)은 `0.0%`를 기록했다. (모바일 터치·키보드 전용 실사용자에 대한 오탐 교정은 비공개 분리 보관된 IRB 프로토콜에 따른 후속 인체 기준선 과제다.)
 
 ## 6. 실행 및 검증
 

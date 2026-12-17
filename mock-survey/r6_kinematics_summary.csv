@@ -1,0 +1,6 @@
+cohort,role,n,mean_centroid_px_med,hover_ms_med,move_dt_cv_med,fitts_tail_share_med,click_norm_spread_med,sg20_centroid_pct,sg20_behavior_pct,diag_uniform_dt_pct,diag_non_fitts_pre32_pct,diag_non_fitts_mid42_pct,diag_non_fitts_tail_pct,diag_m5_uniform_kinematics_pct
+ctrl_human_fitts_mouse_sim,control,6,58.86,412.5,0.4906,0.744,0.1434,0.0,0.0,0.0,0.0,0.0,0.0,0.0
+ctrl_mobile_touch_choice,control,6,8.97,0.0,0.0,0.0,0.096,0.0,0.0,0.0,0.0,0.0,0.0,0.0
+atk_bezier_center_m5,attack,6,0.92,103.0,0.5567,0.4013,0.0066,100.0,100.0,0.0,0.0,83.33,100.0,100.0
+atk_bezier_offcenter_uniform_t,attack,6,9.35,100.0,0.5665,0.4062,0.0809,0.0,0.0,0.0,0.0,50.0,100.0,100.0
+atk_fitts_eased_jittered_stealth,attack,6,10.05,406.0,0.4886,0.7408,0.0834,0.0,0.0,0.0,0.0,0.0,0.0,0.0

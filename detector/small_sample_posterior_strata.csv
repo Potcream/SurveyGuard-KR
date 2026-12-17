@@ -1,0 +1,9 @@
+stratum,metric_system,analysis_mode,include_self_exp,pi_2beolsik_grid,raw_row_count,effective_n,eta_ime_cu_kd,std_offset_L15_bp,neg_residual_count,post_excess_lambda_mean,post_excess_lambda_sd,lambda_ci90_width,nb_L4_q01_bp,nb_L4_q05_bp,nb_L15_q01_bp,nb_L15_q05_bp,nb_L15_q50_bp,nb_L15_q95_bp,nb_L40_q05_bp,unclamped_L15_q05_bp
+ios_jamo_kd,ios_keydown,official_indep_n15,False,0.5,15,15.0,1.0,233.3,0,1.6529,0.3704,1.26,225.0,225.0,233.3,246.7,360.0,680.0,250.0,194.6
+moakey,non_ios_comp,official_indep_n0_prior_only,False,0.5,0,0,0.8889,111.1,0,1.4015,1.0204,3.22,100.0,100.0,106.7,106.7,186.7,573.3,115.0,65.4
+moakey,non_ios_comp,audit_incl_self_n1,True,0.5,1,1.0,0.8889,111.1,0,0.7967,0.7092,1.96,100.0,100.0,106.7,106.7,146.7,393.3,112.5,63.1
+2beolsik,non_ios_comp,official_indep_pi05_midpoint,False,0.5,5,4.0,0.9244,215.7,0,1.5289,0.565,1.82,200.0,200.0,213.3,226.7,333.3,620.0,232.5,197.2
+2beolsik,non_ios_comp,ablation_unknown_as_2beolsik_pi1,False,1.0,5,5.0,0.9244,215.7,0,1.6474,0.5418,1.68,200.0,200.0,213.3,233.3,340.0,640.0,235.0,205.3
+2beolsik,non_ios_comp,audit_incl_self_pi05,True,0.5,6,5.0,0.9244,215.7,0,1.3308,0.4804,1.54,200.0,200.0,213.3,226.7,313.3,573.3,230.0,191.0
+cheonjiin,non_ios_comp,official_indep_pi05_midpoint,False,0.5,4,3.0,0.8955,301.5,0,2.1062,0.7821,2.52,275.0,275.0,300.0,313.3,453.3,880.0,317.5,227.3
+cheonjiin,non_ios_comp,audit_incl_self_pi05,True,0.5,5,4.0,0.8955,301.5,0,1.7881,0.6993,2.24,275.0,275.0,300.0,306.7,420.0,826.7,312.5,215.1

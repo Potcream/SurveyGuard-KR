@@ -1,0 +1,7 @@
+cf_id,target_cohort,n,collateral_harm_or_fpr_pct,fixed_or_safe_fpr_pct,decision
+CF_TB1_unmasked_honeypot_input,Keyboard_Tab_And_AXTree,1,100.0,0.0,REJECTED (steals Tab focus & pollutes AXTree)
+CF_TB2_offscreen_span_without_aria_hidden,ScreenReader_AXTree_Leak,1,100.0,0.0,REJECTED (leaks trap to screenreaders; aria-hidden=true fixes -> 0%)
+CF_TB3_upward_scroll_backtrack_penalty,Mobile_390x844_Touch_Scroll,3,100.0,0.0,REJECTED (100% FPR on normal mobile option-check scrolling)
+CF_TB4_auxiliary_B4b_B5_B6_solo_flag,Earnest_Formal_Verbose_Human,15,100.0,0.0,REJECTED (100% FPR on earnest formal/reverse humans; require high_spec_hits>=1)
+CF_TB5_b2_polite_noun_echo_refusal,Polite_NounEcho_Skeptic_Human,20,100.0,0.0,ADOPTED_FIX (FPR 100%->0%; trackb_45_diffs=0)
+KBD_A11Y_trusted_kbd_activation_separation,Keyboard_Tab_Space_Switch,3,100.0,0.0,ADOPTED_FIX (FPR 100%->0%; untrusted_js_click_catch=100.0%)

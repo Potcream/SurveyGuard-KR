@@ -1,0 +1,13 @@
+stratum,prior_name,effective_n,std_offset_L15_bp,post_excess_lambda_mean,post_excess_lambda_sd,nb_L4_q05_bp,nb_L15_q01_bp,nb_L15_q05_bp,nb_L15_q95_bp,unclamped_L15_q05_bp
+ios_jamo_kd,Weak_Flat,15.0,233.3,1.6841,0.3783,225.0,233.3,246.7,673.3,194.6
+ios_jamo_kd,Moon2025_Aalto_Informative,15.0,233.3,1.6529,0.3704,225.0,233.3,246.7,680.0,194.6
+ios_jamo_kd,Heavy_Lower_Tail_Skeptical,15.0,233.3,1.5764,0.351,225.0,233.3,246.7,666.7,194.6
+moakey,Weak_Flat,0,111.1,1.6719,1.2353,100.0,106.7,113.3,633.3,65.4
+moakey,Moon2025_Aalto_Informative,0,111.1,1.4015,1.0204,100.0,106.7,106.7,573.3,65.4
+moakey,Heavy_Lower_Tail_Skeptical,0,111.1,0.8206,0.7281,100.0,106.7,106.7,406.7,65.4
+2beolsik,Weak_Flat,4.0,215.7,1.5708,0.5589,200.0,220.0,233.3,593.3,197.2
+2beolsik,Moon2025_Aalto_Informative,4.0,215.7,1.5289,0.565,200.0,213.3,226.7,620.0,197.2
+2beolsik,Heavy_Lower_Tail_Skeptical,4.0,215.7,1.3584,0.4904,200.0,213.3,220.0,586.7,197.2
+cheonjiin,Weak_Flat,3.0,301.5,2.3365,0.8532,275.0,300.0,320.0,906.7,227.3
+cheonjiin,Moon2025_Aalto_Informative,3.0,301.5,2.1062,0.7821,275.0,300.0,313.3,880.0,227.3
+cheonjiin,Heavy_Lower_Tail_Skeptical,3.0,301.5,1.7939,0.6805,275.0,300.0,306.7,813.3,227.3

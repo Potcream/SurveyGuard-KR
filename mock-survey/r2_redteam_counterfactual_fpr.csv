@@ -1,0 +1,5 @@
+rule_id,ctrl_ios_fpr_pct,ctrl_moakey_fpr_pct,ctrl_voice_0x800_fpr_pct,real19_ios_min_240bp_fpr_pct,atk_t3b_escape_catch_pct,atk_t4c_escape_catch_pct,adopted
+baseline_sg21_candidate,0.0,0.0,0.0,0.0,0.0,0.0,YES (preserves 0.0% mobile/voice FPR)
+CF1_ios_kd_floor_320bp,60.0,0.0,0.0,100.0,100.0,0.0,REJECTED (breaks real n=19 iPhone 240bp min & ctrl_ios FPR>0%)
+CF2_ios_input_per_syl_200bp,100.0,0.0,0.0,0.0,100.0,0.0,REJECTED (100% FPR on ctrl_ios_webkit_jamo without R4 real input baseline)
+CF3_strict_insertDictationResult_only,0.0,0.0,100.0,0.0,0.0,100.0,REJECTED (100% FPR on Android keyboard-mic delayed-chunk voice)

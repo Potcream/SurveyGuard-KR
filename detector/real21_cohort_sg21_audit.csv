@@ -1,0 +1,12 @@
+﻿stratum,date,age_band,task,n_represented,sample_type,ime_comp_bp_raw,sg2_token_ime_bp_clamped,sg2_token_valid,keydown_per_syl_bp,sg20_flagged,sg21_cand_flagged,sg21_bulk_paste,sg21_ios_direct_ok,cf_lit4_upper_500bp_flagged
+ios_iphone_min_bound,2026-12-16,20s-40s,Q1_natural,13,real_peer_min,0,0,True,240,1,0,0,1,0
+ios_iphone_max_bound,2026-12-16,20s-40s,Q1_natural,13,real_peer_max,0,0,True,700,1,0,0,1,1
+pc_2beolsik_min_bound,2026-12-16,20s-40s,Q1_natural,3,real_peer_min,300,300,True,300,0,0,0,0,0
+android_cheonjiin_self,2026-12-16,20s-40s,Q1_natural,1,researcher_self,331,331,True,331,0,0,0,0,0
+android_qwerty_self,2026-12-16,20s-40s,Q1_natural,1,researcher_self,265,265,True,265,0,0,0,0,0
+android_moakey_self,2026-12-16,20s-40s,Q1_natural,1,researcher_self,114,114,True,150,0,0,0,0,0
+android_50s_unknown_indep,2026-12-17,50s,Q1_natural,1,real_peer_indep,508,508,True,517,0,0,0,0,1
+android_60plus_cheonjiin_indep,2026-12-17,60plus,Q1_natural,1,real_peer_indep,756,756,True,750,0,0,0,0,1
+q2_paste_event_20_of_21,2026-12-17,20s-60plus,Q2_paste,20,real_peer_and_self,0,0,True,0,1,1,1,0,0
+q2_clipboard_panel_1_of_21,2026-12-16,20s-40s,Q2_paste,1,real_peer_q2,0,0,True,0,1,1,1,0,0
+editing_overflow_clamp_probe,2026-12-17,synthetic_clamp,Q1_clamp_stress,0,synthetic_boundary_check,1250,999,True,1250,0,0,0,0,1

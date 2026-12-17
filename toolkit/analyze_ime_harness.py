@@ -9,6 +9,7 @@ from __future__ import annotations
 import argparse
 from collections import defaultdict
 import csv
+import io
 import json
 from pathlib import Path
 import statistics
@@ -20,6 +21,10 @@ if str(TOOLKIT_DIR) not in sys.path:
     sys.path.insert(0, str(TOOLKIT_DIR))
 
 from surveyguard_cli import decode_sg2_token  # noqa: E402
+
+ALLOWED_COHORT_LAYOUTS = frozenset(
+    {"2벌식", "천지인", "모아키", "나랏글", "스와이프·자동완성 위주", "잘 모름"}
+)
 
 
 def _as_int(val: Any, default: int = 0) -> int:
@@ -94,6 +99,10 @@ def sanitize_cohort_json_payload(data: dict[str, Any], source_label: str = "coho
     q3_dict_tr = _as_int(q3.get("dictationTrustedCount"))
     q3_paste = _as_int(q3.get("pasteCount")) + _as_int(q3.get("insertFromPasteCount"))
 
+    ans = data.get("answers") if isinstance(data.get("answers"), dict) else {}
+    raw_q6 = str(ans.get("q6") or "").strip()
+    kbd_layout = raw_q6 if raw_q6 in ALLOWED_COHORT_LAYOUTS else "cohort_unspecified"
+
     # Note: NEVER retain data['answers'] or raw userAgent strings
     return {
         "schema": "sg2-ime-harness/v1-from-cohort",
@@ -102,7 +111,7 @@ def sanitize_cohort_json_payload(data: dict[str, Any], source_label: str = "coho
         "ua_ios_webkit": ua_ios,
         "touch_session": touch_flag,
         "os_family": bucket,
-        "kbd_layout": "cohort_unspecified",
+        "kbd_layout": kbd_layout,
         "voice_source": "unknown",
         "webdriver": 0,
         "ua_headless": 0,
@@ -158,10 +167,21 @@ def sanitize_cohort_json_payload(data: dict[str, Any], source_label: str = "coho
     }
 
 
+def _expand_input_paths(paths: list[Path]) -> list[Path]:
+    expanded: list[Path] = []
+    for p in paths:
+        if p.is_dir():
+            expanded.extend(sorted(p.glob("*.csv")))
+            expanded.extend(sorted(p.glob("*.json")))
+        else:
+            expanded.append(p)
+    return expanded
+
+
 def load_harness_records(paths: list[Path]) -> list[dict[str, Any]]:
     """Load ime-harness CSV files and/or sanitized human-cohort JSON files without retaining PII/raw text."""
     out: list[dict[str, Any]] = []
-    for p in paths:
+    for p in _expand_input_paths(paths):
         if p.suffix.lower() == ".json":
             obj = json.loads(p.read_text(encoding="utf-8"))
             items = obj if isinstance(obj, list) else [obj]
@@ -170,11 +190,70 @@ def load_harness_records(paths: list[Path]) -> list[dict[str, Any]]:
                     out.append(sanitize_cohort_json_payload(item, source_label=f"{p.name}:{idx}"))
         else:
             txt = _decode_csv_bytes(p.read_bytes())
-            for r in csv.DictReader(txt.splitlines()):
+            sensitive_cols = {
+                "answers",
+                "answers_json",
+                "payload_json",
+                "telemetry_json",
+                "click_positions_json",
+                "token",
+                "user_agent",
+                "userAgent",
+                "raw_text",
+            }
+            for row_idx, r in enumerate(csv.DictReader(io.StringIO(txt))):
                 if not r:
                     continue
+                payload_raw = str(r.get("payload_json") or "").strip()
+                tele_raw = str(r.get("telemetry_json") or "").strip()
+                if payload_raw.startswith("{") and payload_raw.endswith("}"):
+                    try:
+                        payload = json.loads(payload_raw)
+                    except json.JSONDecodeError:
+                        payload = None
+                    if isinstance(payload, dict):
+                        src = str(payload.get("source") or r.get("source") or "").strip().lower()
+                        if src == "selftest":
+                            continue
+                        if payload.get("durationMs") is None and r.get("duration_ms"):
+                            payload = {**payload, "durationMs": r.get("duration_ms")}
+                        out.append(sanitize_cohort_json_payload(payload, source_label=f"{p.name}:{row_idx}"))
+                        continue
+                if tele_raw.startswith("{") and tele_raw.endswith("}"):
+                    try:
+                        tele = json.loads(tele_raw)
+                    except json.JSONDecodeError:
+                        tele = None
+                    if isinstance(tele, dict):
+                        has_activity = any(
+                            isinstance(tele.get(q), dict)
+                            and (_as_int(tele[q].get("hangulSyllables")) > 0 or _as_int(tele[q].get("inputCount")) > 0)
+                            for q in ("q1", "q2", "q3")
+                        )
+                        if not has_activity:
+                            continue
+                        q6_val = ""
+                        ans_raw = str(r.get("answers_json") or "").strip()
+                        if ans_raw.startswith("{") and ans_raw.endswith("}"):
+                            try:
+                                ans_obj = json.loads(ans_raw)
+                                if isinstance(ans_obj, dict):
+                                    cand_q6 = str(ans_obj.get("q6") or "").strip()
+                                    if cand_q6 in ALLOWED_COHORT_LAYOUTS:
+                                        q6_val = cand_q6
+                            except json.JSONDecodeError:
+                                q6_val = ""
+                        touch_str = str(r.get("touch_device") or "").strip().lower()
+                        payload = {
+                            "user_agent": r.get("user_agent", ""),
+                            "touch_device": touch_str in ("true", "1", "yes"),
+                            "metrics": tele,
+                            "answers": {"q6": q6_val} if q6_val else {},
+                        }
+                        out.append(sanitize_cohort_json_payload(payload, source_label=f"{p.name}:{row_idx}"))
+                        continue
                 # Defensive scrub: drop any accidental free-text/UA column if fed external file
-                cleaned = {k: v for k, v in r.items() if k not in ("answers", "user_agent", "userAgent", "raw_text")}
+                cleaned = {k: v for k, v in r.items() if k not in sensitive_cols}
                 out.append(cleaned)
     return out
 

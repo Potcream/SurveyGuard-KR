@@ -1,0 +1,16 @@
+﻿stratum_id,os,layout_or_channel,age_band,special_mode,n_indep_current,n_self_excluded,is_empty_indep_cell,priority_tier,min_target_confounding_id,add_for_confounding_id,add_for_marginal_p05_n19,add_for_revision_gate_n30,add_for_wilks95_fpr05_n59,action_status,diagnostic_note
+R4-S01,ios_webkit,jamo_direct,20s_40s,natural_open_text,15,0,False,P1,3,0,4,15,44,[HUMAN_DEVICE_ACTION_REQUIRED],7x20s + 7x30s + 1x40s; 44 more for Wilks n>=59
+R4-S02,ios_webkit,jamo_direct,50s_60plus,natural_open_text,0,0,True,P0_EMPTY,3,3,19,30,59,[HUMAN_DEVICE_ACTION_REQUIRED],0 indep in 50s/60+; required for OS x Age deconfounding
+R4-S03,ios_webkit,suggestion_bar_heavy,all_ages,short_text_L_le_10,0,0,True,P1_SS_P1,3,3,19,30,59,[HUMAN_DEVICE_ACTION_REQUIRED],0 controlled heavy-SB sessions; validate SS-P1 L<=10 floor
+R4-S04,ios_webkit,voice_dictation,all_ages,streaming_voice_q1_t4,0,0,True,P0_EMPTY,3,3,19,30,59,[HUMAN_DEVICE_ACTION_REQUIRED],"2 indep seen in Q3 (#7,#9 CF_LIT5) but 0 in controlled Q1/T4"
+R4-S05,android_ime,cheonjiin,20s_40s,natural_open_text,1,1,False,P1,3,2,18,29,58,[HUMAN_DEVICE_ACTION_REQUIRED],R22 (405.9bp) indep + R16 self; need indep expansion
+R4-S06,android_ime,cheonjiin,50s_60plus,natural_open_text,1,0,False,P1,3,2,18,29,58,[HUMAN_DEVICE_ACTION_REQUIRED],R21 (755.6bp) + latent R20; need confirmed Cheonjiin 50s+
+R4-S07,android_ime,2beolsik_qwerty,20s_40s,natural_open_text,0,1,True,P0_EMPTY,3,3,19,30,59,[HUMAN_DEVICE_ACTION_REQUIRED],Only R17 self-exp exists; 0 external independent Android QWERTY
+R4-S08,android_ime,2beolsik_qwerty,50s_60plus,natural_open_text,0,0,True,P0_EMPTY,3,3,19,30,59,[HUMAN_DEVICE_ACTION_REQUIRED],0 indep in 50s/60+ QWERTY; needed to break Age x Layout link
+R4-S09,android_ime,moakey_naratgeul,all_ages,natural_open_text,0,1,True,P0_EMPTY,3,3,19,30,59,[HUMAN_DEVICE_ACTION_REQUIRED],Only R01 self-exp (114.3bp) exists; critical lower-tail gap
+R4-S10,android_ime,voice_dictation_0x800,all_ages,voice_input,0,1,True,P0_EMPTY,3,3,19,30,59,[HUMAN_DEVICE_ACTION_REQUIRED],Only 1 self-exp exists; external 0x800 Android voice unverified
+R4-S11,windows_pc,2beolsik,20s_40s,natural_open_text,3,0,False,P1,3,0,16,27,56,[HUMAN_DEVICE_ACTION_REQUIRED],"R03, R10, R11 (30s only); need non-30s + Wilks scaling"
+R4-S12,windows_pc,2beolsik,50s_60plus,natural_open_text,0,0,True,P0_EMPTY,3,3,19,30,59,[HUMAN_DEVICE_ACTION_REQUIRED],0 indep in 50s/60+ Windows PC; older-adult desktop tail missing
+R4-S13,macos_safari,2beolsik_webkit,all_ages,natural_open_text,0,0,True,P0_EMPTY,3,3,19,30,59,[HUMAN_DEVICE_ACTION_REQUIRED],0 macOS Safari sessions; WebKit insertText pipeline unverified on real HW
+R4-S14,cross_platform,a11y_screenreader_switch,all_ages,nvda_voiceover_talkback,0,0,True,P0_EMPTY,3,3,19,30,59,[HUMAN_DEVICE_ACTION_REQUIRED],R5/TB-R2 simulation only; 0 real assistive-tech human sessions
+R4-S15,android_ime,unknown_latent_layout,all_ages,natural_open_text,2,0,False,P2_LATENT,3,1,17,28,57,[HUMAN_DEVICE_ACTION_REQUIRED],R20 (50s 508.3bp) + R24 (30s L=2 350bp); self-reported '잘 모름' needs confirmed layout
