@@ -118,14 +118,14 @@ Aside / `ego-browser`(접근성 트리 `@ref` · 실제 로그인 브라우저 �
 
 ---
 
-## 3.7 초기 인간 실측 (`n=19`) · `Track C-2` (`SG2.1-candidate` 90세션) · `Track D` (`Copy-Type` 45회)
+## 3.7 초기 인간 실측 (누적 `n=21`: 12/16 `19건` + 12/17 `+2건`) · `Track C-2` (`SG2.1-candidate` 90세션) · `Track D` (`Copy-Type` 45회)
 
-### 3-7-1. 한글 입력 습관 설문 초기 실측 (`n=19`, `docs/cohort-early-findings-ko.md`)
-실측 표본 19건(아이폰 13 · 윈도우 PC 3 · 안드로이드 연구자 본인 3)을 통해 `Track C` 가설의 4가지 현장 경계가 드러났습니다(자기선택 소표본이므로 방향성으로만 해석).
+### 3-7-1. 한글 입력 습관 설문 실측 (누적 `n=21`, `docs/cohort-early-findings-ko.md`)
+12/16 초기 실측 19건(아이폰 13 · 윈도우 PC 3 · 안드로이드 연구자 본인 3)과 12/17 안드로이드 독립 표본 2건(50대 `잘 모름` · 60대 이상 `천지인`)을 통해 `Track C` 가설의 현장 경계 5가지가 드러났습니다(자기선택 소표본이므로 방향성으로만 해석).
 - **아이폰 13/13 전원 `compositionupdate = 0`**: 나랏글 포함 iOS WebKit에서는 조합 이벤트가 발생하지 않는 대신 **음절당 `keydown`이 2.4~7.0회(`240~700 bp`)** 기록되어, 현행 `SG2.0` 기준은 아이폰 직접 타이피스트를 100% 오탐합니다.
-- **레이아웃 분화**: PC 2벌식(`3.00~4.00`), 안드로이드 천지인(`3.31`)·기본 쿼티(`2.65`) 대비 **모아키(`1.14`, `114 bp`)** 는 조합 이벤트가 현저히 낮아 단일 상향(`>=130 bp`) 시 오탐 위험이 있습니다.
-- **클립보드 패널·키보드 마이크 구멍**: Q2 1건은 `paste` 이벤트 없이 `input 1회·keydown 0회`로 삽입됐고, 본인 키보드 마이크 1건은 `insertDictationResult = 0`·청크 삽입으로 기록돼 기존 음성 면제 기준에 잡히지 않았습니다.
-- **승격 유보 원칙**: `SG2.0` 기본 판정은 **실측 30건+ 확보 시까지 현행을 유지**하며, 수집기(`toolkit/`)는 비파괴 방식으로 `keydownTotal`·`inputEvents`·`bulkNoKdFields`만 사전 계측합니다.
+- **레이아웃 및 연령대 우측꼬리 분화**: PC 2벌식(`3.00~4.00`), 안드로이드 본인 천지인(`3.31`)·기본 쿼티(`2.65`) 대비 **모아키(`1.14`, `114 bp`)** 는 조합 이벤트가 낮은 반면, 12/17 추가 안드로이드 **50대(`5.08`, `keydown=62`) · 60대 이상 천지인(`7.56`, `keydown=75`)** 은 수정·재입력·연령 효과로 본인 천지인 대비 2.28배 높았습니다. 따라서 상한 컷오프는 고연령 오탐을 유발하며 단측 하한과 `999 bp` 토큰 클램프만 사용해야 합니다([real21_cohort_sg21_audit.csv](../detector/real21_cohort_sg21_audit.csv) `0/21` 자연타건 오탐).
+- **클립보드 패널·키보드 마이크 구멍**: 12/17 2건 포함 `20/21`은 `paste` 이벤트로 포착됐고 `1/21`(Q2)은 `paste` 없이 `input 1회·keydown 0회`로 삽입됐습니다. 본인 키보드 마이크 1건은 `insertDictationResult = 0`·청크 삽입으로 기록돼 기존 음성 면제 기준에 잡히지 않았습니다.
+- **승격 유보 원칙**: `SG2.0` 기본 판정은 **층당 실측 30건+ 확보 시까지 현행을 유지**하며, 수집기(`toolkit/`)는 비파괴 방식으로 `keydownTotal`·`inputEvents`·`bulkNoKdFields`만 사전 계측합니다.
 
 ### 3-7-2. `Track C-2` `SG2.1-candidate` 90세션 (`benchmark/trackc2/`) & `Track D` `Copy-Type` 45회 (`benchmark/trackd/`)
 - **Track C-2 (90세션, `seed=9731`)**: `score_paradata_v21_candidate_row`(`ios_keydown_floor_bp=180` + `sig_bulk_paste_or_fill` + `ime_comp_floor_bp=50`)는 ① `human_ios_webkit_jamo`(모사 대조군) 오탐 `100% → 0%`, ② `human_android_moakey_touch`(모사 대조군) 오탐 `0%`, ③ 클립보드 패널 `paste=0` 포착 `53.3% → 100%`, ④ iOS UA + 음절당 1키 위조 CUA(`SG2.1-naive` `0%` 우회)를 **`100%` 적발**했고, 키보드 마이크 청크는 검토 태그(`diag_chunk_dictation_candidate`)로 분리했습니다.
@@ -134,7 +134,7 @@ Aside / `ego-browser`(접근성 트리 `@ref` · 실제 로그인 브라우저 �
 ---
 
 
-> **소표본 시뮬레이션 신뢰구간 및 자기실험 한계**: 코호트당 `n=5~6`의 확률적 지연·지터 Edge+CDP 모의실험에서는 `0/5(0.0%)` 결과의 단측 95% Clopper-Pearson 신뢰상한이 `45.1%`(`n=6`일 때 `39.3%`), `5/5(100.0%)`의 하한이 `54.9%`에 달합니다([platform-records-and-outlier-criteria-ko.md](platform-records-and-outlier-criteria-ko.md)). 또한 `n=19` 실인간 표본 내 안드로이드 3건·음성 1건은 연구자 자기실험이며 실제 스크린리더·타사 모바일 키보드 독립 표본 검증 전까지 `SG2.1` 정식 승격을 보류합니다.
+> **소표본 시뮬레이션 신뢰구간 및 자기실험 한계**: 코호트당 `n=5~6`의 확률적 지연·지터 Edge+CDP 모의실험에서는 `0/5(0.0%)` 결과의 단측 95% Clopper-Pearson 신뢰상한이 `45.1%`(`n=6`일 때 `39.3%`), `5/5(100.0%)`의 하한이 `54.9%`에 달합니다([platform-records-and-outlier-criteria-ko.md](platform-records-and-outlier-criteria-ko.md)). 또한 누적 `n=21` 실인간 표본 내 안드로이드 5건 중 3건(외부 독립 2건 추가)과 음성 1건은 연구자 자기실험이며 실제 스크린리더·타사 모바일 키보드 독립 표본 검증 전까지 `SG2.1` 정식 승격을 보류합니다.
 
 ## 4. Milestone 6: IRB 실제 인간 다기기 기준선 교정
 
