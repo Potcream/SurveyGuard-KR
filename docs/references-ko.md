@@ -1,7 +1,7 @@
 # SurveyGuard-KR 참고문헌 목록
 
 작성: 2026-12-17 (마스터, 전방위 조사)
-범위: 저장소의 연구 트랙(현장 감사·역전 시뮬레이션·Tier 1~3·변형 인지함정·Paradata·스텔스 베지어·Track B/C/Z·툴킷)에 맞춰 5개 분야로 나눠 조사했다. 학술지 투고용이 아니라 작업용 문헌 목록이다.
+범위: 저장소의 연구 트랙(현장 감사·역전 시뮬레이션·Tier 1~3·변형 인지함정·Paradata·스텔스 베지어·Track B/C/Z·툴킷)에 맞춰 5개 분야로 나눠 조사했다. 학술지 투고용이 아니라 작업용 문헌 목록이다. (이 목록을 `SurveyGuard-KR` 설계·수리적 PPV 하한·폐쇄형 심리측정 실험과 연결한 종합 정리는 [literature-insights-synthesis-ko.md](literature-insights-synthesis-ko.md) 참조)
 수록: 103건. 각 항목 끝의 [확인: …]은 실재를 확인한 경로(crossref = DOI 메타데이터, arxiv, publisher, pmc, usenix, w3c, koreascience, press 등)다. 대부분 서지 정보와 초록 수준까지 확인했고 본문 전체를 읽은 것은 아니다. "?"는 확인 못 한 저자 이름이다.
 
 ## 1. AI 에이전트·LLM의 설문 오염 위협
