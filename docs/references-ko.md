@@ -2,7 +2,7 @@
 
 작성: 2026-12-17 (마스터, 전방위 조사)
 범위: 저장소의 연구 트랙(현장 감사·역전 시뮬레이션·Tier 1~3·변형 인지함정·Paradata·스텔스 베지어·Track B/C/Z·툴킷)에 맞춰 5개 분야로 나눠 조사했다. 학술지 투고용이 아니라 작업용 문헌 목록이다. (이 목록을 `SurveyGuard-KR` 설계·수리적 PPV 하한·폐쇄형 심리측정 실험과 연결한 종합 정리는 [literature-insights-synthesis-ko.md](literature-insights-synthesis-ko.md) 참조)
-수록: 103건. 각 항목 끝의 [확인: …]은 실재를 확인한 경로(crossref = DOI 메타데이터, arxiv, publisher, pmc, usenix, w3c, koreascience, press 등)다. 대부분 서지 정보와 초록 수준까지 확인했고 본문 전체를 읽은 것은 아니다. "?"는 확인 못 한 저자 이름이다.
+수록: 107건. 각 항목 끝의 [확인: …]은 실재를 확인한 경로(crossref = DOI 메타데이터, arxiv, publisher, pmc, usenix, w3c, koreascience, press 등)다. 대부분 서지 정보와 초록 수준까지 확인했고 본문 전체를 읽은 것은 아니다. "?"는 확인 못 한 저자 이름이다.
 
 ## 1. AI 에이전트·LLM의 설문 오염 위협
 
@@ -88,7 +88,9 @@
 ## 9. 키 입력·타이핑 신호와 한글 IME
 
 - Condrey, D. (2026). On the Insecurity of Keystroke-Based AI Authorship Detection: Timing-Forgery Attacks Against Motor-Signal Verification. arXiv:2601.17280. https://arxiv.org/abs/2601.17280 — 관련성: 타이핑 신호는 copy-type·타이밍 위조에 취약. SG2(IME 신호)가 증명하는 범위를 한정하는 근거 [확인: arxiv]
-- Palin, K., Feit, A., Kim, S., Kristensson, P. O., & Oulasvirta, A. (2019). How do People Type on Mobile Devices? Observations from a Study with 37,000 Volunteers. In Proceedings of the 21st International Conference on Human-Computer Interaction with Mobile Devices and Services (MobileHCI 2019) (pp. 1–12). https://doi.org/10.1145/3338286.3340120 — 관련성: 브라우저에서 모바일 타이핑을 기록한 37,370명 공개 데이터(Typing37K, https://userinterfaces.aalto.fi/typing37k/, 원자료 SQL 4.7GB, keystrokes 테이블 포함). 영어 타자 사이트 참가자라 한글 IME 기준선은 못 되고, 모바일 키 입력 밀도의 사람 간 편차를 가늠하는 참고용 [확인: crossref, publisher]
+- Palin, K., Feit, A., Kim, S., Kristensson, P. O., & Oulasvirta, A. (2019). How do People Type on Mobile Devices? Observations from a Study with 37,000 Volunteers. In Proceedings of the 21st International Conference on Human-Computer Interaction with Mobile Devices and Services (MobileHCI 2019) (pp. 1–12). https://doi.org/10.1145/3338286.3340120 — 관련성: 브라우저에서 모바일 타이핑을 기록한 37,370명 공개 데이터(Typing37K, https://userinterfaces.aalto.fi/typing37k/, 평균 36.2 WPM·미교정 오류율 2.34%, 자동교정은 속도 정(+) 상관·단어 예측 바는 속도 부(-) 상관, 원자료 SQL 4.7GB). 영어 타자 과제라 한글 IME 자모 조합 기준선은 아니나 모바일 웹 KSPC·키 입력 편차 사전분포의 선행 기준 [확인: crossref, publisher]
+- Leino, K., Laine, M., Kurimo, M., & Oulasvirta, A. (2024). Mobile Typing with Intelligent Text Entry: A Large-Scale Dataset and Results. Research Square Preprint. https://doi.org/10.21203/rs.3.rs-4654512/v1 (데이터셋: Zenodo https://doi.org/10.5281/zenodo.12528163, 분석 코드: https://github.com/aalto-speech/ite-typing-dataset) — 관련성: iOS Mobile Safari·Android Chrome HTML/JS 기반 55,416명(영어 46,755·핀란드어 8,661; 정제 모바일 원어민 24,750/8,481명)의 자동교정(AC)·추천단어 바(SB, `pred_words`) 분리 라벨 공개 데이터. 정상 모바일 웹 사용자가 추천단어 바를 탭할 때 발생하는 KSPC/`keydown` 하한 꼬리 보정용 약한 사전분포 근거(한글 IME `compositionupdate`는 없음) [확인: crossref·zenodo·github]
+- Moon, J., Huh, Y. L., Cho, H. Y., Kim, C., Lee, H., Jang, D. P., & Cho, B. H. (2025). Exploring Age-Related Patterns in Smartphone Keystroke Dynamics Considering Temporal Variability: Cross-Sectional Study With AI-Based Analysis. JMIR mHealth and uHealth, 13, e80094. https://doi.org/10.2196/80094 — 관련성: 한국인 Android 커스텀 키보드 앱 177명·259만 세션(25주) 전 지표 비정규성(Shapiro-Wilk p < .001), 고연령 타건 지연·변동성 증가, `IKI <= 100ms` 아티팩트 기준 근거. 단, 원본 비공개(IRB)·쿼티 단일 자판(천지인·모아키 부재)·19~58세(30세 미만 125명·60대+ 0명)·네이티브 앱 계층 한계로 브라우저 DOM 직접 대체 불가 [확인: crossref·pmc]
 - Roh, D. H., Kumar, R., & Ngo, A. (2025). LLM-Assisted Cheating Detection in Korean Language via Keystrokes. In 2025 IEEE International Joint Conference on Biometrics (IJCB) (pp. 1–10). https://doi.org/10.1109/ijcb65343.2025.11411145 (arXiv:2507.22956) — 관련성: 한국어 키 입력으로 LLM 도움 작성을 가린 가장 가까운 선행연구. 한국 대학생 69명을 연구실에서 직접 수집했고, 물리 키보드의 KeyDown/KeyUp를 자모 단위로 기록했다. 조건은 직접 작성·ChatGPT 답 바꿔 쓰기·옮겨 치기 3가지이며, 옮겨 치기는 Track D Copy-Type과 같은 상황이다. 조합 이벤트·모바일·설문 에이전트는 다루지 않는다. 논문은 데이터 공개라고 적었으나 저장소(https://github.com/rajeshjnu2006/kkcd-ijcb2025)에는 README만 있고 저자에게 요청하는 방식이다(2026-12-17 확인) [확인: crossref, arxiv]
 - Roh, D. H., & Kumar, R. (2025). Active Authentication via Korean Keystrokes Under Varying LLM Assistance and Cognitive Contexts. In 2025 International Conference on Machine Learning and Applications (ICMLA) (pp. 682–689). https://doi.org/10.1109/icmla66185.2025.00098 (arXiv:2509.24807) — 관련성: 같은 연구진이 같은 한국어 키 입력 데이터의 50명으로 한 사용자 인증 후속 연구. LLM 도움 조건에서도 한국어 타이핑 신호가 사람을 가르는지에 대한 참고 [확인: crossref]
 - (공백) 한글·CJK IME 조합 이벤트(compositionstart/update)를 사람/에이전트 판별 신호로 쓴 동료심사 연구는 이번 조사에서 찾지 못함. 가장 가까운 Roh 외(2025)는 물리 키보드의 키 누름 시간을 쓰고 조합 이벤트·모바일·설문 상황은 다루지 않음 — 포지셔닝 메모의 "공개 사례 없음" 판단과 일치
@@ -161,6 +163,8 @@
 
 - Clopper, C. J., & Pearson, E. S. (1934). The use of confidence or fiducial limits illustrated in the case of the binomial. Biometrika, 26(4), 404–413. https://doi.org/10.1093/biomet/26.4.404 — 관련성: 소표본 0/n·n/n 결과의 정확 신뢰구간(로드맵의 Clopper-Pearson 상한) 원전 [확인: crossref]
 - Altman, D. G., & Bland, J. M. (1994). Diagnostic tests 2: Predictive values. BMJ, 309(6947), 102. https://doi.org/10.1136/bmj.309.6947.102 — 관련성: 저오염(저유병률)에서 정밀도가 무너진다는 detector 정밀도 시뮬레이션의 근거 [확인: publisher]
+- Wilks, S. S. (1941). Determination of sample sizes for setting tolerance limits. The Annals of Mathematical Statistics, 12(1), 91–96. https://doi.org/10.1214/aoms/1177731788 — 관련성: 비모수 허용구간(Beta(1,n)) 원전; 고정 보정표본 1개 배포 시 95% 신뢰수준 조건부 오탐률 <=5% 보장에 n >= 59가 필요한 수리적 근거 [확인: crossref]
+- Tibshirani, R. J., Foygel Barber, R., Candès, E., & Ramdas, A. (2019). Conformal Prediction Under Covariate Shift. Advances in Neural Information Processing Systems (NeurIPS), 32. https://arxiv.org/abs/1904.06019 — 관련성: 지인 편의표본과 공공설문 모집단 간 공변량 이동 시 중요도 가중 컨포멀 예측 및 유효 표본 수(N_eff) 손실 정량화 근거 [확인: arxiv·publisher]
 
 ## 조사에서 드러난 빈 곳
 
@@ -168,6 +172,10 @@
 - 모바일 한글 키보드(천지인·모아키·삼성 키보드·Gboard)와 스크린리더 사용자의 브라우저 입력 이벤트를 담은 공개 데이터는 찾지 못했다. 이 층의 사람 기준선은 직접 수집이나 기기별 시험으로만 얻을 수 있다.
 - 주민참여예산 온라인 투표의 대표성·조작 위험을 직접 다룬 국내 논문, 소표본 투표에 가짜 표를 넣었을 때의 순위 민감도를 다룬 연구는 찾지 못했다. 역전 시뮬레이션(271문항)이 채우는 공백이다.
 - 『조사연구』 등 국내 학술지에서 봇·AI 응답을 다룬 논문은 찾지 못했다. 국내 문헌은 응답시간·불성실 응답 연구까지만 있다.
+
+## 관측 계층 불일치로 방어기 추론에서 배제한 외부 자료
+
+- AI Hub (2023). 인터페이스(자판/음성)별 고빈도 오류 교정 데이터 (데이터셋 번호 71560). 한국지능정보사회진흥원(NIA). https://aihub.or.kr/aihubdata/data/view.do?dataSetSn=71560 — 배제 사유: (1) 제출 후 정적 텍스트 쌍(110,000건)만 제공해 입력 중 백스페이스 수정 후 정상 제출된 세션(최종 편집 거리 = 0이나 실제 DOM `compositionupdate`·`keydown` 이벤트 2~3배 급증)이 하한 절단(in-flight backspace censoring)됨, (2) 원문 문장 저장이 Zero-PII 무원문 원칙과 충돌함, (3) 내국인 신청 제한으로 재현 배포 불가. 방어기 분포 추론에서 제외하고 레드팀 오타 모사 참고로만 한정한다.
 
 ## 확인하지 못해 뺀 것
 

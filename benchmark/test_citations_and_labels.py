@@ -75,15 +75,32 @@ class CitationAndLabelIntegrityTests(unittest.TestCase):
                         violations.append(f"{rel} [{name}]: {match.group(0)!r}")
         self.assertEqual(violations, [], f"Citation/label violations found: {violations}")
 
-    def test_references_doc_has_103_verified_entries_and_is_linked(self) -> None:
+    def test_references_doc_has_107_verified_entries_and_is_linked(self) -> None:
         ref_text = REFERENCES_DOC.read_text(encoding="utf-8")
         # Count bulleted bibliographic references in sections 1..18 (lines starting with '- ' inside numbered sections)
         entries = re.findall(r"^- .+ \[확인:", ref_text, flags=re.M)
-        self.assertEqual(len(entries), 103)
+        self.assertEqual(len(entries), 107)
         readme = (ROOT_DIR / "README.md").read_text(encoding="utf-8")
         roadmap = (ROOT_DIR / "docs" / "research-roadmap-ko.md").read_text(encoding="utf-8")
         self.assertIn("docs/references-ko.md", readme)
         self.assertIn("references-ko.md", roadmap)
+
+    def test_small_sample_external_priors_and_aihub_exclusion_documented(self) -> None:
+        ref_text = REFERENCES_DOC.read_text(encoding="utf-8")
+        ss_text = (ROOT_DIR / "docs" / "small-sample-distribution-inference-ko.md").read_text(encoding="utf-8")
+        required_tokens = (
+            "10.2196/80094",
+            "10.5281/zenodo.12528163",
+            "10.1145/3338286.3340120",
+            "10.1214/aoms/1177731788",
+            "71560",
+        )
+        for tok in required_tokens:
+            self.assertIn(tok, ref_text, f"{tok} missing from docs/references-ko.md")
+            self.assertIn(tok, ss_text, f"{tok} missing from docs/small-sample-distribution-inference-ko.md")
+        self.assertIn("하한 절단", ref_text)
+        self.assertIn("하한 절단", ss_text)
+        self.assertIn("Zero-PII", ref_text)
 
 
 if __name__ == "__main__":
