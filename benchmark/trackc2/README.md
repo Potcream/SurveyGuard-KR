@@ -11,7 +11,7 @@
 3. **모바일 키보드 클립보드 패널 구멍 (`1/19` Q2)**: `paste` / `insertFromPaste` 이벤트 없이 `input 1회 · keydown 0회`로 문장 전체가 삽입돼 기존 `SG2.0` 음성 추정 조건(`hLen < 15`)을 혼란시킬 수 있다.
 4. **모바일 키보드 마이크 구멍 (`1/1` Q3 본인)**: `insertDictationResult = 0`, `keydown 7회/14음절`, 청크 분할 삽입 형태로 들어와 `insertDictationResult` 단독 음성 면제를 받지 못한다.
 
-> **운용 원칙 (`n >= 30` 승격 게이트)**: [docs/cohort-early-findings-ko.md](../../docs/cohort-early-findings-ko.md) 합의에 따라, `score_paradata_v2_row()` 및 `SG2` 기본 토큰 판정은 **층당 실측 30건+ 도달 전까지 현행을 유지**하고, 12/16 초기 `n=19` 스냅샷 기반 개정 후보 규칙 `SG2.1-candidate`(`score_paradata_v21_candidate_row`)를 격리 벤치마크로 사전 검증했다. (12/17 추가 안드로이드 독립 2건 포함 누적 `n=21` 재감사는 [real21_cohort_sg21_audit.csv](../../detector/real21_cohort_sg21_audit.csv) 참조: 자연타건 오탐 `0/21`, paste 포착 `21/21`.)
+> **운용 원칙 (`n >= 30` 승격 게이트)**: [docs/cohort-early-findings-ko.md](../../docs/cohort-early-findings-ko.md) 합의에 따라, `score_paradata_v2_row()` 및 `SG2` 기본 토큰 판정은 **층당 실측 30건+ 도달 전까지 현행을 유지**하고, 12/16 초기 `n=19` 스냅샷 기반 개정 후보 규칙 `SG2.1-candidate`(`score_paradata_v21_candidate_row`)를 격리 벤치마크로 사전 검증했다. (12/17 추가 안드로이드 독립 4건·아이폰 2건 포함 누적 `n=25` 재감사는 [real25_cohort_sg21_audit.csv](../../detector/real25_cohort_sg21_audit.csv) 참조: 자연타건 오탐 `0/25`, paste/패널 포착 `25/25`, 외부 iOS 스트리밍 음성 2건 `diag_chunk_dictation` 확인.)
 
 ## 2. 90세션 Edge + CDP 실측 결과 ([trackc2_summary.csv](trackc2_summary.csv), [trackc2_threshold_sweep.csv](trackc2_threshold_sweep.csv))
 

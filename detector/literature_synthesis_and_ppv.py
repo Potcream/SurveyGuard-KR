@@ -20,14 +20,19 @@ from surveyguard_cli import decode_sg2_token, encode_sg2_token  # noqa: E402
 OUT_PPV_CSV = DETECTOR_DIR / "clopper_pearson_ppv_bounds.csv"
 OUT_STRATEGY_CSV = DETECTOR_DIR / "literature_strategy_coverage.csv"
 OUT_REAL21_CSV = DETECTOR_DIR / "real21_cohort_sg21_audit.csv"
+OUT_REAL25_CSV = DETECTOR_DIR / "real25_cohort_sg21_audit.csv"
 
 SAMPLE_STRATA_N = (
     ("real_android_indep_n2", 2),
     ("real_pc_pilot_n3", 3),
+    ("real_android_indep_n4", 4),
     ("real_android_total_or_sim_n5", 5),
+    ("real_android_total_n7", 7),
     ("real_iphone_pilot_n13", 13),
+    ("real_iphone_pilot_n15", 15),
     ("real_human_1216_snapshot_n19", 19),
-    ("real_human_cumulative_n21", 21),
+    ("real_human_1217am_snapshot_n21", 21),
+    ("real_human_cumulative_n25", 25),
     ("target_revision_gate_n30", 30),
     ("roadmap_milestone_n40", 40),
     ("stratum_5pct_cap_n60", 60),
@@ -126,7 +131,7 @@ STRATEGY_COVERAGE_ROWS = [
         "mechanism": "Korean browser IME compositionupdate (SG2), iOS keydown floor >=180bp & bulk_no_kd (SG2.1-cand)",
         "surveyguard_module": "detector/paradata.py + toolkit/ime-harness.html + benchmark/trackc{,2}/",
         "status": "implemented_verified",
-        "key_evidence_ko": "동료심사 IME composition 연구 공백 확인; Track C 100% 포착 & n=21 실인간(50대 508bp·60대+ 천지인 756bp 포함) 경계 확인; Roh(2025)는 요청금지 원칙 따라 인용 대조만",
+        "key_evidence_ko": "동료심사 IME composition 연구 공백 확인; Track C 100% 포착 & n=25 실인간(30대 Q3 643~750bp·50대 508bp·60대+ 756bp·외부 iOS 스트리밍 음성 2건 포함) 경계 확인; Roh(2025)는 요청금지 원칙 따라 인용 대조만",
     },
     {
         "family_id": "LIT-F03",
@@ -182,7 +187,7 @@ STRATEGY_COVERAGE_ROWS = [
         "mechanism": "Non-destructive 3-tier review sensitivity comparison (no auto-exclusion) & speed-cutoff restraint",
         "surveyguard_module": "detector/literature_synthesis_and_ppv.py + toolkit/surveyguard_cli.py + studio.html",
         "status": "implemented_verified",
-        "key_evidence_ko": "고정 <15s 속도컷·양측 IME 컷(>500bp 50대/60대+ 100% 오탐, CF_LIT4) 배제; 누적 n=21(FPR 95% 상한 13.29%) PPV 하한이 3단계 A/B 보고 의무 입증",
+        "key_evidence_ko": "고정 <15s 속도컷·양측 IME 컷(>500bp 30/50/60대+ 100% 오탐, CF_LIT4) & 무분별 청크음성 자동면제(CF_LIT5) 배제; 누적 n=25(FPR 95% 상한 11.29%) PPV 하한이 3단계 A/B 보고 의무 입증",
     },
     {
         "family_id": "LIT-F10",
@@ -194,11 +199,11 @@ STRATEGY_COVERAGE_ROWS = [
     },
     {
         "family_id": "LIT-D01",
-        "literature_source": "Korean Input Pilot (cumulative n=21); Typing37K (37,370); Roh et al. (2025, kkcd-ijcb2025); data.go.kr & pb.lofin365 open datasets (10)",
+        "literature_source": "Korean Input Pilot (cumulative n=25); Typing37K (37,370); Roh et al. (2025, kkcd-ijcb2025); data.go.kr & pb.lofin365 open datasets (10)",
         "mechanism": "External & public dataset applicability roles and strict Zero-Request / Zero-Mixing boundaries",
-        "surveyguard_module": "auditor/open_datasets_10_applicability.csv + docs/cohort-early-findings-ko.md + detector/real21_cohort_sg21_audit.csv + docs/literature-insights-synthesis-ko.md",
+        "surveyguard_module": "auditor/open_datasets_10_applicability.csv + docs/cohort-early-findings-ko.md + detector/real25_cohort_sg21_audit.csv + docs/literature-insights-synthesis-ko.md",
         "status": "dataset_reference_boundary",
-        "key_evidence_ko": "공공 10종 중 행단위 탐지 0/10(역전 9/10); Typing37K는 영어 분산 참고만; Roh(2025)는 요청금지 원칙 따라 인용 대조만; 누적 n=21 0/21 자연타건 오탐",
+        "key_evidence_ko": "공공 10종 중 행단위 탐지 0/10(역전 9/10); Typing37K는 영어 분산 참고만; Roh(2025)는 요청금지 원칙 따라 인용 대조만; 누적 n=25 0/25 자연타건 오탐 · 25/25 Q2 포착",
     },
 ]
 
@@ -220,10 +225,37 @@ REAL21_COHORT_RECORDS = [
 ]
 
 
-def build_real21_cohort_audit_rows() -> list[dict]:
-    """Audit cumulative n=21 real-human strata + token clamping + CF_LIT4 upper-bound cutoff failure."""
+# Cumulative n=25 strata across docs/cohort-early-findings-ko.md
+# (12/16 n=19 + 12/17 AM Android indep +2 -> n=21 + 12/17 PM Android/iOS indep +4 -> cumulative n=25)
+REAL25_COHORT_RECORDS = [
+    {"stratum": "ios_iphone_1216_min_bound", "date": "2026-12-16", "age_band": "20s-40s", "task": "Q1_natural", "n_represented": 13, "sample_type": "real_peer_min", "ua_ios_webkit": 1, "touch_session": 1, "ime_comp_bp": 0, "keydown_per_syl_bp": 240, "hangul_cnt": 15, "input_events": 40, "bulk_no_kd_fields": 0, "paste_count": 0},
+    {"stratum": "ios_iphone_max_bound", "date": "2026-12-16", "age_band": "20s-40s", "task": "Q1_natural", "n_represented": 13, "sample_type": "real_peer_max", "ua_ios_webkit": 1, "touch_session": 1, "ime_comp_bp": 0, "keydown_per_syl_bp": 700, "hangul_cnt": 15, "input_events": 75, "bulk_no_kd_fields": 0, "paste_count": 0},
+    {"stratum": "ios_30s_unknown_1217_row7", "date": "2026-12-17", "age_band": "30s", "task": "Q1_natural", "n_represented": 1, "sample_type": "real_peer_indep", "ua_ios_webkit": 1, "touch_session": 1, "ime_comp_bp": 0, "keydown_total": 81, "keydown_per_syl_bp": 540, "hangul_cnt": 15, "input_events": 124, "bulk_no_kd_fields": 0, "paste_count": 0},
+    {"stratum": "ios_30s_unknown_1217_row9", "date": "2026-12-17", "age_band": "30s", "task": "Q1_natural", "n_represented": 1, "sample_type": "real_peer_indep", "ua_ios_webkit": 1, "touch_session": 1, "ime_comp_bp": 0, "keydown_total": 59, "keydown_per_syl_bp": 421, "hangul_cnt": 14, "input_events": 95, "bulk_no_kd_fields": 0, "paste_count": 0},
+    {"stratum": "pc_2beolsik_min_bound", "date": "2026-12-16", "age_band": "20s-40s", "task": "Q1_natural", "n_represented": 3, "sample_type": "real_peer_min", "ua_ios_webkit": 0, "touch_session": 0, "ime_comp_bp": 300, "keydown_per_syl_bp": 300, "hangul_cnt": 15, "input_events": 45, "bulk_no_kd_fields": 0, "paste_count": 0},
+    {"stratum": "android_cheonjiin_self", "date": "2026-12-16", "age_band": "20s-40s", "task": "Q1_natural", "n_represented": 1, "sample_type": "researcher_self", "ua_ios_webkit": 0, "touch_session": 1, "ime_comp_bp": 331, "keydown_per_syl_bp": 331, "hangul_cnt": 16, "input_events": 45, "bulk_no_kd_fields": 0, "paste_count": 0},
+    {"stratum": "android_qwerty_self", "date": "2026-12-16", "age_band": "20s-40s", "task": "Q1_natural", "n_represented": 1, "sample_type": "researcher_self", "ua_ios_webkit": 0, "touch_session": 1, "ime_comp_bp": 265, "keydown_per_syl_bp": 265, "hangul_cnt": 17, "input_events": 40, "bulk_no_kd_fields": 0, "paste_count": 0},
+    {"stratum": "android_moakey_self", "date": "2026-12-16", "age_band": "20s-40s", "task": "Q1_natural", "n_represented": 1, "sample_type": "researcher_self", "ua_ios_webkit": 0, "touch_session": 1, "ime_comp_bp": 114, "keydown_per_syl_bp": 150, "hangul_cnt": 14, "input_events": 18, "bulk_no_kd_fields": 0, "paste_count": 0},
+    {"stratum": "android_50s_unknown_indep", "date": "2026-12-17", "age_band": "50s", "task": "Q1_natural", "n_represented": 1, "sample_type": "real_peer_indep", "ua_ios_webkit": 0, "touch_session": 1, "ime_comp_bp": 508, "keydown_total": 62, "keydown_per_syl_bp": 517, "hangul_cnt": 12, "input_events": 62, "bulk_no_kd_fields": 0, "paste_count": 0},
+    {"stratum": "android_60plus_cheonjiin_indep", "date": "2026-12-17", "age_band": "60plus", "task": "Q1_natural", "n_represented": 1, "sample_type": "real_peer_indep", "ua_ios_webkit": 0, "touch_session": 1, "ime_comp_bp": 756, "keydown_total": 75, "keydown_per_syl_bp": 750, "hangul_cnt": 10, "input_events": 75, "bulk_no_kd_fields": 0, "paste_count": 0},
+    {"stratum": "android_30s_cheonjiin_indep_row6", "date": "2026-12-17", "age_band": "30s", "task": "Q1_natural", "n_represented": 1, "sample_type": "real_peer_indep", "ua_ios_webkit": 0, "touch_session": 1, "ime_comp_bp": 406, "keydown_total": 78, "keydown_per_syl_bp": 459, "hangul_cnt": 17, "input_events": 72, "bulk_no_kd_fields": 0, "paste_count": 0},
+    {"stratum": "android_30s_unknown_short2syl_indep_row8", "date": "2026-12-17", "age_band": "30s", "task": "Q1_natural", "n_represented": 1, "sample_type": "real_peer_indep", "ua_ios_webkit": 0, "touch_session": 1, "ime_comp_bp": 350, "keydown_total": 7, "keydown_per_syl_bp": 350, "hangul_cnt": 2, "input_events": 7, "bulk_no_kd_fields": 0, "paste_count": 0},
+    {"stratum": "q2_paste_event_22_of_25", "date": "2026-12-17", "age_band": "20s-60plus", "task": "Q2_paste", "n_represented": 22, "sample_type": "real_peer_and_self", "ua_ios_webkit": 0, "touch_session": 1, "ime_comp_bp": 0, "keydown_total": 0, "keydown_per_syl_bp": 0, "hangul_cnt": 18, "input_events": 1, "bulk_no_kd_fields": 0, "paste_count": 1},
+    {"stratum": "q2_clipboard_panel_kd0_1_of_25", "date": "2026-12-16", "age_band": "20s-40s", "task": "Q2_paste", "n_represented": 1, "sample_type": "real_peer_q2", "ua_ios_webkit": 0, "touch_session": 1, "ime_comp_bp": 0, "keydown_total": 0, "keydown_per_syl_bp": 0, "hangul_cnt": 10, "input_events": 1, "bulk_no_kd_fields": 1, "paste_count": 0},
+    {"stratum": "q2_android_clipboard_panel_kd1_2_of_25", "date": "2026-12-17", "age_band": "30s", "task": "Q2_paste", "n_represented": 2, "sample_type": "real_peer_indep", "ua_ios_webkit": 0, "touch_session": 1, "ime_comp_bp": 0, "keydown_total": 1, "keydown_per_syl_bp": 6, "hangul_cnt": 18, "input_events": 1, "bulk_no_kd_fields": 0, "paste_count": 0},
+    {"stratum": "q3_android_30s_cheonjiin_edit_tail_row6", "date": "2026-12-17", "age_band": "30s", "task": "Q3_typed_edit", "n_represented": 1, "sample_type": "real_peer_indep", "ua_ios_webkit": 0, "touch_session": 1, "ime_comp_bp": 643, "keydown_total": 344, "keydown_per_syl_bp": 702, "hangul_cnt": 49, "input_events": 344, "bulk_no_kd_fields": 0, "paste_count": 0},
+    {"stratum": "q3_android_30s_unknown_edit_tail_row8", "date": "2026-12-17", "age_band": "30s", "task": "Q3_typed_edit", "n_represented": 1, "sample_type": "real_peer_indep", "ua_ios_webkit": 0, "touch_session": 1, "ime_comp_bp": 750, "keydown_total": 50, "keydown_per_syl_bp": 833, "hangul_cnt": 6, "input_events": 50, "bulk_no_kd_fields": 0, "paste_count": 0},
+    {"stratum": "q3_ios_30s_voice_stream_indep_row7", "date": "2026-12-17", "age_band": "30s", "task": "Q3_voice_ios", "n_represented": 1, "sample_type": "real_peer_indep", "ua_ios_webkit": 1, "touch_session": 1, "ime_comp_bp": 0, "keydown_total": 8, "keydown_per_syl_bp": 22, "hangul_cnt": 36, "input_events": 34, "bulk_no_kd_fields": 0, "paste_count": 0, "chunk_dictation_candidates": 1},
+    {"stratum": "q3_ios_30s_voice_stream_indep_row9", "date": "2026-12-17", "age_band": "30s", "task": "Q3_voice_ios", "n_represented": 1, "sample_type": "real_peer_indep", "ua_ios_webkit": 1, "touch_session": 1, "ime_comp_bp": 0, "keydown_total": 0, "keydown_per_syl_bp": 0, "hangul_cnt": 9, "input_events": 12, "bulk_no_kd_fields": 0, "paste_count": 0, "chunk_dictation_candidates": 1},
+    {"stratum": "r2_atk_t4c_multichunk_spoof_probe", "date": "2026-12-17", "age_band": "synthetic_cua_spoof", "task": "CF_LIT5_spoof_check", "n_represented": 0, "sample_type": "synthetic_adversarial_check", "ua_ios_webkit": 1, "touch_session": 1, "ime_comp_bp": 0, "keydown_total": 0, "keydown_per_syl_bp": 0, "hangul_cnt": 15, "input_events": 5, "bulk_no_kd_fields": 0, "paste_count": 0, "chunk_dictation_candidates": 1},
+    {"stratum": "editing_overflow_clamp_probe", "date": "2026-12-17", "age_band": "synthetic_clamp", "task": "Q1_clamp_stress", "n_represented": 0, "sample_type": "synthetic_boundary_check", "ua_ios_webkit": 0, "touch_session": 1, "ime_comp_bp": 1250, "keydown_total": 125, "keydown_per_syl_bp": 1250, "hangul_cnt": 10, "input_events": 125, "bulk_no_kd_fields": 0, "paste_count": 0},
+]
+
+
+def _audit_cohort_records(records: list[dict], *, include_cf_lit5: bool = False) -> list[dict]:
+    """Score cohort strata against SG2.0, SG2.1-candidate, token clamping, and CF counterfactuals."""
     rows: list[dict] = []
-    for st in REAL21_COHORT_RECORDS:
+    for st in records:
         full_row = {
             **st,
             "variant": "D",
@@ -259,53 +291,80 @@ def build_real21_cohort_audit_rows() -> list[dict]:
             ime_bypass=bool(v21["sig_ime_bypass_v21"]),
         )
         dec = decode_sg2_token(tok)
-        cf_upper_500 = int(st["task"].startswith("Q1") and (st["ime_comp_bp"] > 500 or st["keydown_per_syl_bp"] > 500))
-        rows.append(
-            {
-                "stratum": st["stratum"],
-                "date": st["date"],
-                "age_band": st["age_band"],
-                "task": st["task"],
-                "n_represented": st["n_represented"],
-                "sample_type": st["sample_type"],
-                "ime_comp_bp_raw": st["ime_comp_bp"],
-                "sg2_token_ime_bp_clamped": dec.get("ime_comp_bp", -1),
-                "sg2_token_valid": bool(dec.get("valid")),
-                "keydown_per_syl_bp": st["keydown_per_syl_bp"],
-                "sg20_flagged": v20["sig_sg2_all"],
-                "sg21_cand_flagged": v21["sig_sg21_all"],
-                "sg21_bulk_paste": v21["sig_bulk_paste_or_fill"],
-                "sg21_ios_direct_ok": v21["ios_jamo_direct_ok"],
-                "cf_lit4_upper_500bp_flagged": cf_upper_500,
-            }
+        cf_upper_500 = int(
+            (st["task"].startswith("Q1") or st["task"] == "Q3_typed_edit")
+            and (st["ime_comp_bp"] > 500 or st["keydown_per_syl_bp"] > 500)
         )
+        entry = {
+            "stratum": st["stratum"],
+            "date": st["date"],
+            "age_band": st["age_band"],
+            "task": st["task"],
+            "n_represented": st["n_represented"],
+            "sample_type": st["sample_type"],
+            "ime_comp_bp_raw": st["ime_comp_bp"],
+            "sg2_token_ime_bp_clamped": dec.get("ime_comp_bp", -1),
+            "sg2_token_valid": bool(dec.get("valid")),
+            "keydown_per_syl_bp": st["keydown_per_syl_bp"],
+            "sg20_flagged": v20["sig_sg2_all"],
+            "sg21_cand_flagged": v21["sig_sg21_all"],
+            "sg21_bulk_paste": v21["sig_bulk_paste_or_fill"],
+            "sg21_ios_direct_ok": v21["ios_jamo_direct_ok"],
+            "cf_lit4_upper_500bp_flagged": cf_upper_500,
+        }
+        if include_cf_lit5:
+            diag_chunk = int(v21["diag_chunk_dictation_candidate"])
+            # Counterfactual CF_LIT5: if diag_chunk (paste==0, comp==0, input_events>=2) auto-exempted rows,
+            # both real iOS streaming voice rows AND spoofed atk_t4c multi-chunk insertText would bypass SG2.1.
+            cf_naive_chunk_exempt_flag = 0 if diag_chunk else v21["sig_sg21_all"]
+            entry["diag_chunk_dictation"] = diag_chunk
+            entry["cf_lit5_naive_chunk_exempt_flag"] = cf_naive_chunk_exempt_flag
+        rows.append(entry)
     return rows
+
+
+def build_real21_cohort_audit_rows() -> list[dict]:
+    """Audit historical cumulative n=21 real-human strata + token clamping + CF_LIT4 upper-bound cutoff failure."""
+    return _audit_cohort_records(REAL21_COHORT_RECORDS, include_cf_lit5=False)
+
+
+def build_real25_cohort_audit_rows() -> list[dict]:
+    """Audit cumulative n=25 real-human strata, 30s Q3 re-edit tails, external iOS streaming voice, and CF_LIT5."""
+    return _audit_cohort_records(REAL25_COHORT_RECORDS, include_cf_lit5=True)
 
 
 def run_lit_r3() -> dict:
     ppv_rows = build_ppv_bounds_rows()
     real21_rows = build_real21_cohort_audit_rows()
+    real25_rows = build_real25_cohort_audit_rows()
     _write_csv(OUT_PPV_CSV, ppv_rows)
     _write_csv(OUT_STRATEGY_CSV, STRATEGY_COVERAGE_ROWS)
     _write_csv(OUT_REAL21_CSV, real21_rows)
-    return {"ppv_rows": ppv_rows, "strategy_rows": STRATEGY_COVERAGE_ROWS, "real21_rows": real21_rows}
+    _write_csv(OUT_REAL25_CSV, real25_rows)
+    return {
+        "ppv_rows": ppv_rows,
+        "strategy_rows": STRATEGY_COVERAGE_ROWS,
+        "real21_rows": real21_rows,
+        "real25_rows": real25_rows,
+    }
 
 
 def main() -> int:
     res = run_lit_r3()
-    print("=== LIT-R4 REAL n=21 CUMULATIVE AUDIT & TOKEN CLAMP CHECK ===")
-    for r in res["real21_rows"]:
+    print("=== LIT-R5 REAL n=25 CUMULATIVE AUDIT, EDIT TAIL & CF_LIT5 CHECK ===")
+    for r in res["real25_rows"]:
         print(
-            f"{r['stratum']:30s} | age={r['age_band']:10s} | ime={r['ime_comp_bp_raw']:4d}bp (tok={r['sg2_token_ime_bp_clamped']:3d}, ok={r['sg2_token_valid']}) | "
-            f"SG2.0={r['sg20_flagged']} | SG2.1={r['sg21_cand_flagged']} | CF_LIT4(>500)={r['cf_lit4_upper_500bp_flagged']}"
+            f"{r['stratum']:40s} | age={r['age_band']:19s} | ime={r['ime_comp_bp_raw']:4d}bp (tok={r['sg2_token_ime_bp_clamped']:3d}) | "
+            f"SG2.0={r['sg20_flagged']} | SG2.1={r['sg21_cand_flagged']} | chunk={r['diag_chunk_dictation']} | "
+            f"CF4={r['cf_lit4_upper_500bp_flagged']} | CF5={r['cf_lit5_naive_chunk_exempt_flag']}"
         )
-    print("\n=== LIT-R3/R4 CLOPPER-PEARSON x ALTMAN-BLAND PPV (5% & 1% CONTAMINATION) ===")
+    print("\n=== LIT-R3..R5 CLOPPER-PEARSON x ALTMAN-BLAND PPV (5% & 1% CONTAMINATION) ===")
     for r in res["ppv_rows"]:
         if r["contamination_rate_pct"] in (1, 5) and r["detector_tier"] in (
             "tier2_sub_text_content_only",
             "trackb_sg21_ensemble",
             "ideal_100pct_recall_upper",
-        ) and r["zero_fp_human_n"] in (2, 3, 5, 13, 19, 21, 30, 60, 100, 300):
+        ) and r["zero_fp_human_n"] in (2, 3, 4, 5, 7, 13, 15, 19, 21, 25, 30, 60, 100, 300):
             print(
                 f"n={r['zero_fp_human_n']:3d} ({r['fpr_95_upper_pct']:5.2f}% FPR_u95) | "
                 f"c={r['contamination_rate_pct']:2d}% | {r['detector_tier']:27s} | "
