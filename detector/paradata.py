@@ -119,12 +119,16 @@ def score_paradata_v2_row(
     zero_clicks = _as_int(row.get("zero_coord_clicks"))
     paste_cnt = _as_int(row.get("paste_count"))
 
-    # Touch and trusted keyboard/screen-reader sessions natively generate pointer_moves == 0 and hover_ms == 0.
-    # Authentic OS/mobile voice dictation (with paste_count == 0) is exempted from ime_bypass, while paste stays flagged.
-    sig_pointer_v2 = int((pointer_moves == 0 and used_switch == 0 and touch_session == 0 and kbd_session == 0) or zero_clicks > 0 or paste_cnt > 0)
+    # Touch and keyboard/screen-reader sessions natively generate pointer_moves == 0 without being headless.
+    # Trusted keyboard activations (detail == 0 following trusted keydown/keyup) are kept out of zero_clicks by collectors.
+    sig_pointer_v2 = int(
+        (pointer_moves == 0 and used_switch == 0 and touch_session == 0 and kbd_session == 0)
+        or zero_clicks > 0
+        or paste_cnt > 0
+    )
     sig_ime_bypass = int(hangul_cnt >= 4 and ime_comp_bp < ime_comp_floor_bp and not (voice_dictation == 1 and paste_cnt == 0))
     sig_instant_click = int(touch_session == 0 and kbd_session == 0 and used_switch == 0 and trusted_clicks >= 3 and hover_ms_med < hover_floor_ms)
-    sig_centroid_lock = int(kbd_session == 0 and used_switch == 0 and trusted_clicks >= 3 and centroid_px <= centroid_floor_px)
+    sig_centroid_lock = int((kbd_session == 0 or pointer_moves > 0) and used_switch == 0 and trusted_clicks >= 3 and centroid_px <= centroid_floor_px)
     sig_sg2_behavior = int(bool(sig_pointer_v2 or base["sig_cadence"] or sig_ime_bypass or sig_instant_click or sig_centroid_lock))
     sig_sg2_all = int(bool(base["sig_env"] or sig_sg2_behavior))
 
@@ -242,6 +246,41 @@ def score_paradata_v21_candidate_row(
         "diag_chunk_dictation_candidate": diag_chunk_dictation_candidate,
         "sig_sg21_behavior": sig_sg21_behavior,
         "sig_sg21_all": sig_sg21_all,
+    }
+
+
+def score_m5_kinematics_diagnostic_row(
+    row: dict,
+    *,
+    dt_cv_floor: float = 0.14,
+    tail_share_floor: float = 0.55,
+) -> dict:
+    """Compute observational Roadmap M5 §2-2 phase-2 micro-kinematics signals (never auto-flags ahead of M6 human baseline)."""
+    v2 = score_paradata_v2_row(row)
+    touch_session = _as_int(v2.get("touch_session"))
+    kbd_session = _as_int(v2.get("kbd_session"))
+    used_switch = _as_int(row.get("used_switch"))
+    pointer_moves = _as_int(row.get("pointer_moves"))
+
+    is_pointer_eligible = int(
+        touch_session == 0 and kbd_session == 0 and used_switch == 0 and pointer_moves >= 10
+    )
+    move_dt_cv = _as_float(row.get("move_dt_cv"), default=1.0)
+    fitts_tail = _as_float(row.get("fitts_tail_time_share"), default=0.5)
+    click_spread = _as_float(row.get("click_norm_spread"), default=0.1)
+
+    diag_uniform_dt = int(bool(is_pointer_eligible and move_dt_cv < dt_cv_floor))
+    diag_non_fitts_tail = int(bool(is_pointer_eligible and fitts_tail < tail_share_floor))
+    diag_m5_uniform_kinematics = int(bool(diag_uniform_dt or diag_non_fitts_tail))
+
+    return {
+        **v2,
+        "move_dt_cv": round(move_dt_cv, 4),
+        "fitts_tail_time_share": round(fitts_tail, 4),
+        "click_norm_spread": round(click_spread, 4),
+        "diag_uniform_dt": diag_uniform_dt,
+        "diag_non_fitts_tail": diag_non_fitts_tail,
+        "diag_m5_uniform_kinematics": diag_m5_uniform_kinematics,
     }
 
 

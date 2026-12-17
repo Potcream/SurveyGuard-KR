@@ -334,11 +334,22 @@
   var flowStartPerf = 0;
   var choiceIdx = 0;
   var lastLabelTs = 0;
+  var lastTrustedKbdTs = 0;
   var hoverMap = new WeakMap();
+  function isKbdActKey(k) { return k === 'Enter' || k === ' ' || k === 'Spacebar' || /^Arrow/.test(k || ''); }
 
   function isActiveTextBox(el) {
     return !!(el && el.id === 'task-input' && el.tagName === 'TEXTAREA');
   }
+
+  document.addEventListener('keydown', function (e) {
+    if (!sessionState || taskScreen.hidden) return;
+    if (e.isTrusted && isKbdActKey(e.key)) lastTrustedKbdTs = performance.now();
+  }, true);
+  document.addEventListener('keyup', function (e) {
+    if (!sessionState || taskScreen.hidden) return;
+    if (e.isTrusted && isKbdActKey(e.key)) lastTrustedKbdTs = performance.now();
+  }, true);
 
   // Document-level pointer/click listeners capture realistic navigation & choice taps during active steps
   document.addEventListener('pointerdown', function (e) {
@@ -370,6 +381,10 @@
     if (lblTarget) lastLabelTs = performance.now();
     if (target && target.tagName === 'INPUT' && performance.now() - lastLabelTs < 40) return;
 
+    if (e.isTrusted && e.detail === 0 && (performance.now() - lastTrustedKbdTs) <= 450) {
+      sessionState.trustedKbdClicks++;
+      return;
+    }
     if (e.isTrusted && (e.clientX > 0 || e.clientY > 0)) {
       sessionState.trustedClicks++;
     } else {
@@ -430,6 +445,7 @@
       touchSession: platInfo.touch_capable ? 1 : 0,
       pointerMoves: 0,
       trustedClicks: 0,
+      trustedKbdClicks: 0,
       zeroCoordClicks: 0,
       hoverLatencies: [],
       centroidOffsets: [],
@@ -722,6 +738,7 @@
       os_family: sessionState.os_family,
       kbd_layout: sessionState.kbd_layout,
       voice_source: sessionState.voice_source,
+      kbd_session: (sessionState.trustedKbdClicks >= 2 && sessionState.pointerMoves === 0 && sessionState.zeroCoordClicks === 0) ? 1 : 0,
       webdriver: platInfo.webdriver,
       ua_headless: platInfo.ua_headless,
       device_mismatch: platInfo.device_mismatch,

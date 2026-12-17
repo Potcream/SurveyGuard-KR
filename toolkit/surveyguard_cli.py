@@ -316,7 +316,11 @@ def decode_sg_token(token: str) -> dict[str, Any]:
 
 
 def decode_csv_bytes(raw_bytes: bytes) -> tuple[str, str]:
-    """Decode CSV bytes trying utf-8-sig -> utf-8 -> cp949."""
+    """Decode CSV/TSV bytes trying UTF-16LE/BE BOM -> UTF-8-SIG -> UTF-8 -> CP949."""
+    if raw_bytes.startswith(b"\xff\xfe"):
+        return raw_bytes[2:].decode("utf-16-le"), "utf-16-le"
+    if raw_bytes.startswith(b"\xfe\xff"):
+        return raw_bytes[2:].decode("utf-16-be"), "utf-16-be"
     if raw_bytes.startswith(b"\xef\xbb\xbf"):
         return raw_bytes.decode("utf-8-sig"), "utf-8-sig"
     for enc in ("utf-8", "cp949"):
@@ -325,6 +329,28 @@ def decode_csv_bytes(raw_bytes: bytes) -> tuple[str, str]:
         except UnicodeDecodeError:
             continue
     return raw_bytes.decode("utf-8", errors="replace"), "utf-8-replace"
+
+
+def _detect_csv_delimiter(text: str) -> str:
+    """Auto-detect comma, semicolon, or tab delimiter from first non-empty line outside quotes."""
+    first_line = ""
+    for ln in text.splitlines():
+        if ln.strip():
+            first_line = ln
+            break
+    if not first_line:
+        return ","
+    counts = {",": 0, ";": 0, "\t": 0}
+    in_q = False
+    for ch in first_line:
+        if ch == '"':
+            in_q = not in_q
+        elif not in_q and ch in counts:
+            counts[ch] += 1
+    best = max(((";", counts[";"]), ("\t", counts["\t"])), key=lambda x: x[1])
+    if best[1] >= 2 and best[1] > counts[","]:
+        return best[0]
+    return ","
 
 
 def _is_qualtrics_3row(raw_rows: list[list[str]]) -> bool:
@@ -340,9 +366,46 @@ def _is_qualtrics_3row(raw_rows: list[list[str]]) -> bool:
     return False
 
 
-def _detect_platform(headers: list[str], is_qualtrics: bool) -> str:
+def _is_surveymonkey_2row(raw_rows: list[list[str]]) -> bool:
+    if len(raw_rows) < 2:
+        return False
+    r0 = [c.strip() for c in raw_rows[0]]
+    r1 = [c.strip() for c in raw_rows[1]]
+    lower0 = {c.lower() for c in r0 if c}
+    has_id_col = ("respondent id" in lower0) or ("응답자 id" in lower0) or ({"respondent_id", "collector_id"}.issubset(lower0))
+    if not has_id_col:
+        return False
+    sub_markers = {"response", "open-ended response", "응답", "주관식 응답"}
+    has_sub_marker = any(c.lower() in sub_markers for c in r1 if c)
+    has_spanning_blank = any((not r0[i]) and bool(r1[i]) for i in range(min(len(r0), len(r1))))
+    return (r1[0] == "" if r1 else False) and (has_sub_marker or has_spanning_blank)
+
+
+def _merge_surveymonkey_headers(row0: list[str], row1: list[str]) -> list[str]:
+    width = max(len(row0), len(row1))
+    merged: list[str] = []
+    cur_parent = ""
+    trivial_subs = {"", "response", "open-ended response", "응답", "주관식 응답"}
+    for i in range(width):
+        p = row0[i].strip() if i < len(row0) else ""
+        s = row1[i].strip() if i < len(row1) else ""
+        if p:
+            cur_parent = p
+        parent = cur_parent
+        if not parent:
+            merged.append(s or f"col_{i + 1}")
+        elif s.lower() in trivial_subs:
+            merged.append(parent)
+        else:
+            merged.append(f"{parent} — {s}")
+    return _dedup_headers(merged)
+
+
+def _detect_platform(headers: list[str], is_qualtrics: bool, is_surveymonkey: bool = False) -> str:
     if is_qualtrics:
         return "qualtrics"
+    if is_surveymonkey:
+        return "surveymonkey"
     lower_set = {h.strip().lower() for h in headers}
     joined = " ".join(headers)
     if "타임스탬프" in joined or "timestamp" in lower_set:
@@ -369,11 +432,12 @@ def _dedup_headers(headers: list[str]) -> list[str]:
 
 
 def load_any_survey_csv(path: str | Path) -> dict[str, Any]:
-    """Load Qualtrics, Google/Naver/Moaform, LimeSurvey, or generic UTF-8/CP949 CSVs."""
+    """Load Qualtrics, SurveyMonkey, Google/Naver/Moaform, LimeSurvey, or generic UTF-8/UTF-16/CP949 CSVs."""
     csv_path = Path(path)
     raw_bytes = csv_path.read_bytes()
     text, encoding = decode_csv_bytes(raw_bytes)
-    raw_rows = list(csv.reader(io.StringIO(text)))
+    delim = _detect_csv_delimiter(text)
+    raw_rows = list(csv.reader(io.StringIO(text), delimiter=delim))
 
     if not raw_rows:
         return {
@@ -386,6 +450,7 @@ def load_any_survey_csv(path: str | Path) -> dict[str, Any]:
         }
 
     is_qualtrics = _is_qualtrics_3row(raw_rows)
+    is_sm = False if is_qualtrics else _is_surveymonkey_2row(raw_rows)
     aliases: dict[str, str] = {}
     qualtrics_qid_map: dict[str, str] = {}
 
@@ -400,6 +465,9 @@ def load_any_survey_csv(path: str | Path) -> dict[str, Any]:
                 qualtrics_qid_map[col] = qclean
                 if qclean != col and qclean not in aliases:
                     aliases[qclean] = col
+    elif is_sm:
+        headers = _merge_surveymonkey_headers(raw_rows[0], raw_rows[1])
+        data_rows = raw_rows[2:]
     else:
         headers = _dedup_headers(raw_rows[0])
         data_rows = raw_rows[1:]
@@ -411,11 +479,11 @@ def load_any_survey_csv(path: str | Path) -> dict[str, Any]:
         padded = r + [""] * max(0, len(headers) - len(r))
         rows.append({h: padded[i].strip() for i, h in enumerate(headers)})
 
-    platform = _detect_platform(headers, is_qualtrics)
+    platform = _detect_platform(headers, is_qualtrics, is_surveymonkey=is_sm)
 
-    # Auto-detect SG1 token column (by name or content)
+    # Auto-detect SG1 / SG2 token column (by name or content)
     token_col: str | None = None
-    token_name_candidates = ("sg_token", "token", "sg1_token", "검증토큰", "토큰")
+    token_name_candidates = ("sg_token", "token", "sg1_token", "sg2_token", "검증토큰", "토큰")
     for cand in token_name_candidates:
         for h in headers:
             if h.lower() == cand.lower():
@@ -427,7 +495,7 @@ def load_any_survey_csv(path: str | Path) -> dict[str, Any]:
         best_col = None
         best_hits = 0
         for h in headers:
-            hits = sum(1 for row in rows if row.get(h, "").startswith("SG1."))
+            hits = sum(1 for row in rows if row.get(h, "").startswith(("SG1.", "SG2.")))
             if hits > best_hits:
                 best_hits = hits
                 best_col = h
@@ -435,10 +503,10 @@ def load_any_survey_csv(path: str | Path) -> dict[str, Any]:
             token_col = best_col
 
     # Auto-detect time / start / end columns
-    start_col = _find_first_header(headers, ("started_at", "StartDate", "startdate", "시작시각"))
+    start_col = _find_first_header(headers, ("started_at", "StartDate", "Start Date", "startdate", "시작시각"))
     end_col = _find_first_header(
         headers,
-        ("finished_at", "EndDate", "submitdate", "datestamp", "타임스탬프", "제출시간", "응답일시", "참여일시", "Timestamp"),
+        ("finished_at", "EndDate", "End Date", "submitdate", "datestamp", "타임스탬프", "제출시간", "응답일시", "참여일시", "Timestamp"),
     )
     time_col = _find_first_header(
         headers,
@@ -476,25 +544,50 @@ def _find_first_header(headers: list[str], candidates: tuple[str, ...]) -> str |
 # ---------------------------------------------------------------------------
 
 KOREAN_LIKERT_MAP: dict[str, int] = {
-    "전혀 그렇지 않다": 1,
-    "매우 그렇지 않다": 1,
-    "전혀 동의하지 않는다": 1,
-    "매우 동의하지 않는다": 1,
-    "그렇지 않다": 2,
-    "동의하지 않는다": 2,
+    "전혀그렇지않다": 1,
+    "전혀그렇지않음": 1,
+    "전혀동의하지않는다": 1,
+    "전혀동의하지않음": 1,
+    "매우그렇지않다": 1,
+    "매우불만족": 1,
+    "전혀만족하지않음": 1,
+    "매우낮음": 1,
+    "전혀없다": 1,
+    "매우아니다": 1,
+    "그렇지않다": 2,
+    "그렇지않음": 2,
+    "동의하지않는다": 2,
+    "동의하지않음": 2,
+    "대체로그렇지않다": 2,
+    "불만족": 2,
+    "낮음": 2,
+    "드물다": 2,
+    "아니다": 2,
     "보통이다": 3,
     "보통": 3,
+    "중립": 3,
+    "그저그렇다": 3,
     "그렇다": 4,
     "동의한다": 4,
-    "매우 그렇다": 5,
-    "매우 동의한다": 5,
-    "매우 불만족": 1,
-    "불만족": 2,
+    "동의함": 4,
+    "대체로그렇다": 4,
     "만족": 4,
-    "매우 만족": 5,
+    "높음": 4,
+    "자주": 4,
+    "매우그렇다": 5,
+    "매우동의한다": 5,
+    "매우동의함": 5,
+    "전적으로동의함": 5,
+    "매우만족": 5,
+    "매우만족함": 5,
+    "매우높음": 5,
+    "항상": 5,
 }
 
-LIKERT_PREFIX_RE = re.compile(r"^\s*([1-7])\s*(?:[·.\-:]|\s|$)")
+LIKERT_PREFIX_RE = re.compile(r"^\s*([1-7])\s*(?:[·.\-:]|점|\s|$)")
+KR_AMPM_DT_RE = re.compile(
+    r"^(\d{4})[.\-/]\s*(\d{1,2})[.\-/]\s*(\d{1,2})\.?\s*(오전|오후)\s*(\d{1,2}):(\d{2})(?::(\d{2}))?$"
+)
 
 
 def parse_likert_value(val: str) -> float | None:
@@ -506,19 +599,23 @@ def parse_likert_value(val: str) -> float | None:
         return float(s)
     except ValueError:
         pass
-    if s in KOREAN_LIKERT_MAP:
-        return float(KOREAN_LIKERT_MAP[s])
-    # Check "1 · 전혀 그렇지 않다" or "5. 매우 그렇다"
+    s_norm = re.sub(r"[\s·.,!?()]+", "", s)
+    if s_norm in KOREAN_LIKERT_MAP:
+        return float(KOREAN_LIKERT_MAP[s_norm])
+    # Check "1 · 전혀 그렇지 않다", "5. 매우 그렇다", or "4점"
     m = LIKERT_PREFIX_RE.match(s)
     if m:
-        # Ensure it's not an unrelated label like "1번 항목" unless followed by Likert separator
         rest = s[m.end() :].strip()
-        if not rest or rest in KOREAN_LIKERT_MAP or s[m.end() - 1] in ("·", ".", "-", ":"):
+        rest_norm = re.sub(r"[\s·.,!?()]+", "", rest)
+        sep_ch = s[m.end() - 1] if m.end() > 0 else ""
+        is_jum = s[m.start(1) + 1 :].lstrip().startswith("점")
+        if not rest or rest_norm in KOREAN_LIKERT_MAP or is_jum or sep_ch in ("·", ".", "-", ":"):
             return float(m.group(1))
-    # Strip trailing parentheticals or spaces and retry Korean map
-    cleaned = re.sub(r"^[1-7]\s*[·.\-:]\s*", "", s)
-    if cleaned in KOREAN_LIKERT_MAP:
-        return float(KOREAN_LIKERT_MAP[cleaned])
+    # Strip leading "N · " / "N." prefix and retry Korean map
+    cleaned = re.sub(r"^[1-7]\s*[·.\-:]?\s*", "", s)
+    cleaned_norm = re.sub(r"[\s·.,!?()]+", "", cleaned)
+    if cleaned_norm in KOREAN_LIKERT_MAP:
+        return float(KOREAN_LIKERT_MAP[cleaned_norm])
     return None
 
 
@@ -526,6 +623,18 @@ def _parse_dt(val: str) -> datetime | None:
     s = (val or "").strip()
     if not s:
         return None
+    m_kr = KR_AMPM_DT_RE.match(s)
+    if m_kr:
+        yr, mo, dy, ap, hh_s, mm_s, ss_s = m_kr.groups()
+        hh = int(hh_s)
+        if ap == "오후" and hh < 12:
+            hh += 12
+        elif ap == "오전" and hh == 12:
+            hh = 0
+        try:
+            return datetime(int(yr), int(mo), int(dy), hh, int(mm_s), int(ss_s or "0"))
+        except ValueError:
+            pass
     # Support common ISO, Qualtrics, and Korean Google/Naver form timestamps
     for cand in (s, s.replace(" ", "T"), s.replace(".", "-").replace(" ", "T")):
         try:
@@ -536,8 +645,10 @@ def _parse_dt(val: str) -> datetime | None:
         "%Y-%m-%d %H:%M:%S",
         "%Y-%m-%d %H:%M",
         "%Y/%m/%d %H:%M:%S",
+        "%Y/%m/%d %H:%M",
         "%Y. %m. %d. %H:%M:%S",
         "%Y. %m. %d %H:%M:%S",
+        "%Y.%m.%d %H:%M:%S",
     ):
         try:
             return datetime.strptime(s, fmt)
@@ -1870,7 +1981,6 @@ __JS_SG1_CODEC__
 const PREFILL_TEMPLATE=__SAFE_URL__;
 let gateStart=0,stepStart=0,stepDurations=[],usedSwitch=false,inGate=false,lastActKeyTs=0;
 let meta={pointerMoves:0,trustedClicks:0,trustedKbdClicks:0,zeroCoordClicks:0,pasteCount:0,webdriver:navigator.webdriver?1:0,uaHeadless:/HeadlessChrome|HeadlessEdg/i.test(navigator.userAgent||'')?1:0,deviceMismatch:detectDeviceMismatch()};
-
 document.addEventListener('pointermove',()=>{if(inGate) meta.pointerMoves++;},{passive:true});
 document.addEventListener('paste',()=>{if(inGate) meta.pasteCount++;});
 document.addEventListener('keydown',e=>{if(inGate&&e.isTrusted&&(e.key==='Enter'||e.key===' '||e.key==='Spacebar'||(e.key&&e.key.indexOf('Arrow')===0)))lastActKeyTs=performance.now();},true);

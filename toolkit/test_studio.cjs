@@ -292,6 +292,95 @@ const QUALTRICS_CSV = path.join(TOOLKIT_DIR, 'examples', 'qualtrics_sample_expor
     assert(qSnippet.includes('var PREFIX = "my_"'), 'Expected live prefix substitution in Tab 3 Qualtrics snippet');
     assert(lSnippet.includes('my_token'), 'Expected live prefix substitution in Tab 3 LimeSurvey snippet');
 
+    // 6. R3 Parity: SurveyMonkey 2-row header + NFD Hangul + SG2 token + trailing commas in Studio vs CLI
+    await page.click('#btn-tab-inspect');
+    const smNfdPath = path.join(tmpDir, 'r3_sm_nfd_parity.csv');
+    const sg2Tok = execFileSync(
+      'python',
+      [
+        '-B',
+        CLI_PY,
+        'verify-token',
+        execFileSync(
+          'python',
+          [
+            '-B',
+            '-c',
+            'import sys; sys.path.insert(0, sys.argv[1]); from surveyguard_cli import encode_sg2_token; print(encode_sg2_token(elapsed_ms=24000,min_screen_ms=2100,cv_screen_ms=0.25,pointer_moves=45,hangul_cnt=16,ime_comp_bp=320,hover_ms_med=180,centroid_px_ds=90))',
+            TOOLKIT_DIR,
+          ],
+          { encoding: 'utf8' }
+        ).trim(),
+      ],
+      { encoding: 'utf8' }
+    );
+    const validSg2 = JSON.parse(sg2Tok).token;
+    const nfdSamples = [
+      '자료실이 조용하고 좌석이 많아서 공부하기 좋았음'.normalize('NFD'),
+      '자료실이 조용하고 좌석이 넓어서 공부하기 좋았음',
+      ('자료실이 조용하고 좌석이 편해서 공부하기 좋았음'.normalize('NFD') + '\u200b'),
+    ];
+    const smLines = [
+      'Respondent ID,Collector ID,Start Date,End Date,서비스 만족도,,우선순위,자유의견,집단,코드',
+      '   ,   ,   ,   ,도서관 야간,전자책 서비스,Response,Open-Ended Response,,',
+      `1,9,2026-12-10 14:00:00,2026-12-10 14:01:00,5점,4 · 그렇다,A · 야간 개방,없음,campus,${validSg2}`,
+      `2,9,2026-12-10 14:02:00,2026-12-10 14:03:00,4점,3 · 보통,B · 전자책,${nfdSamples[0]},panel,${validSg2}`,
+      `3,9,2026-12-10 14:04:00,2026-12-10 14:05:00,4점,4 · 동의함,B · 전자책,${nfdSamples[1]},panel,${validSg2}`,
+      `4,9,2026-12-10 14:06:00,2026-12-10 14:07:00,5점,5 · 매우 동의함,B · 전자책,${nfdSamples[2]},panel,${validSg2}`,
+      ',,,,,,,,,',
+    ];
+    fs.writeFileSync(smNfdPath, '\uFEFF' + smLines.join('\r\n') + '\r\n', 'utf8');
+    await page.setInputFiles('#csv-file', smNfdPath);
+    await page.waitForFunction(() => {
+      const m = document.querySelector('#csv-meta').textContent || '';
+      return m.includes('SurveyMonkey') && m.includes('4행');
+    });
+    await page.selectOption('#sel-outcome', '우선순위');
+    await page.selectOption('#sel-likert-multi', ['서비스 만족도 — 도서관 야간', '서비스 만족도 — 전자책 서비스']);
+    await page.selectOption('#sel-cohort-col', '집단');
+    await page.fill('#inp-homogeneity-cols', '자유의견');
+    await page.click('#run-inspect');
+    await page.locator('#sensitivity-table-wrap table').waitFor();
+    const smSensText = await page.locator('#sensitivity-table-wrap').innerText();
+    assert(smSensText.includes('서비스 만족도 — 전자책 서비스') && smSensText.includes('4.00') && smSensText.includes('Mean'), `Expected Likert '4 · 그렇다'/'5 · 매우 동의함' table in Studio: ${smSensText}`);
+    const smCards = await page.locator('#signal-cards').innerText();
+    assert(smCards.includes('단문 3-gram 동질성 (탐색)') && smCards.includes('3건'), `Expected NFD 3-gram parity in Studio, got: ${smCards}`);
+
+    const cliOutDir = path.join(tmpDir, 'r3_cli_out');
+    const cliSummary = JSON.parse(
+      execFileSync(
+        'python',
+        [
+          '-B',
+          CLI_PY,
+          'inspect',
+          smNfdPath,
+          '--outcome',
+          '우선순위',
+          '--likert',
+          '서비스 만족도 — 도서관 야간,서비스 만족도 — 전자책 서비스',
+          '--cohort-col',
+          '집단',
+          '--homogeneity-cols',
+          '자유의견',
+          '--out-dir',
+          cliOutDir,
+        ],
+        { encoding: 'utf8' }
+      )
+    );
+    assert.equal(cliSummary.platform, 'surveymonkey');
+    assert.equal(cliSummary.total_rows, 4);
+    assert.equal(cliSummary.complete_rows, 4);
+    const cliSensCsv = fs.readFileSync(cliSummary.outputs.sensitivity, 'utf8');
+    assert(cliSensCsv.includes('서비스 만족도 — 전자책 서비스,likert') && cliSensCsv.includes('4.0000') && cliSensCsv.includes('4.5000'), `Expected Likert CLI parity on '4 · 그렇다'/'5 · 매우 동의함': ${cliSensCsv}`);
+    const cliAnnCsv = fs.readFileSync(cliSummary.outputs.annotated, 'utf8').trim().split(/\r?\n/);
+    const cliHdr = cliAnnCsv[0].replace(/^\uFEFF/, '').split(',');
+    const expIdx = cliHdr.indexOf('sg_exploratory_flag');
+    assert(expIdx >= 0, 'Expected sg_exploratory_flag column in CLI annotated CSV');
+    const cliExpFlagged = cliAnnCsv.slice(1).filter((ln) => ln.split(',')[expIdx] === '1').length;
+    assert.equal(cliExpFlagged, 3, 'Expected exact NFD 3-gram parity between CLI and Studio');
+
     assert.deepEqual(errors, [], `Browser errors: ${errors}`);
     assert.deepEqual(requests, [], `Unexpected external network requests: ${requests}`);
     console.log(JSON.stringify({ ok: true, browser: browser.version(), verified_token: token, qualtrics_parsed: true, cp949_ok: true }));
