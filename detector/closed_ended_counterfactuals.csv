@@ -1,0 +1,10 @@
+﻿check_id,literature_basis,n_rows,combinatorial_space,gated_off,flagged_pct,verdict
+CF_LIT1_row_irv_le_085_habitual60,Curran (2016) IRV row threshold,60,46656,False,65.0,REJECTED_HIGH_FPR
+CF_LIT1_row_opt1_ge_055_habitual60,Dominguez-Olmedo et al. (2024) option-1 bias,60,46656,False,50.0,REJECTED_HIGH_FPR
+CF_LIT1_row_irv_le_085_realistic120,Curran (2016) IRV row threshold,120,46656,False,50.83,REJECTED_HIGH_FPR
+CF_LIT1_row_opt1_ge_055_realistic120,Dominguez-Olmedo et al. (2024) option-1 bias,120,46656,False,9.17,REJECTED_HIGH_FPR
+CF_LIT2_likert6_unguarded_clean34,Agreeable 6-item Likert collision without cardinality guard,34,15625,False,100.0,REJECTED_LOW_ENTROPY_COLLISION
+CF_LIT2_likert6_guarded_clean34,Cardinality guard min_items>=8 & space>=30000,34,15625,True,0.0,PASS_GATED_ZERO_FPR
+CF_LIT3_likert9_ceiling_skew60,Unidirectional Likert ceiling skew (response style boundary),60,1953125,False,1.67,BOUNDARY_LIKERT_CEILING_COLLISION
+BG9_guarded_synthetic_realistic120,"Gated 9-item non-outcome profile homogeneity (>=8/9, nb>=2)",120,46656,False,0.0,PASS_ZERO_SYNTH_FPR
+BG9_guarded_habitual60_skew_check,Gated 9-item profile homogeneity under option-1 skew,60,46656,False,0.0,PASS_ZERO_SYNTH_FPR
