@@ -64,6 +64,15 @@ class MultiLayerMatrixTests(unittest.TestCase):
         for eid, gap in expected_escapes.items():
             self.assertEqual(by_id[eid]["residual_gap_code"], gap)
 
+        # Verify SS-R5 appended real_human_audit & prior_tail_stress rows keep existing 49 control/attack rows intact
+        self.assertEqual(len(rows), 52)
+        self.assertEqual(by_id["ss_real25_q1_natural_indep22"]["role"], "real_human_audit")
+        self.assertEqual(float(by_id["ss_real25_q1_natural_indep22"]["sg21_cand_r5_pct"]), 0.0)
+        self.assertEqual(by_id["ss_real25_q1_natural_indep22"]["residual_gap_code"], "WILKS95_WALL_NEEDS_N59_PER_STRATUM")
+        self.assertEqual(float(by_id["ss_real25_q3_ios_streaming_voice"]["sg21_cand_r5_pct"]), 100.0)
+        self.assertEqual(by_id["ss2_ios_short_L6_heavy_suggestion_bar"]["role"], "prior_tail_stress")
+        self.assertGreater(float(by_id["ss2_ios_short_L6_heavy_suggestion_bar"]["sg21_cand_r5_pct"]), 10.0)
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -34,9 +34,13 @@ class LiteratureSynthesisAndPpvTests(unittest.TestCase):
         self.assertAlmostEqual(clopper_pearson_zero_fp_upper(15) * 100.0, 18.10, places=2)
         self.assertAlmostEqual(clopper_pearson_zero_fp_upper(19) * 100.0, 14.59, places=2)
         self.assertAlmostEqual(clopper_pearson_zero_fp_upper(21) * 100.0, 13.29, places=2)
+        self.assertAlmostEqual(clopper_pearson_zero_fp_upper(22) * 100.0, 12.73, places=2)
         self.assertAlmostEqual(clopper_pearson_zero_fp_upper(25) * 100.0, 11.29, places=2)
         self.assertAlmostEqual(clopper_pearson_zero_fp_upper(30) * 100.0, 9.50, places=2)
+        self.assertAlmostEqual(clopper_pearson_zero_fp_upper(59) * 100.0, 4.95, places=2)
         self.assertAlmostEqual(clopper_pearson_zero_fp_upper(60) * 100.0, 4.87, places=2)
+        self.assertLessEqual(clopper_pearson_zero_fp_upper(59) * 100.0, 5.0)
+        self.assertGreater(clopper_pearson_zero_fp_upper(58) * 100.0, 5.0)
         self.assertAlmostEqual(clopper_pearson_zero_fp_upper(100) * 100.0, 2.95, places=2)
 
         # Verify n=25 cumulative pilot worst-case 95%-CI PPV at 5% contamination remains < 35% (< 50%)

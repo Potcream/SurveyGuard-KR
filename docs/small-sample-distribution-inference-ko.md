@@ -55,11 +55,18 @@
 | 플랫폼 층 구조 확정 (공개기록·문헌) | 완료 | iOS `composition=0`, Android IME, macOS Safari `insertText` |
 | 비모수 오탐 상한·PPV 경계 계산 | 완료 | Clopper-Pearson × Altman-Bland PPV 하한 |
 | 합성·시뮬레이션 코호트 규칙 검증 | 완료 (후보 격리) | `SG2.1-candidate` 우회 경계 및 반사실 오탐 확인 |
-| 외부 문헌·웹 타이핑 사전분포 연결 | 문헌 확정 / 모형 미적용 | Moon et al. (2025) 비정규성·연령 근거 + Aalto `ITE` 추천단어 하한 |
-| 오프셋 분리 계층 베이지안 추론 | 미실시 | $m_{\text{layout}}$ 오프셋 + $\log(L_i)$ 음이항/로그정규 + `"잘 모름"` 잠재혼합 |
-| 가중·층별 컨포멀 판정 해상도 | **표본 수 벽** | 주변부 최소 $n \ge 19$, **95% 신뢰 조건부 오탐 $\le 5\%$ 보장 시 층당 $n \ge 59$** |
+| 외부 문헌·웹 타이핑 사전분포 연결 | **실증 완료 (SS-R1~SS-R2)** | Moon et al. (2025) 비정규성·연령 근거 + Aalto `ITE` 추천단어 단답(`4<=L<=10`) 하한 경계([suggestion_bar_kspc_tail_grid.csv](../detector/suggestion_bar_kspc_tail_grid.csv), `SS-P1`) · AI Hub 71560 백스페이스 하한 절단 배제([external_typing_priors_taxonomy.csv](../detector/external_typing_priors_taxonomy.csv)) |
+| 오프셋 분리 계층 베이지안 추론 | **실증·정정 완료 (SS-R3R)** | Unicode 음절구조 오토마타 $M_i(L,\Delta)$ × 실측 `cu/kd` 보정 + 비절단 부호 로그비 `t` 민감도([small_sample_offset_truncation_sensitivity.csv](../detector/small_sample_offset_truncation_sensitivity.csv)) + Android `"잘 모름"`($n=2$) $\pi\in\{0.2,0.5,0.8\}$ 그리드([small_sample_unknown_pi_grid.csv](../detector/small_sample_unknown_pi_grid.csv)) |
+| 가중·층별 컨포멀 판정 해상도 | **표본 수 벽 정량화 (SS-R4)** | 공변량 이동 `13/20` 공백셀(`51.28%`)·Kish $N_{\text{eff}}=6.98/6.72$, iPhone $n=15$ $p_{\min}=6.25\%$, 주변부 $n \ge 19$ vs **Wilks 95% 신뢰 층당 $n \ge 59$**([r4_minimum_collection_plan.csv](../detector/r4_minimum_collection_plan.csv)) |
 
-통계 기법과 외부 문헌은 추정 모형의 형태(비정규 가산 모형, 기계적 오프셋 분리, 추천단어 하한 주의)를 정교하게 잡아 주고 필요 표본 수를 계산해 주지만, **① 현재 완전히 비어 있는 층(macOS Safari, 외부 참여자 실제 음성입력), ② 연령·자판 교락 해소를 위한 교차 셀(`20~30대 안드로이드`, `50~60대 iOS/PC`), ③ 층당 $n \ge 30\sim 60$의 비모수 해상도 벽**은 `toolkit/cohort.html`을 통한 Zero-PII 실표본 수집으로만 해결된다.
+통계 기법과 외부 문헌은 추정 모형의 형태(비정규 가산·비절단 부호 로그비 `t`, 음절구조 오토마타 오프셋 × IME 보정, 추천단어 하한 주의)를 정교하게 잡아 주고 필요 표본 수를 계산해 주지만, **① 현재 완전히 비어 있는 층(macOS Safari, 외부 참여자 실제 음성입력, 외부 독립 모아키·안드로이드 2벌식, 실제 스크린리더), ② 연령·자판 교락 해소를 위한 교차 셀(`20~30대 안드로이드 2벌식`, `50~60대 iOS/PC`), ③ 층당 $n \ge 30\sim 59$의 비모수 해상도 벽**은 `toolkit/cohort.html`을 통한 Zero-PII 실표본 수집으로만 해결된다.
+
+## 4. 소표본 캠페인(`SS-R1`~`SS-R5`) 정량 산출물 요약
+
+- **관측 계층·배제 기준 (`SS-R1`)**: [external_typing_priors_taxonomy.csv](../detector/external_typing_priors_taxonomy.csv) (`Moon 2025` · `Typing37K` · `Aalto ITE` · `Roh 2025` · `AI Hub 71560` 백스페이스 절단 `1.54x~3.09x` 배제)
+- **추천단어 바 하한 꼬리 (`SS-R2`)**: [suggestion_bar_kspc_tail_grid.csv](../detector/suggestion_bar_kspc_tail_grid.csv) · [suggestion_bar_sg21_counterfactuals.csv](../detector/suggestion_bar_sg21_counterfactuals.csv) (`4<=L<=10` 고빈도 SB 오탐 경계 `4.65%~18.75%` `SS-P1` 격리, `CF_SS2a/b` 기각)
+- **음절구조 오토마타·절단 민감도·`pi` 그리드 (`SS-R3R`)**: [small_sample_posterior_strata.csv](../detector/small_sample_posterior_strata.csv) · [small_sample_offset_truncation_sensitivity.csv](../detector/small_sample_offset_truncation_sensitivity.csv) · [small_sample_unknown_pi_grid.csv](../detector/small_sample_unknown_pi_grid.csv) (`R16 3.31 < 3.50` 반증, `dQ05 = +164.7 bp` 0-절단 왜곡 vs 비절단 `t`, Android `"잘 모름"` $\pi\in\{0.2,0.5,0.8\}$)
+- **공변량 이동 & Wilks `n>=59` 벽 (`SS-R4`)**: [conformal_covariate_shift_neff.csv](../detector/conformal_covariate_shift_neff.csv) · [conformal_sample_wall_bounds.csv](../detector/conformal_sample_wall_bounds.csv) · [r4_minimum_collection_plan.csv](../detector/r4_minimum_collection_plan.csv) (공백셀 `13/20`, $N_{\text{eff}} = 6.98 / 6.72$, Wilks 95% 신뢰 `n=58` `5.034%` 실패 → `n=59` `4.951%`)
 
 ## 참고 문헌 및 외부 데이터 출처
 

@@ -413,6 +413,70 @@ def build_multilayer_matrix() -> list[dict[str, Any]]:
             )
         )
 
+    # 10. Small-Sample Campaign Real-Human Audit & External Prior Stress (SS-R2 / LIT-R5 / SS-R4)
+    real25_rows = {r["stratum"]: r for r in _read_csv("detector/real25_cohort_sg21_audit.csv")}
+    sb_cf_rows = {r["counterfactual_id"]: r for r in _read_csv("detector/suggestion_bar_sg21_counterfactuals.csv")}
+    ios_indep_n = sum(
+        int(real25_rows[k]["n_represented"])
+        for k in ("ios_iphone_1216_min_bound", "ios_30s_unknown_1217_row7", "ios_30s_unknown_1217_row9")
+    )
+    voice_rows = [
+        real25_rows["q3_ios_30s_voice_stream_indep_row7"],
+        real25_rows["q3_ios_30s_voice_stream_indep_row9"],
+    ]
+    sb_heavy = sb_cf_rows["CF_SS2c_SG21_baseline_180bp"]
+    rows.append(
+        _row(
+            "ss_real25_q1_natural_indep22",
+            "real_human_audit",
+            "SS_RealCohort_N22",
+            "Real_Human_Q1_Natural_Indep22_Of_25",
+            22,
+            "real_human_cohort_indep22_of_25",
+            "na",
+            "na",
+            str(round(100.0 * ios_indep_n / 22.0, 2)),
+            "0.0",
+            "na",
+            "SG21_Cand_0FPR_N22_Needs_N59_Wilks",
+            "WILKS95_WALL_NEEDS_N59_PER_STRATUM",
+        )
+    )
+    rows.append(
+        _row(
+            "ss_real25_q3_ios_streaming_voice",
+            "real_human_audit",
+            "SS_RealCohort_Voice",
+            "Real_Human_Q3_iOS_Streaming_Voice",
+            len(voice_rows),
+            "real_human_ios_streaming_voice",
+            "na",
+            "na",
+            "na",
+            str(round(100.0 * sum(int(r["sg21_cand_flagged"]) for r in voice_rows) / len(voice_rows), 2)),
+            str(round(100.0 * sum(int(r["diag_chunk_dictation"]) for r in voice_rows) / len(voice_rows), 2)),
+            "Diag_Chunk_Tag_NonExempt_Observation",
+            "CF_LIT5_STREAMING_VOICE_VS_ATK_T4C_COLLISION",
+        )
+    )
+    rows.append(
+        _row(
+            "ss2_ios_short_L6_heavy_suggestion_bar",
+            "prior_tail_stress",
+            "SS2_Aalto_ITE_Prior",
+            "iOS_Short_L6_Heavy_Suggestion_Bar",
+            4000,
+            "aalto_ite_calibrated_mc_prior_stress",
+            "na",
+            "na",
+            "na",
+            sb_heavy["heavy_sb_L6_fpr_pct"],
+            "na",
+            "Prompt_L_Ge_15_Plus_NonDestructive_Review",
+            "SS_P1_SHORT_IOS_SB_TAIL_REQUIRE_L_GE_15",
+        )
+    )
+
     return rows
 
 

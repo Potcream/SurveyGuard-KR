@@ -1,4 +1,4 @@
-"""Literature-grounded Clopper-Pearson x Altman-Bland PPV bounds & 103-reference coverage matrix (LIT-R3)."""
+"""Literature-grounded Clopper-Pearson x Altman-Bland PPV bounds & 107-reference coverage matrix (LIT-R3..SS-R5)."""
 
 from __future__ import annotations
 
@@ -32,9 +32,11 @@ SAMPLE_STRATA_N = (
     ("real_iphone_pilot_n15", 15),
     ("real_human_1216_snapshot_n19", 19),
     ("real_human_1217am_snapshot_n21", 21),
+    ("real_human_indep_only_n22", 22),
     ("real_human_cumulative_n25", 25),
     ("target_revision_gate_n30", 30),
     ("roadmap_milestone_n40", 40),
+    ("wilks_95conf_5pct_fpr_n59", 59),
     ("stratum_5pct_cap_n60", 60),
     ("stratum_3pct_cap_n100", 100),
     ("stratum_1pct_cap_n300", 300),
@@ -127,11 +129,11 @@ STRATEGY_COVERAGE_ROWS = [
     },
     {
         "family_id": "LIT-F02",
-        "literature_source": "Condrey (2026); Roh, Kumar, & Ngo (2025, IJCB); Palin et al. (2019, Typing37K)",
+        "literature_source": "Condrey (2026); Roh, Kumar, & Ngo (2025, IJCB); Palin et al. (2019, Typing37K); Leino et al. (2024, Aalto ITE)",
         "mechanism": "Korean browser IME compositionupdate (SG2), iOS keydown floor >=180bp & bulk_no_kd (SG2.1-cand)",
-        "surveyguard_module": "detector/paradata.py + toolkit/ime-harness.html + benchmark/trackc{,2}/",
+        "surveyguard_module": "detector/paradata.py + toolkit/ime-harness.html + detector/small_sample_inference.py + detector/suggestion_bar_tail.py",
         "status": "implemented_verified",
-        "key_evidence_ko": "동료심사 IME composition 연구 공백 확인; Track C 100% 포착 & n=25 실인간(30대 Q3 643~750bp·50대 508bp·60대+ 756bp·외부 iOS 스트리밍 음성 2건 포함) 경계 확인; Roh(2025)는 요청금지 원칙 따라 인용 대조만",
+        "key_evidence_ko": "n=25(독립 n_indep=22) 0/25 자연타건 오탐; SS-R2 Aalto 추천단어 바 단답(4<=L<=10) 하한 경계 SS-P1 격리; SS-R3R 음절구조 오토마타 M_i·cu/kd 보정·비절단 t-모형 & '잘 모름' pi∈{0.2,0.5,0.8} 민감도 산출",
     },
     {
         "family_id": "LIT-F03",
@@ -183,11 +185,11 @@ STRATEGY_COVERAGE_ROWS = [
     },
     {
         "family_id": "LIT-F09",
-        "literature_source": "Zhou & Fishbach (2016); DeSimone & Harms (2018); Greszki et al. (2015); Yan & Tourangeau (2008); Clopper-Pearson (1934); Altman & Bland (1994)",
-        "mechanism": "Non-destructive 3-tier review sensitivity comparison (no auto-exclusion) & speed-cutoff restraint",
-        "surveyguard_module": "detector/literature_synthesis_and_ppv.py + toolkit/surveyguard_cli.py + studio.html",
+        "literature_source": "Zhou & Fishbach (2016); DeSimone & Harms (2018); Greszki et al. (2015); Yan & Tourangeau (2008); Clopper-Pearson (1934); Wilks (1941); Tibshirani et al. (2019); Altman & Bland (1994)",
+        "mechanism": "Non-destructive 3-tier review sensitivity comparison, covariate-shift weighting audit & Wilks Beta(1,n) tolerance wall",
+        "surveyguard_module": "detector/literature_synthesis_and_ppv.py + detector/conformal_and_r4_planner.py + toolkit/surveyguard_cli.py + studio.html",
         "status": "implemented_verified",
-        "key_evidence_ko": "고정 <15s 속도컷·양측 IME 컷(>500bp 30/50/60대+ 100% 오탐, CF_LIT4) & 무분별 청크음성 자동면제(CF_LIT5) 배제; 누적 n=25(FPR 95% 상한 11.29%) PPV 하한이 3단계 A/B 보고 의무 입증",
+        "key_evidence_ko": "공변량 이동 13/20 공백셀(51.28%)·Kish N_eff=6.98/6.72 붕괴, 주변부 n>=19 대 Wilks 95% 신뢰 n>=59(4.95% <= 5%) 벽 입증; n_indep=22 95% 상한 12.73% → 3단계 A/B 민감도 보고 영구 고정",
     },
     {
         "family_id": "LIT-F10",
@@ -199,11 +201,11 @@ STRATEGY_COVERAGE_ROWS = [
     },
     {
         "family_id": "LIT-D01",
-        "literature_source": "Korean Input Pilot (cumulative n=25); Typing37K (37,370); Roh et al. (2025, kkcd-ijcb2025); data.go.kr & pb.lofin365 open datasets (10)",
-        "mechanism": "External & public dataset applicability roles and strict Zero-Request / Zero-Mixing boundaries",
-        "surveyguard_module": "auditor/open_datasets_10_applicability.csv + docs/cohort-early-findings-ko.md + detector/real25_cohort_sg21_audit.csv + docs/literature-insights-synthesis-ko.md",
+        "literature_source": "Korean Input Pilot (n=25 / n_indep=22); Moon et al. (2025, doi:10.2196/80094); Typing37K; Aalto ITE (Leino 2024); Roh (2025); AI Hub 71560 (excluded); KR open datasets (10)",
+        "mechanism": "External & public dataset applicability roles, observation-layer separation, and censoring boundaries",
+        "surveyguard_module": "detector/external_typing_taxonomy.py + auditor/open_datasets_10_applicability.csv + detector/real25_cohort_sg21_audit.csv",
         "status": "dataset_reference_boundary",
-        "key_evidence_ko": "공공 10종 중 행단위 탐지 0/10(역전 9/10); Typing37K는 영어 분산 참고만; Roh(2025)는 요청금지 원칙 따라 인용 대조만; 누적 n=25 0/25 자연타건 오탐 · 25/25 Q2 포착",
+        "key_evidence_ko": "107선 서지 기준 6계층 분리; Moon(2025)·Aalto(ITE/37K)는 비정규성·추천단어 하한 약한 사전분포 참고 전용, AI Hub 71560은 백스페이스 하한 절단(1.54x–3.09x)·Zero-PII 충돌로 배제; 공공 10종 행단위 0/10",
     },
 ]
 
@@ -339,7 +341,8 @@ def run_lit_r3() -> dict:
     real25_rows = build_real25_cohort_audit_rows()
     _write_csv(OUT_PPV_CSV, ppv_rows)
     _write_csv(OUT_STRATEGY_CSV, STRATEGY_COVERAGE_ROWS)
-    _write_csv(OUT_REAL21_CSV, real21_rows)
+    if not OUT_REAL21_CSV.exists():
+        _write_csv(OUT_REAL21_CSV, real21_rows)
     _write_csv(OUT_REAL25_CSV, real25_rows)
     return {
         "ppv_rows": ppv_rows,
