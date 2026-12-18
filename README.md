@@ -78,7 +78,7 @@
 
 별도 설치나 외부 서버 전송 없이 브라우저와 로컬 환경에서 바로 동작합니다.
 
-- **브라우저 진단 스튜디오** ([바로 열기](https://potcream.github.io/SurveyGuard-KR/toolkit/studio.html)): 기본 예제 60건은 화면 기능 확인용 합성 예제 데이터(실측 아님)입니다. 실제 설문 CSV를 불러오면 파일이 외부 서버로 전송되지 않고 브라우저 안에서만 처리됩니다. **4번 탭(`4. 기록만(Record-Only) OS 기준선`)**과 `toolkit/surveyguard_cli.py record-only`는 자동 판정·배제 없이 OS 층별 기준선 준비도와 비파괴 민감도 비교표만 보여 줍니다.
+- **브라우저 진단 스튜디오** ([바로 열기](https://potcream.github.io/SurveyGuard-KR/toolkit/studio.html)): 기본 예제 60건은 화면 기능 확인용 합성 예제 데이터(실측 아님)입니다. 실제 설문 CSV를 불러오면 파일이 외부 서버로 전송되지 않고 브라우저 안에서만 처리됩니다. **4번 탭**(`4. 기록만(Record-Only) OS 기준선`)과 `toolkit/surveyguard_cli.py record-only`는 자동 판정·배제 없이 OS 층별 기준선 준비도와 비파괴 민감도 비교표만 보여 줍니다.
 - **학생연구자용 실전 가이드** (구글폼·네이버폼 연동, IRB 계획서·학위논문 기술 예시): [guides/student-researcher-guide-ko.md](guides/student-researcher-guide-ko.md)
 - **조사업체·공공기관 발주담당자 운영 가이드** (자체 공무 설문·Qualtrics·LimeSurvey 연동, 제안요청서·납품 검수 기준): [guides/survey-agency-guide-ko.md](guides/survey-agency-guide-ko.md)
 - **한글 입력 습관 표본 수집 페이지**: `toolkit/cohort.html` (보안상 수집 서버 주소는 비워져 있으며, 자체 수집 시 운영자가 엔드포인트를 런타임에 주입해 사용합니다.)
