@@ -13,6 +13,7 @@ if str(DETECTOR_DIR) not in sys.path:
 
 from small_sample_inference import (  # noqa: E402
     LOCKED_N25_RECORDS,
+    LOCKED_N26_RECORDS,
     OUT_CF_MODELS_CSV,
     OUT_POSTERIOR_CSV,
     OUT_SENS_CSV,
@@ -43,6 +44,17 @@ class SmallSampleInferenceTests(unittest.TestCase):
         self.assertLess(eta["windows_2beolsik"]["cu_to_kd_ratio"], 1.0)
         self.assertLess(eta["android_cheonjiin_all"]["cu_to_kd_ratio"], 1.0)
         self.assertLess(eta["android_moakey_self"]["cu_to_kd_ratio"], 1.0)
+
+    def test_locked_n26_preserves_n25_and_adds_r26_android_qwerty(self) -> None:
+        self.assertEqual(len(LOCKED_N25_RECORDS), 25)
+        self.assertEqual(len(LOCKED_N26_RECORDS), 26)
+        self.assertEqual(sum(1 for r in LOCKED_N26_RECORDS if r["is_self"] == 0), 23)
+        self.assertEqual(sum(1 for r in LOCKED_N26_RECORDS if r["os"] == "android"), 8)
+        self.assertEqual(sum(1 for r in LOCKED_N26_RECORDS if r["os"] == "android" and r["is_self"] == 0), 5)
+        r26 = LOCKED_N26_RECORDS[-1]
+        self.assertEqual(r26["obs_id"], "R26")
+        self.assertEqual(r26["effective_layout"], "2beolsik_qwerty")
+        self.assertEqual((r26["L"], r26["cu"], r26["kd"]), (11, 68, 78))
 
     def test_locked_n25_five_guardrails_truncation_sensitivity_and_unknown_pi_grid(self) -> None:
         self.assertEqual(len(LOCKED_N25_RECORDS), 25)

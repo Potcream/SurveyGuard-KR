@@ -1,7 +1,7 @@
 """External typing literature & dataset observation-layer taxonomy (SS-R1, stdlib only).
 
 Classifies 6 typing evidence sources by capture layer, platform coverage, Hangul IME fidelity,
-and in-flight backspace censoring risk, and audits clean-submission stroke inflation on locked n=25.
+and in-flight backspace censoring risk, and audits clean-submission stroke inflation on the 12/17 locked-snapshot n=25 (current baseline: 12/18 n=26).
 
 Copyright (c) 2026 Potcream (SurveyGuard-KR).
 Academic & Korean Public-Sector Direct Official Use Only (LICENSE / CC BY-NC-ND 4.0).
@@ -42,7 +42,7 @@ def build_external_typing_taxonomy() -> list[dict[str, Any]]:
             "observation_layer": "web_browser_dom_events",
             "languages_and_layouts": "Korean (2beolsik, Cheonjiin, MoaKey, Naratgeul, iOS WebKit)",
             "age_coverage": "20s-60plus",
-            "sample_scale": "n=25 (n_indep=22 + 3 self)",
+            "sample_scale": "n=25 (n_indep=22 + 3 self)",  # 12/17 snapshot; current baseline is 12/18 n=26 (n_indep=23)
             "captures_dom_ime_composition": True,
             "captures_suggestion_bar": False,
             "censoring_or_privacy_blocker": "none_zero_pii_counters_only",

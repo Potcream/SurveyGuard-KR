@@ -12,6 +12,7 @@ if str(DETECTOR_DIR) not in sys.path:
     sys.path.insert(0, str(DETECTOR_DIR))
 
 from conformal_and_r4_planner import (  # noqa: E402
+    OUT_LAYOUT_PRIOR_CSV,
     OUT_PLAN_CSV,
     OUT_SHIFT_CSV,
     OUT_WALL_CSV,
@@ -70,14 +71,17 @@ class ConformalAndR4PlannerTests(unittest.TestCase):
         self.assertEqual(len(res["plan_rows"]), 15)
 
         natural_rows = [r for r in res["plan_rows"] if r["special_mode"] == "natural_open_text"]
-        self.assertEqual(sum(int(r["n_indep_current"]) for r in natural_rows), 22)
+        self.assertEqual(sum(int(r["n_indep_current"]) for r in natural_rows), 23)
         self.assertEqual(sum(int(r["n_self_excluded"]) for r in natural_rows), 3)
 
-        # Explicit empty-cell verification on known missing cells
-        for empty_id in ("R4-S02", "R4-S03", "R4-S04", "R4-S07", "R4-S08", "R4-S09", "R4-S10", "R4-S12", "R4-S13", "R4-S14"):
+        # Explicit empty-cell verification on remaining missing cells (R4-S07 moved 0 -> 1 via R26)
+        for empty_id in ("R4-S02", "R4-S03", "R4-S04", "R4-S08", "R4-S09", "R4-S10", "R4-S12", "R4-S13", "R4-S14"):
             self.assertTrue(by_id[empty_id]["is_empty_indep_cell"], f"{empty_id} must be empty_indep_cell")
             self.assertEqual(int(by_id[empty_id]["add_for_wilks95_fpr05_n59"]), 59)
 
+        self.assertFalse(by_id["R4-S07"]["is_empty_indep_cell"])
+        self.assertEqual(int(by_id["R4-S07"]["n_indep_current"]), 1)
+        self.assertEqual(int(by_id["R4-S07"]["add_for_wilks95_fpr05_n59"]), 58)
         self.assertEqual(int(by_id["R4-S01"]["n_indep_current"]), 15)
         self.assertEqual(int(by_id["R4-S01"]["add_for_marginal_p05_n19"]), 4)
         self.assertEqual(int(by_id["R4-S01"]["add_for_wilks95_fpr05_n59"]), 44)
@@ -89,6 +93,7 @@ class ConformalAndR4PlannerTests(unittest.TestCase):
             (OUT_SHIFT_CSV, res["shift_rows"]),
             (OUT_WALL_CSV, res["wall_rows"]),
             (OUT_PLAN_CSV, res["plan_rows"]),
+            (OUT_LAYOUT_PRIOR_CSV, res["layout_prior_rows"]),
         ):
             self.assertTrue(path.exists())
             with path.open("r", encoding="utf-8-sig", newline="") as fh:
@@ -97,6 +102,25 @@ class ConformalAndR4PlannerTests(unittest.TestCase):
             for d, m in zip(disk_rows, mem_rows):
                 for k, v in m.items():
                     self.assertEqual(d[k], str(v))
+
+    def test_nikl2021_layout_prior_coverage_and_cheonjiin_sensitivity_grid(self) -> None:
+        res = run_ss4()
+        summary = [r for r in res["layout_prior_rows"] if r["row_type"] == "sensitivity_summary"]
+        self.assertEqual(len(summary), 6)  # NIKL 2021 baseline + 25/30/35/40/45% Cheonjiin
+        base = summary[0]
+        self.assertEqual(base["scenario_id"], "nikl2021_mobile_baseline_28_27pct")
+        self.assertAlmostEqual(float(base["mobile_qwerty_pct"]), 63.52, places=2)
+        self.assertAlmostEqual(float(base["mobile_cheonjiin_pct"]), 28.27, places=2)
+        self.assertAlmostEqual(float(base["pct_target_in_strata_ge1_n25"]), 57.70, places=2)
+        self.assertAlmostEqual(float(base["pct_target_in_strata_ge1_n26"]), 90.73, places=2)
+        self.assertEqual(float(base["pct_target_in_strata_ge19_n26"]), 0.0)
+        self.assertEqual(float(base["pct_target_in_strata_ge59_n26"]), 0.0)
+        self.assertLess(float(base["kish_neff_confirmed_n21"]), 10.0)
+        self.assertLess(float(base["kish_neff_prior_alloc_n23"]), 15.0)
+        for row in summary[1:]:
+            self.assertGreater(float(row["pct_target_in_strata_ge1_n26"]), 90.0)
+            self.assertEqual(float(row["pct_target_in_strata_ge19_n26"]), 0.0)
+            self.assertEqual(float(row["pct_target_in_strata_ge59_n26"]), 0.0)
 
 
 if __name__ == "__main__":

@@ -1,13 +1,13 @@
 # 소표본 분포 추론 방향성 검토 (2026-12-17 개정)
 
-한글 입력 습관 설문 누적 25건(아이폰 15, PC 3, 안드로이드 7 중 연구자 자기실험 3·외부 독립 4; 유효 독립 `n_indep=22`; [cohort-early-findings-ko.md](cohort-early-findings-ko.md)) 시점에서, 표본 부족을 외부 문헌·공개 데이터와 통계 기법으로 어디까지 보완할 수 있는지 정리한 문서다.
+한글 입력 습관 설문 `12/17` 고정 스냅샷 누적 25건(아이폰 15, PC 3, 안드로이드 7 중 연구자 자기실험 3·외부 독립 4; `12/17` 유효 독립 `n_indep=22`; 이후 `12/18` +1건 추가 누적 26건·외부 독립 23건은 §5 및 [cohort-early-findings-ko.md](cohort-early-findings-ko.md) 참조) 시점에서, 표본 부족을 외부 문헌·공개 데이터와 통계 기법으로 어디까지 보완할 수 있는지 정리한 문서다.
 
-결론부터: **오탐 상한·PPV 경계 계산은 완료했고(`n=25` 기준 11.29% 상한), `n=25` 기준 오프셋 분해 추론·추천단어 바 하한 스트레스·가중/층별 컨포멀 정량화를 병행하더라도, 외부 공개 자료는 비정규성 근거와 일부 하한 사전분포 보정에만 쓸 수 있을 뿐 한글 웹 DOM 계층의 빈 층과 비모수 표본 수의 벽($n \ge 59$)은 실표본 수집으로만 넘을 수 있다.**
+결론부터: **오탐 상한·PPV 경계 계산은 완료했고(`12/17` `n=25` 기준 `11.29%`, `12/18` `n=26` 기준 `10.88%` 상한), `12/17` 스냅샷(`n=25`) 기준 오프셋 분해 추론·추천단어 바 하한 스트레스·가중/층별 컨포멀 정량화를 병행하더라도, 외부 공개 자료는 비정규성 근거와 일부 하한 사전분포 보정에만 쓸 수 있을 뿐 한글 웹 DOM 계층의 빈 층과 비모수 표본 수의 벽($n \ge 59$)은 실표본 수집으로만 넘을 수 있다.**
 
 ## 1. 이미 확정한 것과 추론 표적의 전제
 
 - **플랫폼 공개기록으로 층 구조 확정**: iOS WebKit의 `composition` 이벤트 구조적 부재(`0`), 안드로이드 IME 조합 파이프라인, macOS Safari의 `insertText` 패턴은 표본 통계가 아니라 브라우저·OS 엔진 동작이므로 문헌과 버그 기록으로 확정할 수 있다 ([platform-records-and-outlier-criteria-ko.md](platform-records-and-outlier-criteria-ko.md)).
-- **비모수 오탐 상한 및 PPV 경계 계산 완료**: 오탐 0건 관측 시 Clopper-Pearson 단측 95% 상한($1 - 0.05^{1/n}$: 아이폰 $n=15$이면 $18.1\%$, 안드로이드 독립 $n=4$는 $52.7\%$, 누적 $n=25$는 $11.3\%$, $n=30$이면 $9.5\%$, $n=60$이면 $4.9\%$)과 기저율 반영 Altman-Bland PPV 하한은 이미 산출돼 있다.
+- **비모수 오탐 상한 및 PPV 경계 계산 완료**: 오탐 0건 관측 시 Clopper-Pearson 단측 95% 상한($1 - 0.05^{1/n}$: 아이폰 $n=15$이면 $18.1\%$, 안드로이드 독립 `12/17` $n=4$는 $52.7\%$·`12/18` $n=5$는 $45.1\%$, `12/17` 스냅샷 누적 $n=25$는 $11.3\%$·`12/18` 누적 $n=26$은 $10.9\%$, $n=30$이면 $9.5\%$, $n=60$이면 $4.9\%$)과 기저율 반영 Altman-Bland PPV 하한은 이미 산출돼 있다.
 - **합성 코호트 격리 검증 완료**: 규칙 후보(`SG2.1-candidate`)를 합성·시뮬레이션 분포에서 깨뜨려 보는 레드팀 반사실 검증은 완료했다. 이는 규칙의 취약점·우회 경계 확인이지 인간 모집단 분포 추론이 아니다.
 - **추론 표적 꼬리(Target Tail)의 명확화**: 50·60대 안드로이드 실표본(`5.08`, `7.56회/음절`)뿐 아니라 `12/17` 30대 안드로이드 Q3 수정 입력(`6.43`, `7.50회/음절`)에서 확인되듯 수정·조립형 자판의 상단 분산이 크므로 `SG2.1`은 상한 컷오프를 두지 않고 **단측 하한(one-sided lower floor)**만 사용한다. 따라서 소표본 분포 추론의 핵심 표적은 층 평균($\mu$)이나 상단 꼬리가 아니라, 정상 인간이 봇·붙여넣기 하한선에 근접하는 **하위 1~5% 분위수($Q_{0.01}, Q_{0.05}$: 무오타 고속 입력, 모아키 제스처 조합, 모바일 추천단어 바 탭, `L=2, kd=7` 저음절 단답 앵커)**다.
 
@@ -66,7 +66,13 @@
 - **관측 계층·배제 기준 (`SS-R1`)**: [external_typing_priors_taxonomy.csv](../detector/external_typing_priors_taxonomy.csv) (`Moon 2025` · `Typing37K` · `Aalto ITE` · `Roh 2025` · `AI Hub 71560` 백스페이스 절단 `1.54x~3.09x` 배제)
 - **추천단어 바 하한 꼬리 (`SS-R2`)**: [suggestion_bar_kspc_tail_grid.csv](../detector/suggestion_bar_kspc_tail_grid.csv) · [suggestion_bar_sg21_counterfactuals.csv](../detector/suggestion_bar_sg21_counterfactuals.csv) (`4<=L<=10` 고빈도 SB 오탐 경계 `4.65%~18.75%` `SS-P1` 격리, `CF_SS2a/b` 기각)
 - **음절구조 오토마타·절단 민감도·`pi` 그리드 (`SS-R3R`)**: [small_sample_posterior_strata.csv](../detector/small_sample_posterior_strata.csv) · [small_sample_offset_truncation_sensitivity.csv](../detector/small_sample_offset_truncation_sensitivity.csv) · [small_sample_unknown_pi_grid.csv](../detector/small_sample_unknown_pi_grid.csv) (`R16 3.31 < 3.50` 반증, `dQ05 = +164.7 bp` 0-절단 왜곡 vs 비절단 `t`, Android `"잘 모름"` $\pi\in\{0.2,0.5,0.8\}$)
-- **공변량 이동 & Wilks `n>=59` 벽 (`SS-R4`)**: [conformal_covariate_shift_neff.csv](../detector/conformal_covariate_shift_neff.csv) · [conformal_sample_wall_bounds.csv](../detector/conformal_sample_wall_bounds.csv) · [r4_minimum_collection_plan.csv](../detector/r4_minimum_collection_plan.csv) (공백셀 `13/20`, $N_{\text{eff}} = 6.98 / 6.72$, Wilks 95% 신뢰 `n=58` `5.034%` 실패 → `n=59` `4.951%`)
+- **공변량 이동 & Wilks `n>=59` 벽 (`SS-R4`)**: [conformal_covariate_shift_neff.csv](../detector/conformal_covariate_shift_neff.csv) · [conformal_sample_wall_bounds.csv](../detector/conformal_sample_wall_bounds.csv) · [r4_minimum_collection_plan.csv](../detector/r4_minimum_collection_plan.csv) (`12/17` `n=25` 기준 공백셀 `13/20`, $N_{\text{eff}} = 6.98 / 6.72$, Wilks 95% 신뢰 `n=58` `5.034%` 실패 → `n=59` `4.951%`)
+
+## 5. 2026-12-18 후속 검증 (`KBD-R1`: 26번째 응답 통합 · 국립국어원 자판 점유율 층 가중 · 무원문 자판 추정 기각)
+
+1. **26번째 실인간 응답(`R26`) 통합 및 Clopper-Pearson 갱신**: `12/18` 외부 독립 30대 안드로이드 `2벌식` 응답(`L=11`, `comp_bp=618.2`, `kd=78 [709.1 bp]`; Q2 `paste=1`, Q3 `530.0 bp`)을 `LOCKED_N26_RECORDS` 및 [real26_cohort_sg21_audit.csv](../detector/real26_cohort_sg21_audit.csv)로 통합한 결과 `SG2.1-cand` 자연타건 오탐 **`0/26`**(Q2 포착 **`26/26`**), 안드로이드 독립 `n=5` 상한 **`45.07%`**, 유효 독립 `n_indep=23` 상한 **`12.21%`**, 누적 `n=26` 상한 **`10.88%`**이며 `R4-S07` 셀이 `0 → 1`로 채워졌다(공백 셀 `10 → 9`).
+2. **국립국어원 2021 모바일 자판 점유율 기반 층 가중 & 천지인 `25–45%` 민감도 격자**: [박일섭 외 16명 (2021)](references-ko.md) 보고서 표 3-16·3-17(전체 `3,514명`, PC `323명` 제외 모바일 `3,191명` 기준 `2벌식(쿼티) 63.52% · 천지인 28.27% · 소수 자판 8.21%`; 모바일 2벌식 `63.52%`는 PC 응답자 `323`명이 모두 2벌식이라는 가정으로 `2,350−323`을 쓴 환산값이며 원문 표 3-17은 PC/모바일을 나누지 않음)을 기준점으로 두고, 20~30대(`78.80%`)·여성(`66.31%`) 편중에 따른 중장년 천지인 과소 추정을 반영해 천지인 비율 `25/30/35/40/45%` 격자를 산출했다([kbd_layout_prior_coverage_sensitivity.csv](../detector/kbd_layout_prior_coverage_sensitivity.csv)). `R26` 추가 덕분에 DOM 유효 `자판 × OS` 층에서 실측 독립 `n>=1`에 속하는 예상 응답자 비율은 **`57.70%` → `90.73%`**(`25~45%` 격자 `90.54%~91.73%`)로 뛰었으나, **`n>=19` 및 Wilks `n>=59` 충족 층 비중은 여전히 `0.00%`**이며 확정 자판(`n_conf=21`) Kish $N_{\text{eff}}$도 **`6.02`**(`5.67~7.76`, 미상 2건 사전분포 분할 `n_indep=23` 시 `11.61`)로 붕괴한다.
+3. **무원문 자판 추정 기각(`KBD-P1`) 및 OS-only "기록만" 대안**: 현행 집계 필드(`compStart/Update/End`, `keydown`, `input`, 음절 수)만으로 천지인 대 2벌식을 가르려는 `H-KBD1c`는 iOS `cu=0` (`15/15`), 오토마타 구간 `45.73%` 중첩, Edge+CDP `kd_bp` `425.0 bp` 충돌, 실측 `R26 (618.2 bp) > R22 (405.9 bp)` 역전(`58.63%` 중첩)으로 기각되었다([kbd_layout_inference_audit.csv](../detector/kbd_layout_inference_audit.csv)). 이에 따라 잠재 자판 추정을 뺀 OS 층 기반 자체 기준선 운용 설계를 [record-only-baseline-mode-ko.md](record-only-baseline-mode-ko.md)에 분리 정리했다.
 
 ## 참고 문헌 및 외부 데이터 출처
 
@@ -76,3 +82,4 @@
 - **Wilks, S. S. (1941).** Determination of sample sizes for setting tolerance limits. *The Annals of Mathematical Statistics*, 12(1), 91–96. https://doi.org/10.1214/aoms/1177731788
 - **Tibshirani, R. J., Foygel Barber, R., Candès, E., & Ramdas, A. (2019).** Conformal Prediction Under Covariate Shift. *Advances in Neural Information Processing Systems (NeurIPS)*, 32. https://arxiv.org/abs/1904.06019
 - **AI Hub (2023).** 인터페이스(자판/음성)별 고빈도 오류 교정 데이터 (데이터셋 번호 71560). 한국지능정보사회진흥원(NIA). https://aihub.or.kr/aihubdata/data/view.do?dataSetSn=71560
+- **박일섭 외 21명 (2019) · 박일섭 외 16명 (2021).** 국립국어원 〈메신저 대화 자료 수집 및 말뭉치 구축〉(`10,083`명) · 〈2021년 온라인 대화 자료 수집 및 정제〉(`3,514`명, 표 3-16·3-17) — 세부 서지 및 청년·여성 편중 한계는 [references-ko.md](references-ko.md) 참조.

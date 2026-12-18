@@ -16,6 +16,7 @@ from literature_synthesis_and_ppv import (  # noqa: E402
     OUT_PPV_CSV,
     OUT_REAL21_CSV,
     OUT_REAL25_CSV,
+    OUT_REAL26_CSV,
     OUT_STRATEGY_CSV,
     altman_bland_ppv,
     clopper_pearson_zero_fp_upper,
@@ -30,12 +31,15 @@ class LiteratureSynthesisAndPpvTests(unittest.TestCase):
         self.assertAlmostEqual(clopper_pearson_zero_fp_upper(4) * 100.0, 52.71, places=2)
         self.assertAlmostEqual(clopper_pearson_zero_fp_upper(5) * 100.0, 45.07, places=2)
         self.assertAlmostEqual(clopper_pearson_zero_fp_upper(7) * 100.0, 34.82, places=2)
+        self.assertAlmostEqual(clopper_pearson_zero_fp_upper(8) * 100.0, 31.23, places=2)
         self.assertAlmostEqual(clopper_pearson_zero_fp_upper(13) * 100.0, 20.58, places=2)
         self.assertAlmostEqual(clopper_pearson_zero_fp_upper(15) * 100.0, 18.10, places=2)
         self.assertAlmostEqual(clopper_pearson_zero_fp_upper(19) * 100.0, 14.59, places=2)
         self.assertAlmostEqual(clopper_pearson_zero_fp_upper(21) * 100.0, 13.29, places=2)
         self.assertAlmostEqual(clopper_pearson_zero_fp_upper(22) * 100.0, 12.73, places=2)
+        self.assertAlmostEqual(clopper_pearson_zero_fp_upper(23) * 100.0, 12.21, places=2)
         self.assertAlmostEqual(clopper_pearson_zero_fp_upper(25) * 100.0, 11.29, places=2)
+        self.assertAlmostEqual(clopper_pearson_zero_fp_upper(26) * 100.0, 10.88, places=2)
         self.assertAlmostEqual(clopper_pearson_zero_fp_upper(30) * 100.0, 9.50, places=2)
         self.assertAlmostEqual(clopper_pearson_zero_fp_upper(59) * 100.0, 4.95, places=2)
         self.assertAlmostEqual(clopper_pearson_zero_fp_upper(60) * 100.0, 4.87, places=2)
@@ -60,7 +64,7 @@ class LiteratureSynthesisAndPpvTests(unittest.TestCase):
         self.assertLess(ppv_below, 0.50)
         self.assertGreaterEqual(ppv_at, 0.50)
 
-        # Verify n=21 real cumulative pilot worst-case 95%-CI PPV remains < 30% at 5% contamination even at 100% recall
+        # Verify 12/17am snapshot n=21 worst-case 95%-CI PPV remains < 30% at 5% contamination even at 100% recall
         ppv_n21_5pct, _, _ = altman_bland_ppv(0.05, 1.0, clopper_pearson_zero_fp_upper(21))
         self.assertLess(ppv_n21_5pct, 0.30)
 
@@ -69,7 +73,7 @@ class LiteratureSynthesisAndPpvTests(unittest.TestCase):
         self.assertTrue(OUT_REAL21_CSV.exists())
         by_s = {r["stratum"]: r for r in res["real21_rows"]}
 
-        # Cumulative Q1 natural typing represents 21 unique respondents across strata (13 iPhone + 3 PC + 5 Android)
+        # 12/17am snapshot Q1 natural typing represents 21 responses across strata (18 indep + 3 self: 13 iPhone + 3 PC + 5 Android)
         q1_natural = [
             r for r in res["real21_rows"]
             if r["task"] == "Q1_natural" and r["stratum"] != "ios_iphone_max_bound"
@@ -83,7 +87,7 @@ class LiteratureSynthesisAndPpvTests(unittest.TestCase):
         self.assertEqual(by_s["android_60plus_cheonjiin_indep"]["sg2_token_ime_bp_clamped"], 756)
         self.assertEqual(by_s["editing_overflow_clamp_probe"]["sg2_token_ime_bp_clamped"], 999)
 
-        # Verify Q2 cumulative 21/21 detection (20 paste event + 1 clipboard panel)
+        # Verify 12/17am snapshot Q2 21/21 detection (20 paste event + 1 clipboard panel)
         self.assertEqual(by_s["q2_paste_event_20_of_21"]["sg21_bulk_paste"], 1)
         self.assertEqual(by_s["q2_clipboard_panel_1_of_21"]["sg21_bulk_paste"], 1)
 
@@ -105,7 +109,7 @@ class LiteratureSynthesisAndPpvTests(unittest.TestCase):
         self.assertTrue(OUT_REAL25_CSV.exists())
         by_s = {r["stratum"]: r for r in res["real25_rows"]}
 
-        # Cumulative Q1 natural typing represents 25 unique respondents (15 iPhone + 3 PC + 7 Android)
+        # Cumulative Q1 natural typing represents 25 responses (n_indep=22 + 3 self: 15 iPhone + 3 PC + 7 Android)
         q1_natural = [
             r for r in res["real25_rows"]
             if r["task"] == "Q1_natural" and r["stratum"] != "ios_iphone_max_bound"
@@ -144,6 +148,39 @@ class LiteratureSynthesisAndPpvTests(unittest.TestCase):
             self.assertEqual(int(d["sg21_cand_flagged"]), g["sg21_cand_flagged"])
             self.assertEqual(int(d["diag_chunk_dictation"]), g["diag_chunk_dictation"])
             self.assertEqual(int(d["cf_lit5_naive_chunk_exempt_flag"]), g["cf_lit5_naive_chunk_exempt_flag"])
+
+    def test_real26_cumulative_audit_adds_1218_android_qwerty_with_zero_natural_fp(self) -> None:
+        res = run_lit_r3()
+        self.assertTrue(OUT_REAL26_CSV.exists())
+        by_s = {r["stratum"]: r for r in res["real26_rows"]}
+
+        # Cumulative Q1 natural typing represents 26 responses (n_indep=23 + 3 self: 15 iPhone + 3 PC + 8 Android)
+        q1_natural = [
+            r for r in res["real26_rows"]
+            if r["task"] == "Q1_natural" and r["stratum"] != "ios_iphone_max_bound"
+        ]
+        self.assertEqual(sum(r["n_represented"] for r in q1_natural), 26)
+        self.assertTrue(all(r["sg21_cand_flagged"] == 0 for r in res["real26_rows"] if r["task"].startswith("Q1")))
+        self.assertTrue(all(r["sg2_token_valid"] for r in res["real26_rows"]))
+
+        # Verify 12/18 Android 30s 2beolsik QWERTY Q1 (618 bp) & Q3 (530 bp) pass SG2.1-cand while triggering CF_LIT4 (>500 bp)
+        self.assertEqual(by_s["android_30s_qwerty_indep_1218_row9"]["sg21_cand_flagged"], 0)
+        self.assertEqual(by_s["android_30s_qwerty_indep_1218_row9"]["cf_lit4_upper_500bp_flagged"], 1)
+        self.assertEqual(by_s["q3_android_30s_qwerty_edit_tail_1218_row9"]["sg21_cand_flagged"], 0)
+        self.assertEqual(by_s["q3_android_30s_qwerty_edit_tail_1218_row9"]["cf_lit4_upper_500bp_flagged"], 1)
+
+        # Verify Q2 cumulative 26/26 detection
+        q2_rows = [r for r in res["real26_rows"] if r["task"] == "Q2_paste"]
+        self.assertEqual(sum(r["n_represented"] for r in q2_rows), 26)
+        self.assertTrue(all(r["sg21_cand_flagged"] == 1 for r in q2_rows))
+
+        with OUT_REAL26_CSV.open("r", encoding="utf-8-sig", newline="") as fh:
+            disk_real26 = list(csv.DictReader(fh))
+        self.assertEqual(len(disk_real26), len(res["real26_rows"]))
+        for d, g in zip(disk_real26, res["real26_rows"]):
+            self.assertEqual(d["stratum"], g["stratum"])
+            self.assertEqual(int(d["sg21_cand_flagged"]), g["sg21_cand_flagged"])
+            self.assertEqual(int(d["cf_lit4_upper_500bp_flagged"]), g["cf_lit4_upper_500bp_flagged"])
 
     def test_csv_artifacts_reproduce_and_cover_all_families(self) -> None:
         res = run_lit_r3()

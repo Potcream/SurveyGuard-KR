@@ -1,7 +1,7 @@
 """Weighted/Mondrian conformal bounds, Wilks tolerance sample wall, and R4 collection planner (SS-R4, stdlib only).
 
 Quantifies covariate-shift Kish effective sample size (N_eff) loss and support-zero divergence on the
-locked n=25 (n_indep=22) pilot cohort against a Korean adult public-survey Age x OS benchmark, contrasts
+12/17 locked-snapshot n=25 (n_indep=22) pilot cohort (current baseline: 12/18 n=26, n_indep=23) against a Korean adult public-survey Age x OS benchmark, contrasts
 marginal conformal p-value resolution (n>=19) against Wilks (1941) Beta(1, n) fixed-calibration conditional
 95%-confidence guarantees (n>=59), and computes exact R4 cross-stratum remaining collection targets.
 
@@ -21,11 +21,12 @@ DETECTOR_DIR = Path(__file__).resolve().parent
 if str(DETECTOR_DIR) not in sys.path:
     sys.path.insert(0, str(DETECTOR_DIR))
 
-from small_sample_inference import LOCKED_N25_RECORDS  # noqa: E402
+from small_sample_inference import LOCKED_N25_RECORDS, LOCKED_N26_RECORDS  # noqa: E402
 
 OUT_SHIFT_CSV = DETECTOR_DIR / "conformal_covariate_shift_neff.csv"
 OUT_WALL_CSV = DETECTOR_DIR / "conformal_sample_wall_bounds.csv"
 OUT_PLAN_CSV = DETECTOR_DIR / "r4_minimum_collection_plan.csv"
+OUT_LAYOUT_PRIOR_CSV = DETECTOR_DIR / "kbd_layout_prior_coverage_sensitivity.csv"
 
 # Reference adult public-survey marginal benchmark (analytical target prior, not measured respondent census).
 TARGET_OS_WEIGHTS = {
@@ -48,7 +49,19 @@ COARSE_AGE_MAP = {
     "50s": "40plus",
     "60plus": "40plus",
 }
-WALL_NS = (1, 2, 3, 4, 7, 13, 15, 18, 19, 21, 22, 25, 30, 58, 59, 60, 99, 100, 298, 299, 300)
+WALL_NS = (1, 2, 3, 4, 5, 7, 8, 13, 15, 18, 19, 21, 22, 23, 25, 26, 30, 58, 59, 60, 99, 100, 298, 299, 300)
+
+# NIKL (2021) <표 3-16, 3-17>: N=3,514 total (PC=323, smartphone=3,176, tablet=15 -> mobile N_mob=3,191).
+# Subtracting 323 desktop PC 2beolsik from 2,350 total 2beolsik yields 2,027 mobile 2beolsik (63.52%).
+NIKL2021_TOTAL_N = 3514
+NIKL2021_PC_N = 323
+NIKL2021_MOBILE_N = 3191
+NIKL2021_MOBILE_COUNTS = {
+    "2beolsik_qwerty": 2027,
+    "cheonjiin": 902,
+    "minor_other": 262,  # naratgeul (95) + danmoeum (86) + other (81)
+}
+CHEONJIIN_SENSITIVITY_GRID = (round(902 / 3191, 6), 0.25, 0.30, 0.35, 0.40, 0.45)
 
 
 def wilks_min_n(eps: float, delta: float) -> int:
@@ -193,15 +206,19 @@ def build_sample_wall_rows() -> list[dict[str, Any]]:
         1: "Android indep per-age/layout subcell (50s, 60+, or 30s)",
         2: "Android 30s indep OR iOS streaming Q3 voice",
         3: "Windows PC indep pilot (all 30s)",
-        4: "Android indep total (R20..R22, R24)",
-        7: "Android total incl. 3 self-experiments",
+        4: "Android indep total 12/17 (R20..R22, R24)",
+        5: "Android indep total 12/18 (+R26)",
+        7: "Android total 12/17 incl. 3 self-experiments",
+        8: "Android total 12/18 incl. 3 self-experiments",
         13: "iPhone 12/16 snapshot",
         15: "iPhone 12/17 locked (p_min=6.25% > 5%)",
         18: "Last n failing marginal alpha=0.05 (5.26%)",
         19: "First n passing marginal alpha=0.05 (5.00%), but cond95=14.59%",
         21: "Real cohort 12/17am snapshot",
-        22: "Locked official independent n_indep=22",
-        25: "Locked cumulative pilot total n=25",
+        22: "Locked 12/17 official independent n_indep=22",
+        23: "Updated 12/18 official independent n_indep=23 (+R26)",
+        25: "Locked 12/17 cumulative pilot total n=25",
+        26: "Updated 12/18 cumulative pilot total n=26 (+R26)",
         30: "Phase-2 gate minimum per family (cond95=9.50%)",
         58: "Last n failing Wilks 95%-conf FPR<=5% (5.03%)",
         59: "Exact Wilks (1941) minimum n for 95%-conf FPR<=5% (4.95%)",
@@ -249,7 +266,7 @@ R4_STRATA_SPECS = [
     ("R4-S04", "ios_webkit", "voice_dictation", "all_ages", "streaming_voice_q1_t4", 0, 0, "P0_EMPTY", "2 indep seen in Q3 (#7,#9 CF_LIT5) but 0 in controlled Q1/T4"),
     ("R4-S05", "android_ime", "cheonjiin", "20s_40s", "natural_open_text", 1, 1, "P1", "R22 (405.9bp) indep + R16 self; need indep expansion"),
     ("R4-S06", "android_ime", "cheonjiin", "50s_60plus", "natural_open_text", 1, 0, "P1", "R21 (755.6bp) + latent R20; need confirmed Cheonjiin 50s+"),
-    ("R4-S07", "android_ime", "2beolsik_qwerty", "20s_40s", "natural_open_text", 0, 1, "P0_EMPTY", "Only R17 self-exp exists; 0 external independent Android QWERTY"),
+    ("R4-S07", "android_ime", "2beolsik_qwerty", "20s_40s", "natural_open_text", 1, 1, "P1", "R26 (12/18 30s 618.2bp) first external indep Android QWERTY + R17 self; need indep expansion"),
     ("R4-S08", "android_ime", "2beolsik_qwerty", "50s_60plus", "natural_open_text", 0, 0, "P0_EMPTY", "0 indep in 50s/60+ QWERTY; needed to break Age x Layout link"),
     ("R4-S09", "android_ime", "moakey_naratgeul", "all_ages", "natural_open_text", 0, 1, "P0_EMPTY", "Only R01 self-exp (114.3bp) exists; critical lower-tail gap"),
     ("R4-S10", "android_ime", "voice_dictation_0x800", "all_ages", "voice_input", 0, 1, "P0_EMPTY", "Only 1 self-exp exists; external 0x800 Android voice unverified"),
@@ -298,17 +315,139 @@ def build_r4_collection_plan_rows() -> list[dict[str, Any]]:
     return rows
 
 
+def build_layout_prior_coverage_rows() -> list[dict[str, Any]]:
+    """Compute NIKL 2021 mobile keyboard prior + 25..45% Cheonjiin sensitivity coverage & Kish N_eff (KBD-R1)."""
+    # Confirmed independent counts on DOM-effective Layout x OS strata (excluding self-experiments & 2 Android '잘 모름' for confirmed counts).
+    confirmed_n25 = {
+        "android_x_2beolsik_qwerty": 0,
+        "android_x_cheonjiin": 2,
+        "android_x_minor_layouts": 0,
+        "ios_webkit_x_all_layouts": 15,
+        "windows_pc_x_2beolsik": 3,
+        "macos_x_2beolsik": 0,
+    }
+    confirmed_n26 = {
+        **confirmed_n25,
+        "android_x_2beolsik_qwerty": 1,  # R26 (2026-12-18)
+    }
+    non_cji_total = NIKL2021_MOBILE_COUNTS["2beolsik_qwerty"] + NIKL2021_MOBILE_COUNTS["minor_other"]
+    q_share_of_non_cji = NIKL2021_MOBILE_COUNTS["2beolsik_qwerty"] / non_cji_total
+    m_share_of_non_cji = NIKL2021_MOBILE_COUNTS["minor_other"] / non_cji_total
+
+    def _split_mobile_shares(p_cji: float) -> tuple[float, float]:
+        rem = 1.0 - p_cji
+        return rem * q_share_of_non_cji, rem * m_share_of_non_cji
+
+    def _stratum_targets(p_cji: float) -> dict[str, float]:
+        p_q, p_m = _split_mobile_shares(p_cji)
+        return {
+            "android_x_2beolsik_qwerty": TARGET_OS_WEIGHTS["android"] * p_q,
+            "android_x_cheonjiin": TARGET_OS_WEIGHTS["android"] * p_cji,
+            "android_x_minor_layouts": TARGET_OS_WEIGHTS["android"] * p_m,
+            "ios_webkit_x_all_layouts": TARGET_OS_WEIGHTS["ios"],
+            "windows_pc_x_2beolsik": TARGET_OS_WEIGHTS["windows"],
+            "macos_x_2beolsik": TARGET_OS_WEIGHTS["macos"],
+        }
+
+    def _kish_neff_and_cov(targets: dict[str, float], counts: dict[str, int], *, include_unknown_split: float | None = None) -> tuple[float, float, float, float]:
+        cov_ge1 = sum(targets[k] for k, n in counts.items() if n >= 1)
+        cov_ge19 = sum(targets[k] for k, n in counts.items() if n >= 19)
+        cov_ge59 = sum(targets[k] for k, n in counts.items() if n >= 59)
+
+        eff_counts: dict[str, float] = {k: float(v) for k, v in counts.items()}
+        if include_unknown_split is not None:
+            # Allocate R20 & R24 (2 independent Android '잘 모름') by conditional mobile prior pi_q = p_q / (p_q + p_cji)
+            eff_counts["android_x_2beolsik_qwerty"] += 2.0 * include_unknown_split
+            eff_counts["android_x_cheonjiin"] += 2.0 * (1.0 - include_unknown_split)
+        n_tot = sum(eff_counts.values())
+        sum_w = 0.0
+        sum_w2 = 0.0
+        for k, n_val in eff_counts.items():
+            if n_val <= 0.0:
+                continue
+            p_cond = targets[k] / cov_ge1
+            p_samp = n_val / n_tot
+            w = p_cond / p_samp
+            sum_w += n_val * w
+            sum_w2 += n_val * (w * w)
+        neff = (sum_w * sum_w) / sum_w2
+        return cov_ge1, cov_ge19, cov_ge59, neff
+
+    rows: list[dict[str, Any]] = []
+    # 1) Detailed per-stratum breakdown at NIKL 2021 baseline
+    p_cji_base = CHEONJIIN_SENSITIVITY_GRID[0]
+    p_q_base, p_m_base = _split_mobile_shares(p_cji_base)
+    t_base = _stratum_targets(p_cji_base)
+    cov1_n25_b, _, _, _ = _kish_neff_and_cov(t_base, confirmed_n25)
+    cov1_n26_b, cov19_b, cov59_b, neff_21_b = _kish_neff_and_cov(t_base, confirmed_n26)
+    pi_q_base = p_q_base / (p_q_base + p_cji_base)
+    _, _, _, neff_23_b = _kish_neff_and_cov(t_base, confirmed_n26, include_unknown_split=pi_q_base)
+    for cell_name, mass in t_base.items():
+        rows.append(
+            {
+                "row_type": "stratum_detail",
+                "scenario_id": "nikl2021_mobile_baseline_28_27pct",
+                "mobile_cheonjiin_pct": round(p_cji_base * 100.0, 2),
+                "mobile_qwerty_pct": round(p_q_base * 100.0, 2),
+                "mobile_minor_pct": round(p_m_base * 100.0, 2),
+                "stratum_cell": cell_name,
+                "target_share_pct": round(mass * 100.0, 2),
+                "n_indep_n25_confirmed": confirmed_n25[cell_name],
+                "n_indep_n26_confirmed": confirmed_n26[cell_name],
+                "pct_target_in_strata_ge1_n25": round(cov1_n25_b * 100.0, 2),
+                "pct_target_in_strata_ge1_n26": round(cov1_n26_b * 100.0, 2),
+                "pct_target_in_strata_ge19_n26": round(cov19_b * 100.0, 2),
+                "pct_target_in_strata_ge59_n26": round(cov59_b * 100.0, 2),
+                "kish_neff_confirmed_n21": round(neff_21_b, 2),
+                "kish_neff_prior_alloc_n23": round(neff_23_b, 2),
+            }
+        )
+
+    # 2) Sensitivity grid rows: NIKL 2021 baseline + Cheonjiin 25/30/35/40/45%
+    for idx, p_cji in enumerate(CHEONJIIN_SENSITIVITY_GRID):
+        p_q, p_m = _split_mobile_shares(p_cji)
+        targets = _stratum_targets(p_cji)
+        cov1_25, _, _, _ = _kish_neff_and_cov(targets, confirmed_n25)
+        cov1_26, cov19_26, cov59_26, neff_21 = _kish_neff_and_cov(targets, confirmed_n26)
+        pi_q = p_q / (p_q + p_cji)
+        _, _, _, neff_23 = _kish_neff_and_cov(targets, confirmed_n26, include_unknown_split=pi_q)
+        scen_id = "nikl2021_mobile_baseline_28_27pct" if idx == 0 else f"sensitivity_cheonjiin_{int(round(p_cji * 100))}pct"
+        rows.append(
+            {
+                "row_type": "sensitivity_summary",
+                "scenario_id": scen_id,
+                "mobile_cheonjiin_pct": round(p_cji * 100.0, 2),
+                "mobile_qwerty_pct": round(p_q * 100.0, 2),
+                "mobile_minor_pct": round(p_m * 100.0, 2),
+                "stratum_cell": "ALL_6_LAYOUT_X_OS_STRATA",
+                "target_share_pct": 100.0,
+                "n_indep_n25_confirmed": sum(confirmed_n25.values()),
+                "n_indep_n26_confirmed": sum(confirmed_n26.values()),
+                "pct_target_in_strata_ge1_n25": round(cov1_25 * 100.0, 2),
+                "pct_target_in_strata_ge1_n26": round(cov1_26 * 100.0, 2),
+                "pct_target_in_strata_ge19_n26": round(cov19_26 * 100.0, 2),
+                "pct_target_in_strata_ge59_n26": round(cov59_26 * 100.0, 2),
+                "kish_neff_confirmed_n21": round(neff_21, 2),
+                "kish_neff_prior_alloc_n23": round(neff_23, 2),
+            }
+        )
+    return rows
+
+
 def run_ss4() -> dict[str, Any]:
     shift_rows = build_covariate_shift_rows()
     wall_rows = build_sample_wall_rows()
     plan_rows = build_r4_collection_plan_rows()
+    layout_prior_rows = build_layout_prior_coverage_rows()
     _write_csv(OUT_SHIFT_CSV, shift_rows)
     _write_csv(OUT_WALL_CSV, wall_rows)
     _write_csv(OUT_PLAN_CSV, plan_rows)
+    _write_csv(OUT_LAYOUT_PRIOR_CSV, layout_prior_rows)
     return {
         "shift_rows": shift_rows,
         "wall_rows": wall_rows,
         "plan_rows": plan_rows,
+        "layout_prior_rows": layout_prior_rows,
     }
 
 
@@ -322,15 +461,24 @@ def main() -> int:
                 f"empty_mass={r['empty_cell_target_mass_pct']:5.2f}% | N_eff={r['kish_neff']} / 22 | "
                 f"max_w={r['importance_weight_cond']} | p_min={r['max_cell_weighted_p_min']}"
             )
+    print("\n=== KBD-R1 NIKL 2021 LAYOUT PRIOR COVERAGE & N_EFF SENSITIVITY ===")
+    for r in res["layout_prior_rows"]:
+        if r["row_type"] == "sensitivity_summary":
+            print(
+                f"{r['scenario_id']:34s} | cji={r['mobile_cheonjiin_pct']:5.2f}% qwerty={r['mobile_qwerty_pct']:5.2f}% | "
+                f"cov>=1: {r['pct_target_in_strata_ge1_n25']:5.2f}%->{r['pct_target_in_strata_ge1_n26']:5.2f}% | "
+                f">=19: {r['pct_target_in_strata_ge19_n26']:4.2f}% | >=59: {r['pct_target_in_strata_ge59_n26']:4.2f}% | "
+                f"Neff(21)={r['kish_neff_confirmed_n21']:5.2f} / Neff(23)={r['kish_neff_prior_alloc_n23']:5.2f}"
+            )
     print("\n=== SS-R4 CONFORMAL VS WILKS SAMPLE WALL ===")
     for r in res["wall_rows"]:
-        if r["stratum_n"] in (4, 15, 19, 22, 25, 30, 58, 59):
+        if r["stratum_n"] in (4, 5, 8, 15, 19, 22, 23, 25, 26, 30, 58, 59):
             print(
                 f"n={r['stratum_n']:3d} | p_min={r['mondrian_marginal_p_min_pct']:5.2f}% ({r['can_reject_alpha05_marginal']}) | "
                 f"wilks95={r['wilks_cond_fpr_95_upper_pct']:6.3f}% ({r['meets_wilks_95conf_fpr05']})"
             )
     empty = [r for r in res["plan_rows"] if r["is_empty_indep_cell"]]
-    print(f"\nR4 Plan strata: {len(res['plan_rows'])}, empty indep cells: {len(empty)}")
+    print(f"\nR4 Plan strata: {len(res['plan_rows'])}, empty indep cells: {len(empty)}, LOCKED_N26={len(LOCKED_N26_RECORDS)}")
     return 0
 
 

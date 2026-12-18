@@ -1,4 +1,4 @@
-"""Analyze Track C-2 90 Edge+CDP sessions + real n=19 strata audit + threshold sweep."""
+"""Analyze Track C-2 90 Edge+CDP sessions + 2026-12-16 initial real n=19 strata audit + threshold sweep."""
 
 from __future__ import annotations
 
@@ -22,7 +22,7 @@ for p in (str(DETECTOR_DIR),):
 from paradata import score_paradata_v21_candidate_row, score_paradata_v2_row  # noqa: E402
 
 
-# Exact strata/ranges published in docs/cohort-early-findings-ko.md (2026-12-16, n=19 real human respondents).
+# Exact strata/ranges published in docs/cohort-early-findings-ko.md (2026-12-16 initial n=19 real human responses: 16 external + 3 researcher self-experiments).
 REAL19_STRATA = [
     {"stratum": "ios_iphone_min_bound", "n_represented": 13, "sample_type": "real_peer_min", "ua_ios_webkit": 1, "touch_session": 1, "ime_comp_bp": 0, "keydown_per_syl_bp": 240, "hangul_cnt": 15, "input_events": 40, "bulk_no_kd_fields": 0, "paste_count": 0},
     {"stratum": "ios_iphone_max_bound", "n_represented": 13, "sample_type": "real_peer_max", "ua_ios_webkit": 1, "touch_session": 1, "ime_comp_bp": 0, "keydown_per_syl_bp": 700, "hangul_cnt": 15, "input_events": 75, "bulk_no_kd_fields": 0, "paste_count": 0},
@@ -170,7 +170,7 @@ def main() -> int:
             f"SG2.0={r['sg20_flagged_pct']:5.1f}% | SG2.1naive={r['sg21_naive_flagged_pct']:5.1f}% | "
             f"SG2.1cand={r['sg21_cand_flagged_pct']:5.1f}% (bulk={r['sg21_bulk_paste_pct']:5.1f}%)"
         )
-    print("\n=== REAL n=19 STRATA AUDIT (docs/cohort-early-findings-ko.md) ===")
+    print("\n=== 2026-12-16 INITIAL REAL n=19 STRATA AUDIT (docs/cohort-early-findings-ko.md) ===")
     for r in real19:
         print(
             f"{r['stratum']:25s} (n={r['n_represented']:2d}, {r['sample_type']:15s}) | "

@@ -6,8 +6,8 @@ Uses published and notebook-verified aggregate statistics from:
 - Palin, Feit, Kim, Kristensson, & Oulasvirta (2019), MobileHCI doi:10.1145/3338286.3340120
 
 Quantifies how Suggestion-Bar (prediction) usage shifts mobile browser keydown density (kd_bp)
-downward on short Korean answers (4 <= L <= 10) vs longer answers (L >= 15), alongside locked
-n=25 real lower-tail anchors and Track C-2 CUA keydown-spoofing bounds.
+downward on short Korean answers (4 <= L <= 10) vs longer answers (L >= 15), alongside the 12/17 locked-snapshot
+n=25 (current baseline: 12/18 n=26) real lower-tail anchors and Track C-2 CUA keydown-spoofing bounds.
 
 Copyright (c) 2026 Potcream (SurveyGuard-KR).
 Academic & Korean Public-Sector Direct Official Use Only (LICENSE / CC BY-NC-ND 4.0).
@@ -52,7 +52,7 @@ AALTO_ITE_PRIORS: list[dict[str, Any]] = [
     {"metric_id": "sb_word_saved_chars_android", "subset": "en_android_pred_words", "value": 2.7921, "std_or_note": "mean_word_len=6.9547 -> 40.15pct_saved", "source_ref": "Leino et al. (2024) Cells 90,112"},
 ]
 
-# Real locked n=25 lower-tail human anchors + Track C-2 spoofed CUA contrast
+# Real 12/17 locked-snapshot n=25 (current baseline: 12/18 n=26) lower-tail human anchors + Track C-2 spoofed CUA contrast
 REAL_LOWER_ANCHORS = [
     {
         "anchor_id": "R24_android_30s_unknown_L2_kd7",
@@ -179,7 +179,7 @@ def simulate_suggestion_bar_grid(*, ios_floor_bp: int = 180, n_mc: int = N_MC, s
     rng = random.Random(seed)
     rows: list[dict[str, Any]] = []
 
-    # Calibration anchored to real locked n=15 iOS min-to-median human jamo density:
+    # Calibration anchored to real n=15 iOS (12/17 snapshot, unchanged at 12/18) min-to-median human jamo density:
     # Base log-normal strokes/syllable median ~3.45, SD(log)=0.20 (1st pct ~2.17 = 217 bp) before SB taps.
     base_mu = math.log(3.45)
     base_sigma = 0.20

@@ -160,7 +160,7 @@ def score_paradata_v21_candidate_row(
     hover_floor_ms: int = 20,
     centroid_floor_px: float = 2.0,
 ) -> dict:
-    """Compute Track C-2 SG2.1-candidate signals incorporating n=19 real human findings.
+    """Compute Track C-2 SG2.1-candidate signals (designed on 2026-12-16 initial n=19 findings; verified on 12/18 cumulative n=26 / n_indep=23).
 
     Keeps score_paradata_v2_row (SG2.0) intact; evaluates iOS jamo-keydown exemption
     and clipboard-panel bulk-insert detection ahead of the n>=30 promotion gate.

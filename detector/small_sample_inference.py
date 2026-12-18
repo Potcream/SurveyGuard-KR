@@ -1,7 +1,7 @@
 """Five-guardrail syllable-structure offset & exposure-aware small-sample inference (SS-R3 / SS-R3R, stdlib only).
 
 Implements deterministic numerical quadrature (grid Bayes over Negative Binomial and unclamped
-signed log-ratio Student-t models) on the locked n=25 (n_indep=22) human cohort without third-party
+signed log-ratio Student-t models) on the 12/17 locked-snapshot n=25 (n_indep=22) human cohort (current baseline: 12/18 n=26, n_indep=23) without third-party
 dependencies or raw PII:
   (a) Structural-zero iOS separation (kd vs comp).
   (b) Automata-derived text-complexity offset M_i(L_i, Delta_i), empirical IME cu/kd non-1:1
@@ -152,6 +152,26 @@ LOCKED_N25_RECORDS: list[dict[str, Any]] = [
     {"obs_id": "R24", "date_kst": "2026-12-17", "os": "android", "reported_layout": "잘 모름", "effective_layout": "unknown_android", "age_band": "30s", "is_self": 0, "L": 2, "cu": 7, "kd": 7, "inp": 7, "min2b": 5},
     {"obs_id": "R25", "date_kst": "2026-12-17", "os": "ios", "reported_layout": "잘 모름", "effective_layout": "ios_jamo_kd", "age_band": "30s", "is_self": 0, "L": 14, "cu": 0, "kd": 59, "inp": 95, "min2b": 35},
 ]
+
+# 2026-12-18 26th real-human cohort addition (Zero-PII aggregate counts only; external independent friend-link response, Android, 30s, self-reported 2beolsik).
+R26_RECORD: dict[str, Any] = {
+    "obs_id": "R26",
+    "date_kst": "2026-12-18",
+    "os": "android",
+    "reported_layout": "2벌식",
+    "effective_layout": "2beolsik_qwerty",
+    "age_band": "30s",
+    "is_self": 0,
+    "L": 11,
+    "total_chars": 13,
+    "cs": 20,
+    "cu": 68,
+    "ce": 20,
+    "kd": 78,
+    "inp": 77,
+    "min2b": None,
+}
+LOCKED_N26_RECORDS: list[dict[str, Any]] = [dict(r) for r in LOCKED_N25_RECORDS] + [R26_RECORD]
 
 # Deprecated legacy fixed constants retained strictly as rejected counterfactual T1 benchmarks.
 LEGACY_FIXED_CONSTANTS_REJECTED = {

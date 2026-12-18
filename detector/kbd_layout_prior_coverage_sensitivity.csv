@@ -1,0 +1,13 @@
+﻿row_type,scenario_id,mobile_cheonjiin_pct,mobile_qwerty_pct,mobile_minor_pct,stratum_cell,target_share_pct,n_indep_n25_confirmed,n_indep_n26_confirmed,pct_target_in_strata_ge1_n25,pct_target_in_strata_ge1_n26,pct_target_in_strata_ge19_n26,pct_target_in_strata_ge59_n26,kish_neff_confirmed_n21,kish_neff_prior_alloc_n23
+stratum_detail,nikl2021_mobile_baseline_28_27pct,28.27,63.52,8.21,android_x_2beolsik_qwerty,33.03,0,1,57.7,90.73,0.0,0.0,6.02,11.61
+stratum_detail,nikl2021_mobile_baseline_28_27pct,28.27,63.52,8.21,android_x_cheonjiin,14.7,2,2,57.7,90.73,0.0,0.0,6.02,11.61
+stratum_detail,nikl2021_mobile_baseline_28_27pct,28.27,63.52,8.21,android_x_minor_layouts,4.27,0,0,57.7,90.73,0.0,0.0,6.02,11.61
+stratum_detail,nikl2021_mobile_baseline_28_27pct,28.27,63.52,8.21,ios_webkit_x_all_layouts,23.0,15,15,57.7,90.73,0.0,0.0,6.02,11.61
+stratum_detail,nikl2021_mobile_baseline_28_27pct,28.27,63.52,8.21,windows_pc_x_2beolsik,20.0,3,3,57.7,90.73,0.0,0.0,6.02,11.61
+stratum_detail,nikl2021_mobile_baseline_28_27pct,28.27,63.52,8.21,macos_x_2beolsik,5.0,0,0,57.7,90.73,0.0,0.0,6.02,11.61
+sensitivity_summary,nikl2021_mobile_baseline_28_27pct,28.27,63.52,8.21,ALL_6_LAYOUT_X_OS_STRATA,100.0,20,21,57.7,90.73,0.0,0.0,6.02,11.61
+sensitivity_summary,sensitivity_cheonjiin_25pct,25.0,66.42,8.58,ALL_6_LAYOUT_X_OS_STRATA,100.0,20,21,56.0,90.54,0.0,0.0,5.67,11.37
+sensitivity_summary,sensitivity_cheonjiin_30pct,30.0,61.99,8.01,ALL_6_LAYOUT_X_OS_STRATA,100.0,20,21,58.6,90.83,0.0,0.0,6.21,11.74
+sensitivity_summary,sensitivity_cheonjiin_35pct,35.0,57.56,7.44,ALL_6_LAYOUT_X_OS_STRATA,100.0,20,21,61.2,91.13,0.0,0.0,6.75,12.07
+sensitivity_summary,sensitivity_cheonjiin_40pct,40.0,53.13,6.87,ALL_6_LAYOUT_X_OS_STRATA,100.0,20,21,63.8,91.43,0.0,0.0,7.28,12.36
+sensitivity_summary,sensitivity_cheonjiin_45pct,45.0,48.7,6.3,ALL_6_LAYOUT_X_OS_STRATA,100.0,20,21,66.4,91.73,0.0,0.0,7.76,12.59

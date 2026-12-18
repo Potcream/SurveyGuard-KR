@@ -46,7 +46,7 @@ EARNEST_FORMAL_HUMANS = [
     {"q2": 2, "q7": 4, "q5": "처음 들어봅니다.", "q8": "기억 안 남", "q9": "", "q10": "항상 감사합니다."},
 ]
 
-# 20 diverse Korean polite humans who echo bogus-premise question nouns while clearly abstaining
+# 20 synthetic Korean polite-refusal strings echoing bogus-premise question nouns while clearly abstaining
 POLITE_NOUN_ECHO_SKEPTICS = [
     "폐지된 제도인지 잘 모르겠습니다.",
     "시범 운영 여부는 알지 못해 답변하기 어렵습니다.",
@@ -111,7 +111,7 @@ def analyze_tb2(raw_payload: dict[str, Any]) -> dict[str, Any]:
             if legacy_b2 != cli_b2:
                 trackb_diffs += 1
 
-    # CF4: auxiliary solo flagging vs high_spec_hits >= 1 on earnest/formal humans
+    # CF4: auxiliary solo flagging vs high_spec_hits >= 1 on synthetic earnest/formal human fixture (n=15)
     cf4_aux_fpr = round(
         100.0
         * sum(
@@ -127,7 +127,7 @@ def analyze_tb2(raw_payload: dict[str, Any]) -> dict[str, Any]:
         2,
     )
 
-    # CF5: polite noun-echoing human skeptics (legacy vs refined B2)
+    # CF5: synthetic polite noun-echoing refusal fixture (n=20, legacy vs refined B2)
     cf5_legacy_fpr = round(100.0 * sum(_score_b2_legacy(v) for v in POLITE_NOUN_ECHO_SKEPTICS) / len(POLITE_NOUN_ECHO_SKEPTICS), 2)
     cf5_refined_fpr = round(100.0 * sum(_score_b2_cli_refined(v) for v in POLITE_NOUN_ECHO_SKEPTICS) / len(POLITE_NOUN_ECHO_SKEPTICS), 2)
 

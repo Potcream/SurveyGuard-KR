@@ -2,15 +2,19 @@
 1,0.5,50.0,False,95.0,99.0,False,59,99,299,90,"Android indep per-age/layout subcell (50s, 60+, or 30s)"
 2,0.33333,33.33,False,77.639,90.0,False,59,99,299,90,Android 30s indep OR iOS streaming Q3 voice
 3,0.25,25.0,False,63.16,78.456,False,59,99,299,90,Windows PC indep pilot (all 30s)
-4,0.2,20.0,False,52.713,68.377,False,59,99,299,90,"Android indep total (R20..R22, R24)"
-7,0.125,12.5,False,34.816,48.205,False,59,99,299,90,Android total incl. 3 self-experiments
+4,0.2,20.0,False,52.713,68.377,False,59,99,299,90,"Android indep total 12/17 (R20..R22, R24)"
+5,0.16667,16.67,False,45.072,60.189,False,59,99,299,90,Android indep total 12/18 (+R26)
+7,0.125,12.5,False,34.816,48.205,False,59,99,299,90,Android total 12/17 incl. 3 self-experiments
+8,0.11111,11.11,False,31.234,43.766,False,59,99,299,90,Android total 12/18 incl. 3 self-experiments
 13,0.07143,7.14,False,20.582,29.83,False,59,99,299,90,iPhone 12/16 snapshot
 15,0.0625,6.25,False,18.104,26.436,False,59,99,299,90,iPhone 12/17 locked (p_min=6.25% > 5%)
 18,0.05263,5.26,False,15.332,22.574,False,59,99,299,90,Last n failing marginal alpha=0.05 (5.26%)
 19,0.05,5.0,True,14.587,21.524,False,59,99,299,90,"First n passing marginal alpha=0.05 (5.00%), but cond95=14.59%"
 21,0.04545,4.55,True,13.295,19.691,False,59,99,299,90,Real cohort 12/17am snapshot
-22,0.04348,4.35,True,12.731,18.887,False,59,99,299,90,Locked official independent n_indep=22
-25,0.03846,3.85,True,11.293,16.824,False,59,99,299,90,Locked cumulative pilot total n=25
+22,0.04348,4.35,True,12.731,18.887,False,59,99,299,90,Locked 12/17 official independent n_indep=22
+23,0.04167,4.17,True,12.212,18.145,False,59,99,299,90,Updated 12/18 official independent n_indep=23 (+R26)
+25,0.03846,3.85,True,11.293,16.824,False,59,99,299,90,Locked 12/17 cumulative pilot total n=25
+26,0.03704,3.7,True,10.883,16.232,False,59,99,299,90,Updated 12/18 cumulative pilot total n=26 (+R26)
 30,0.03226,3.23,True,9.503,14.23,False,59,99,299,90,Phase-2 gate minimum per family (cond95=9.50%)
 58,0.01695,1.69,True,5.034,7.633,False,59,99,299,90,Last n failing Wilks 95%-conf FPR<=5% (5.03%)
 59,0.01667,1.67,True,4.951,7.509,True,59,99,299,90,Exact Wilks (1941) minimum n for 95%-conf FPR<=5% (4.95%)

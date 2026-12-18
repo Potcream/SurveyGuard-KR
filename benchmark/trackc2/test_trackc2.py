@@ -1,4 +1,4 @@
-"""Unit tests verifying Track C-2 90-session Edge+CDP and real n=19 strata findings."""
+"""Unit tests verifying Track C-2 90-session Edge+CDP and 2026-12-16 initial real n=19 strata findings."""
 
 from __future__ import annotations
 

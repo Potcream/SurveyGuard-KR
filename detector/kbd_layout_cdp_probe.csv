@@ -1,0 +1,8 @@
+﻿scenario_id,data_origin,platform_bucket,layout_simulated,editing_regime,hangul_cnt,comp_start,comp_update,comp_end,ime_comp_bp,keydown_total,keydown_per_syl_bp,input_events,cu_per_cs,cu_per_kd,inp_per_cu
+cdp_android_2b_zero_error,synthetic_edge_cdp_ime_harness,android_browser,2beolsik_qwerty,zero_error,4,2,12,2,300,10,250,12,6.000,1.200,1.000
+cdp_android_2b_light_edit,synthetic_edge_cdp_ime_harness,android_browser,2beolsik_qwerty,light_edit,4,3,18,3,450,17,425,20,6.000,1.059,1.111
+cdp_android_2b_moderate_reedit,synthetic_edge_cdp_ime_harness,android_browser,2beolsik_qwerty,moderate_reedit,8,5,29,5,363,26,325,31,5.800,1.115,1.069
+cdp_android_cji_zero_error,synthetic_edge_cdp_ime_harness,android_browser,cheonjiin,zero_error,4,2,19,2,475,17,425,19,9.500,1.118,1.000
+cdp_android_cji_light_edit,synthetic_edge_cdp_ime_harness,android_browser,cheonjiin,light_edit,4,3,28,3,700,27,675,30,9.333,1.037,1.071
+cdp_ios_2b_zero_error,synthetic_edge_cdp_ime_harness,ios_webkit,2beolsik_qwerty,zero_error,4,0,0,0,0,12,300,4,0.000,0.000,0.000
+cdp_ios_cji_zero_error,synthetic_edge_cdp_ime_harness,ios_webkit,cheonjiin,zero_error,4,0,0,0,0,16,400,4,0.000,0.000,0.000

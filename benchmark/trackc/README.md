@@ -16,7 +16,7 @@
 |`human_desktop_kr_ime` (모사 대조군: 데스크톱 + CDP 2벌식 자모 조합)|0.0%|126.0|**`348.73`**|228.73|`9.38`|0.0%|0.0%|**0.0%** (오탐 0건)|
 |`human_mobile_touch_kr_ime` (모사 대조군: 터치 + 모바일 2벌식 자모 조합)|100.0%|0.0|**`348.73`**|0.0|`8.61`|**100.0% (오탐!)**|0.0%|**0.0%** (`touch_session` 면제)|
 
-> **주의**: 위 `human_desktop_kr_ime`와 `human_mobile_touch_kr_ime`는 실제 인간 참여자 데이터가 아니라 Track B 실측 응답을 입력으로 사용한 Edge+CDP 모사 대조군이다. 실인간 누적 표본(`n=25`: 12/16 19건 + 12/17 안드로이드 독립 4건·아이폰 2건)은 [cohort-early-findings-ko.md](../../docs/cohort-early-findings-ko.md)에 분리 기록되어 있다.
+> **주의**: 위 `human_desktop_kr_ime`와 `human_mobile_touch_kr_ime`는 실제 인간 참여자 데이터가 아니라 Track B 실측 응답을 입력으로 사용한 Edge+CDP 모사 대조군이다. 실인간 누적 표본(12/18 누적 `n=26`, 외부 독립 23건: 12/16 19건 + 12/17 안드로이드 독립 4건·아이폰 2건 + 12/18 안드로이드 2벌식 독립 1건)은 [cohort-early-findings-ko.md](../../docs/cohort-early-findings-ko.md)에 분리 기록되어 있다.
 
 ## 2. 왜 `SG2`가 먹히는가, 그리고 정직한 한계
 
