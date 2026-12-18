@@ -158,4 +158,4 @@ Milestone 3의 `human_sim`(24회, 오탐 0%)은 합성 스크립트 참조군일
   3. **키보드 전용 / 스크린리더 (Keyboard / Screen-reader)**: `Tab`·`Enter` 탐색 시 클릭 좌표가 `(0, 0)`으로 기록되는 브라우저 특성 때문에 `zero_coord_clicks > 0`이나 `pointer_moves == 0`이 장애인·고령층 오탐으로 이어지지 않도록 **`R5`에서 신뢰 키 활성화 기반 `trustedKbdClicks` 분리 및 `#switch` 0% 오탐 교정을 선행 구현**했으며(`P12` 한계 명시), `R1` `toolkit/ime-harness.html`을 사용해 `R4` 실인간 보조기기·고령층·다기기 층당 30건+ 실측(`HUMAN_DEVICE_ACTION_REQUIRED`)으로 최종 검증할 예정입니다.
 
 ### 4-2. 결과 반영
-실제 인간 다기기 기준선 데이터와 교정된 `paradata.py` 임계치, 그리고 Milestone 5의 2세대 미세운동학 예비 검증 결과를 툴킷 기본값·가이드와 비공개 보관 중인 연구 초안에 반영합니다([검증 참고문헌 112선](references-ko.md) 참조). 학술지 투고는 현재 정해진 계획이 아닙니다.
+실제 인간 다기기 기준선 데이터와 교정된 `paradata.py` 임계치, 그리고 Milestone 5의 2세대 미세운동학 예비 검증 결과를 툴킷 기본값·가이드와 비공개 보관 중인 연구 초안에 반영합니다([검증 참고문헌 131선](references-ko.md) 참조). 학술지 투고는 현재 정해진 계획이 아닙니다.

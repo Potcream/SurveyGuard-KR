@@ -115,15 +115,19 @@ class CitationAndLabelIntegrityTests(unittest.TestCase):
         ):
             self.assertNotRegex(allowed, paused_rx)
 
-    def test_references_doc_has_112_verified_entries_and_is_linked(self) -> None:
+    def test_references_doc_has_131_verified_entries_and_is_linked(self) -> None:
         ref_text = REFERENCES_DOC.read_text(encoding="utf-8")
         # Count bulleted bibliographic references in sections 1..18 (lines starting with '- ' inside numbered sections)
         entries = re.findall(r"^- .+ \[확인:", ref_text, flags=re.M)
-        self.assertEqual(len(entries), 112)
+        self.assertEqual(len(entries), 131)
         readme = (ROOT_DIR / "README.md").read_text(encoding="utf-8")
         roadmap = (ROOT_DIR / "docs" / "research-roadmap-ko.md").read_text(encoding="utf-8")
+        synthesis = (ROOT_DIR / "docs" / "literature-insights-synthesis-ko.md").read_text(encoding="utf-8")
+        exposure_doc = ROOT_DIR / "docs" / "public-survey-exposure-evidence-ko.md"
         self.assertIn("docs/references-ko.md", readme)
         self.assertIn("references-ko.md", roadmap)
+        self.assertTrue(exposure_doc.exists())
+        self.assertIn("public-survey-exposure-evidence-ko.md", synthesis)
 
     def test_small_sample_external_priors_and_aihub_exclusion_documented(self) -> None:
         ref_text = REFERENCES_DOC.read_text(encoding="utf-8")

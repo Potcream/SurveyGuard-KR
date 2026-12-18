@@ -209,7 +209,7 @@ STRATEGY_COVERAGE_ROWS = [
         "mechanism": "External & public dataset applicability roles, observation-layer separation, and censoring boundaries",
         "surveyguard_module": "detector/external_typing_taxonomy.py + auditor/open_datasets_10_applicability.csv + detector/real26_cohort_sg21_audit.csv",
         "status": "dataset_reference_boundary",
-        "key_evidence_ko": "112선 서지 기준 6계층 분리 + 국립국어원 2021(N=3,514, 모바일 63.52% 쿼티) 층 가중; Moon(2025)·Aalto(ITE/37K)는 비정규성·추천단어 하한 약한 사전분포 참고 전용, AI Hub 71560은 백스페이스 하한 절단(1.54x–3.09x)·Zero-PII 충돌로 배제; 공공 10종 행단위 0/10",
+        "key_evidence_ko": "131선 서지 기준 6계층 분리 + 국립국어원 2021(N=3,514, 모바일 63.52% 쿼티) 층 가중; Moon(2025)·Aalto(ITE/37K)는 비정규성·추천단어 하한 약한 사전분포 참고 전용, AI Hub 71560은 백스페이스 하한 절단(1.54x–3.09x)·Zero-PII 충돌로 배제; 공공 10종 행단위 0/10",
     },
 ]
 
