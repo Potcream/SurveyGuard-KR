@@ -16,6 +16,7 @@ import argparse
 from collections import Counter
 import csv
 from datetime import datetime
+from decimal import Decimal, ROUND_HALF_UP
 import html as html_lib
 import io
 import json
@@ -1623,6 +1624,948 @@ def _render_quality_report_ko(result: dict[str, Any]) -> str:
 
 
 # ---------------------------------------------------------------------------
+# 4B. Record-Only OS-Stratum Baseline Mode (KBD-R1 / REC-R1)
+# ---------------------------------------------------------------------------
+
+PROHIBITED_RECORD_ONLY_COLS: frozenset[str] = frozenset(
+    {
+        "useragent",
+        "rawua",
+        "ua",
+        "browserua",
+        "clientua",
+        "httpuseragent",
+        "navigatoruseragent",
+        "answers",
+        "answersjson",
+        "payloadjson",
+        "telemetryjson",
+        "clickpositionsjson",
+        "rawtext",
+        "opentext",
+        "freetext",
+        "openended",
+    }
+)
+RECORD_ONLY_CANONICAL_STRATA: tuple[str, ...] = ("ios_webkit", "android_ime", "desktop_ime")
+RECORD_ONLY_EXTRA_STRATA: tuple[str, ...] = ("other_touch", "unspecified_os")
+RECORD_ONLY_REVIEW_CLEAN_VALUES: frozenset[str] = frozenset(
+    {"", "0", "false", "no", "clean", "정상", "없음", "none", "na_switch_audit"}
+)
+RECORD_ONLY_MAX_CAT_UNIQUE = 20
+RECORD_ONLY_MAX_CAT_UNIQUE_RATIO = 0.50
+RECORD_ONLY_RATIO_MIN_N = 10
+RECORD_ONLY_MAX_CAT_VALUE_LEN = 40
+RECORD_ONLY_FREE_TEXT_HEADER_RE = re.compile(
+    r"(자유의견|자유서술|주관식|서술형|코멘트|기타의견|기타\s*의견|건의사항|상세의견|opentext|freetext|openended|comment|feedback|essay|verbatim|narrative|remark)",
+    re.IGNORECASE,
+)
+RECORD_ONLY_RAW_UA_CONTENT_RE = re.compile(
+    r"(Mozilla/5\.0|AppleWebKit/|Chrome/\d|Safari/\d|Gecko/\d|Edg/\d)",
+    re.IGNORECASE,
+)
+RECORD_ONLY_SENTENCE_END_RE = re.compile(r"[.!?。？！]$")
+
+
+def _norm_col_key(col: str | None) -> str:
+    return re.sub(r"[\s\-_./]+", "", str(col or "").strip().lower())
+
+
+def _is_prohibited_record_only_col(col: str | None) -> bool:
+    key = _norm_col_key(col)
+    if not key:
+        return False
+    if key in PROHIBITED_RECORD_ONLY_COLS:
+        return True
+    return "useragent" in key
+
+
+def _round_half_up(value: float, digits: int) -> float:
+    q = Decimal("1") if digits <= 0 else Decimal("1." + "0" * digits)
+    res = float(Decimal(str(value)).quantize(q, rounding=ROUND_HALF_UP))
+    return 0.0 if res == 0.0 else res
+
+
+def clopper_pearson_zero_fp_u95_pct(n: int) -> float | None:
+    """One-sided 95% Clopper-Pearson upper bound (in %) when 0 false positives occur in n trials."""
+    if n <= 0:
+        return None
+    return _round_half_up((1.0 - (0.05 ** (1.0 / n))) * 100.0, 3)
+
+
+def _quantile_linear(sorted_vals: list[float], p: float) -> float | None:
+    """Type-7 linear interpolation quantile on a sorted sequence of floats."""
+    if not sorted_vals:
+        return None
+    m = len(sorted_vals)
+    pos = (m - 1) * p
+    lo = math.floor(pos)
+    hi = math.ceil(pos)
+    val = sorted_vals[lo] + (sorted_vals[hi] - sorted_vals[lo]) * (pos - lo)
+    return _round_half_up(val, 2)
+
+
+def _assert_not_prohibited_col(col: str | None, resolved: str | None = None) -> None:
+    for cand in (col, resolved):
+        if cand and _is_prohibited_record_only_col(cand):
+            raise ValueError(f"Prohibited raw column in record-only mode: {cand}")
+
+
+def _validate_record_only_outcome_col(
+    col: str,
+    rows: list[dict[str, str]],
+    aliases: dict[str, str],
+    qualtrics_labels: dict[str, str],
+    *,
+    force_numeric: bool = False,
+) -> None:
+    vals = [str(r.get(col, "")).strip() for r in rows if str(r.get(col, "")).strip()]
+    if not vals:
+        return
+
+    header_candidates: list[str] = [col]
+    qlabel = qualtrics_labels.get(col, "")
+    if qlabel:
+        header_candidates.append(qlabel)
+    for alias_key, alias_target in aliases.items():
+        if alias_target == col and alias_key not in header_candidates:
+            header_candidates.append(alias_key)
+
+    def _has_free_text_header() -> bool:
+        for cand in header_candidates:
+            if RECORD_ONLY_FREE_TEXT_HEADER_RE.search(cand):
+                return True
+            norm_cand = _norm_col_key(cand)
+            if norm_cand and RECORD_ONLY_FREE_TEXT_HEADER_RE.search(norm_cand):
+                return True
+        return False
+
+    all_numeric = all(parse_likert_value(v) is not None for v in vals)
+    if force_numeric:
+        if not any(parse_likert_value(v) is not None for v in vals):
+            raise ValueError(f"Likert column {col!r} has no numeric/Likert values (cannot emit raw categorical text).")
+        if not all_numeric and (_has_free_text_header() or any(RECORD_ONLY_RAW_UA_CONTENT_RE.search(v) for v in vals)):
+            raise ValueError(f"Likert column {col!r} contains free-text or raw user-agent values and is blocked in record-only mode.")
+        return
+
+    if all_numeric:
+        return
+
+    if any(RECORD_ONLY_RAW_UA_CONTENT_RE.search(v) for v in vals):
+        raise ValueError(f"Outcome column {col!r} contains raw user-agent text and is blocked in record-only mode.")
+
+    if _has_free_text_header():
+        raise ValueError(f"Free-text column {col!r} cannot be used as record-only categorical outcome.")
+
+    if any("\n" in v or "\r" in v or len(v) > RECORD_ONLY_MAX_CAT_VALUE_LEN for v in vals):
+        raise ValueError(
+            f"Outcome column {col!r} contains multiline or >{RECORD_ONLY_MAX_CAT_VALUE_LEN}-char text (free-text guard)."
+        )
+
+    if any(len(v) >= 10 and RECORD_ONLY_SENTENCE_END_RE.search(v) for v in vals):
+        raise ValueError(
+            f"Outcome column {col!r} contains sentence-like free text (len>=10 ending with punctuation)."
+        )
+
+    unique_cnt = len(set(vals))
+    if unique_cnt > RECORD_ONLY_MAX_CAT_UNIQUE:
+        raise ValueError(
+            f"Outcome column {col!r} has {unique_cnt} unique categorical values (> {RECORD_ONLY_MAX_CAT_UNIQUE})."
+        )
+    if len(vals) >= RECORD_ONLY_RATIO_MIN_N and (unique_cnt / len(vals)) > RECORD_ONLY_MAX_CAT_UNIQUE_RATIO:
+        raise ValueError(
+            f"Outcome column {col!r} has unique ratio {unique_cnt}/{len(vals)} (> {RECORD_ONLY_MAX_CAT_UNIQUE_RATIO:.2f})."
+        )
+
+
+def _safe_row_val(row: dict[str, str], names: tuple[str, ...]) -> str:
+    for name in names:
+        if _is_prohibited_record_only_col(name):
+            continue
+        if name in row and row[name] != "":
+            return str(row[name])
+    lower_map = {
+        k.lower(): str(v)
+        for k, v in row.items()
+        if not _is_prohibited_record_only_col(k) and v != ""
+    }
+    for name in names:
+        ln = name.lower()
+        if not _is_prohibited_record_only_col(name) and ln in lower_map:
+            return lower_map[ln]
+    return ""
+
+
+def _first_num(row: dict[str, str], names: tuple[str, ...]) -> float | None:
+    for name in names:
+        if _is_prohibited_record_only_col(name):
+            continue
+        raw = row.get(name)
+        if raw is None or raw == "":
+            ln = name.lower()
+            raw = next(
+                (v for k, v in row.items() if k.lower() == ln and not _is_prohibited_record_only_col(k)),
+                None,
+            )
+        val = _as_float(raw)
+        if val is not None:
+            return val
+    return None
+
+
+def _any_pos_or_truthy(row: dict[str, str], names: tuple[str, ...]) -> bool:
+    for name in names:
+        if _is_prohibited_record_only_col(name):
+            continue
+        raw = row.get(name)
+        if raw is None or raw == "":
+            ln = name.lower()
+            raw = next(
+                (v for k, v in row.items() if k.lower() == ln and not _is_prohibited_record_only_col(k)),
+                None,
+            )
+        if raw is None or raw == "":
+            continue
+        if _as_bool_flag(raw):
+            return True
+        num = _as_float(raw)
+        if num is not None and num > 0:
+            return True
+    return False
+
+
+def _resolve_record_only_os_stratum(
+    row: dict[str, str],
+    headers: list[str],
+    aliases: dict[str, str],
+    *,
+    os_col: str | None = None,
+    tok_dec: dict[str, Any] | None = None,
+) -> str:
+    """Resolve sanitized OS/engine stratum without reading raw user_agent or inferring keyboard layout."""
+    if os_col:
+        r_os = _resolve_col(os_col, headers, aliases)
+        _assert_not_prohibited_col(os_col, r_os)
+    else:
+        r_os = None
+        for cand in ("os_stratum", "sg_os_stratum", "platform_bucket", "os_family", "sg_os_family"):
+            found = _find_first_header(headers, (cand,))
+            if found and not _is_prohibited_record_only_col(found):
+                r_os = found
+                break
+
+    if _any_pos_or_truthy(row, ("ua_ios_webkit", "sg_ua_ios_webkit")):
+        return "ios_webkit"
+
+    os_val = ""
+    if r_os and not _is_prohibited_record_only_col(r_os):
+        os_val = _safe_row_val(row, (r_os,)).strip().lower()
+
+    if os_val:
+        if os_val in ("ios_webkit", "ios", "iphone", "ipad", "ios_safari", "iphone_safari") or "ios" in os_val:
+            return "ios_webkit"
+        if (
+            os_val in ("android_ime", "android_browser", "android", "android_chrome", "android_samsung")
+            or "android" in os_val
+        ):
+            return "android_ime"
+        if (
+            os_val in ("desktop_ime", "desktop_browser", "desktop", "windows", "macos", "linux", "pc", "win", "mac")
+            or any(k in os_val for k in ("desktop", "windows", "macos"))
+        ):
+            return "desktop_ime"
+        if os_val == "other_touch":
+            return "other_touch"
+
+    tok_valid = bool(tok_dec and tok_dec.get("valid"))
+    tok_flags = tok_dec.get("flags", {}) if tok_valid and isinstance(tok_dec, dict) else {}
+
+    is_touch = _any_pos_or_truthy(row, ("touch_session", "sg_touch_session")) or bool(tok_flags.get("touch_session"))
+    if is_touch:
+        return "unspecified_os"
+
+    pm = _first_num(row, ("sg_pointer_moves", "pointer_moves"))
+    if pm is None and tok_valid and isinstance(tok_dec, dict):
+        pm = _as_float(tok_dec.get("pointer_moves"))
+    is_kbd = _any_pos_or_truthy(row, ("sg_kbd_session", "kbd_session"))
+    is_nontouch_sg2 = (
+        tok_valid
+        and isinstance(tok_dec, dict)
+        and tok_dec.get("version") == "SG2"
+        and not bool(tok_flags.get("touch_session"))
+    )
+    if (pm is not None and pm > 0) or is_kbd or is_nontouch_sg2:
+        return "desktop_ime"
+
+    return "unspecified_os"
+
+
+def _dt_after_cutoff(dt: datetime, cutoff: datetime) -> bool:
+    if (dt.tzinfo is None) != (cutoff.tzinfo is None):
+        return dt.replace(tzinfo=None) > cutoff.replace(tzinfo=None)
+    return dt > cutoff
+
+
+def _compare_record_only_outcome(
+    col: str,
+    complete_rows: list[dict[str, str]],
+    excl_multi_rows: list[dict[str, str]],
+    excl_all_obs_rows: list[dict[str, str]],
+    review_col_rows: list[dict[str, str]] | None,
+    force_numeric: bool = False,
+) -> list[dict[str, Any]]:
+    raw_vals = [str(r.get(col, "")).strip() for r in complete_rows if str(r.get(col, "")).strip()]
+    is_numeric = force_numeric or (bool(raw_vals) and all(parse_likert_value(v) is not None for v in raw_vals))
+
+    subsets: list[tuple[str, list[dict[str, str]]]] = [
+        ("전체 원본 (All)", complete_rows),
+        ("복수 관찰 채널 중첩 제외 비교 (Excl. Multi-Channel)", excl_multi_rows),
+        ("전체 관찰 구간 제외 비교 (Excl. All Observed)", excl_all_obs_rows),
+    ]
+    if review_col_rows is not None:
+        subsets.append(("검토 열 제외 비교 (Excl. Review Col)", review_col_rows))
+
+    base_n = len(complete_rows)
+    out: list[dict[str, Any]] = []
+    base_top1: str | None = None
+    base_top1_pct: float | None = None
+    base_mean: float | None = None
+    base_sd: float | None = None
+    base_num_n = 0
+
+    for label, sub in subsets:
+        vals = [str(r.get(col, "")).strip() for r in sub if str(r.get(col, "")).strip()]
+        n = len(vals)
+        excl_n = base_n - len(sub)
+        if is_numeric:
+            nums = [nval for nval in (parse_likert_value(v) for v in vals) if nval is not None]
+            mean_v, sd_v, med_v = _numeric_summary(nums)
+            if label == "전체 원본 (All)":
+                base_mean, base_sd, base_num_n = mean_v, sd_v, len(nums)
+            delta = (
+                _round_half_up(mean_v - base_mean, 4)
+                if (mean_v is not None and base_mean is not None)
+                else None
+            )
+            d_val = (
+                _cohens_d(nums, mean_v, sd_v, base_num_n, base_mean, base_sd)
+                if label != "전체 원본 (All)"
+                else 0.0
+            )
+            mean_r = _round_half_up(mean_v, 4) if mean_v is not None else None
+            sd_r = _round_half_up(sd_v, 4) if sd_v is not None else None
+            med_r = _round_half_up(med_v, 4) if med_v is not None else None
+            d_r = _round_half_up(d_val, 4) if d_val is not None else None
+            out.append(
+                {
+                    "subset": label,
+                    "n": len(sub),
+                    "excluded_n": excl_n,
+                    "outcome_col": col,
+                    "outcome_type": "likert",
+                    "top1_option": "",
+                    "top1_pct": "",
+                    "top2_option": "",
+                    "top2_pct": "",
+                    "top1_top2_margin_pp": "",
+                    "delta_top1_pp": "",
+                    "rank_flipped": "",
+                    "mean": f"{mean_r:.4f}" if mean_r is not None else "",
+                    "sd": f"{sd_r:.4f}" if sd_r is not None else "",
+                    "median": f"{med_r:.4f}" if med_r is not None else "",
+                    "delta_mean": f"{delta:+.4f}" if delta is not None else "",
+                    "cohens_d": f"{d_r:+.4f}" if d_r is not None else "",
+                    "option_shares_json": "",
+                }
+            )
+        else:
+            counts = Counter(vals)
+            ranked = counts.most_common()
+            top1_opt, top1_cnt = ranked[0] if ranked else ("", 0)
+            top2_opt, top2_cnt = ranked[1] if len(ranked) > 1 else ("", 0)
+            top1_pct = _round_half_up(100.0 * top1_cnt / n, 2) if n else 0.0
+            top2_pct = _round_half_up(100.0 * top2_cnt / n, 2) if n else 0.0
+            margin = _round_half_up(top1_pct - top2_pct, 2)
+            if label == "전체 원본 (All)":
+                base_top1 = top1_opt
+                base_top1_pct = top1_pct
+            delta_top1 = _round_half_up(top1_pct - base_top1_pct, 2) if base_top1_pct is not None else None
+            flipped = bool(base_top1 and top1_opt and top1_opt != base_top1)
+            shares = {k: _round_half_up(100.0 * v / n, 2) for k, v in ranked} if n else {}
+            out.append(
+                {
+                    "subset": label,
+                    "n": len(sub),
+                    "excluded_n": excl_n,
+                    "outcome_col": col,
+                    "outcome_type": "categorical",
+                    "top1_option": top1_opt,
+                    "top1_pct": f"{top1_pct:.2f}",
+                    "top2_option": top2_opt,
+                    "top2_pct": f"{top2_pct:.2f}",
+                    "top1_top2_margin_pp": f"{margin:.2f}",
+                    "delta_top1_pp": f"{delta_top1:+.2f}" if delta_top1 is not None else "",
+                    "rank_flipped": "true" if flipped else "false",
+                    "mean": "",
+                    "sd": "",
+                    "median": "",
+                    "delta_mean": "",
+                    "cohens_d": "",
+                    "option_shares_json": json.dumps(shares, ensure_ascii=False),
+                }
+            )
+    return out
+
+
+def record_only_baseline_report(
+    loaded: dict[str, Any],
+    *,
+    baseline_n: int | None = None,
+    baseline_until: str | None = None,
+    os_col: str | None = None,
+    token_col: str | None = None,
+    time_col: str | None = None,
+    start_col: str | None = None,
+    end_col: str | None = None,
+    outcome_col: str | None = None,
+    likert_cols: list[str] | None = None,
+    review_col: str | None = None,
+) -> dict[str, Any]:
+    """Summarize OS-stratum baseline readiness, follow-up shifts, and non-destructive sensitivity without verdicts."""
+    if baseline_n is not None and baseline_until is not None:
+        raise ValueError("baseline_n and baseline_until cannot both be specified")
+    if baseline_n is not None and baseline_n < 1:
+        raise ValueError("baseline_n must be >= 1")
+
+    headers: list[str] = loaded["headers"]
+    aliases: dict[str, str] = loaded.get("aliases", {})
+    meta: dict[str, Any] = loaded.get("meta", {})
+    rows: list[dict[str, str]] = loaded["rows"]
+
+    r_outcome = _resolve_col(outcome_col, headers, aliases)
+    _assert_not_prohibited_col(outcome_col, r_outcome)
+
+    r_likert: list[str] = []
+    for c in (likert_cols or []):
+        rc = _resolve_col(c, headers, aliases) or c
+        _assert_not_prohibited_col(c, rc)
+        if rc not in r_likert:
+            r_likert.append(rc)
+
+    if os_col:
+        _assert_not_prohibited_col(os_col, _resolve_col(os_col, headers, aliases))
+
+    if token_col:
+        r_token = _resolve_col(token_col, headers, aliases)
+        _assert_not_prohibited_col(token_col, r_token)
+    else:
+        cand_tok = _resolve_col(meta.get("token_col"), headers, aliases)
+        r_token = None if (cand_tok and _is_prohibited_record_only_col(cand_tok)) else cand_tok
+
+    if review_col:
+        r_review = _resolve_col(review_col, headers, aliases)
+        _assert_not_prohibited_col(review_col, r_review)
+    else:
+        r_review = None
+
+    for explicit_ts in (end_col, start_col, time_col):
+        if explicit_ts:
+            _assert_not_prohibited_col(explicit_ts, _resolve_col(explicit_ts, headers, aliases))
+
+    finished_col = _find_first_header(headers, ("Finished", "finished"))
+    complete_rows: list[dict[str, str]] = []
+    for row in rows:
+        is_complete = True
+        if finished_col:
+            fval = (row.get(finished_col, "") or "").strip().lower()
+            if fval in ("0", "false", "no"):
+                is_complete = False
+        if r_outcome and not (row.get(r_outcome, "") or "").strip():
+            is_complete = False
+        if is_complete:
+            complete_rows.append(row)
+
+    validation_rows = complete_rows if complete_rows else rows
+    qualtrics_labels: dict[str, str] = meta.get("qualtrics_qid_map", {})
+    if r_outcome:
+        _validate_record_only_outcome_col(
+            r_outcome,
+            validation_rows,
+            aliases,
+            qualtrics_labels,
+            force_numeric=False,
+        )
+    for lc in r_likert:
+        if lc == r_outcome:
+            continue
+        _validate_record_only_outcome_col(
+            lc,
+            validation_rows,
+            aliases,
+            qualtrics_labels,
+            force_numeric=True,
+        )
+
+    split_mode = "full"
+    baseline_rows: list[dict[str, str]] = []
+    followup_rows: list[dict[str, str]] = []
+    baseline_until_unparsed_n = 0
+    if baseline_n is not None:
+        split_mode = "baseline_n"
+        baseline_rows = complete_rows[:baseline_n]
+        followup_rows = complete_rows[baseline_n:]
+    elif baseline_until is not None:
+        split_mode = "baseline_until"
+        cutoff = _parse_dt(baseline_until)
+        if cutoff is None:
+            raise ValueError(f"Unparseable baseline_until timestamp: {baseline_until!r}")
+        ts_raw = end_col or meta.get("end_col") or start_col or meta.get("start_col") or time_col or meta.get("time_col")
+        r_ts = _resolve_col(ts_raw, headers, aliases) if ts_raw else None
+        _assert_not_prohibited_col(ts_raw, r_ts)
+        if not r_ts or r_ts not in headers:
+            raise ValueError("baseline_until requires a timestamp column in CSV")
+        parsed_dts: list[datetime | None] = [_parse_dt(r.get(r_ts, "")) for r in complete_rows]
+        if complete_rows and not any(dt is not None for dt in parsed_dts):
+            raise ValueError(f"No parseable timestamps in column {r_ts!r}")
+        for r, dt in zip(complete_rows, parsed_dts):
+            if dt is not None and _dt_after_cutoff(dt, cutoff):
+                followup_rows.append(r)
+            else:
+                if dt is None:
+                    baseline_until_unparsed_n += 1
+                baseline_rows.append(r)
+    else:
+        baseline_rows = list(complete_rows)
+        followup_rows = []
+
+    def _extract_row_info(row: dict[str, str], is_baseline: bool) -> dict[str, Any]:
+        tok_raw = (row.get(r_token, "") or "").strip() if r_token else ""
+        tok_dec = decode_sg_token(tok_raw) if tok_raw else None
+        tok_valid = bool(tok_dec and tok_dec.get("valid"))
+        tok_flags = tok_dec.get("flags", {}) if tok_valid and tok_dec else {}
+
+        stratum = _resolve_record_only_os_stratum(
+            row,
+            headers,
+            aliases,
+            os_col=os_col,
+            tok_dec=tok_dec,
+        )
+
+        hangul_cnt = _first_num(row, ("hangul_cnt", "sg_hangul_cnt", "t1_hangul_cnt"))
+        if hangul_cnt is None and tok_valid and tok_dec and tok_dec.get("version") == "SG2":
+            hangul_cnt = float(tok_dec["hangul_cnt"])
+
+        comp_update = _first_num(row, ("comp_update", "sg_comp_update", "t1_comp_update"))
+        keydown_total = _first_num(row, ("keydown_total", "sg_keydown_total", "t1_keydown_total"))
+
+        ime_comp_bp = _first_num(row, ("ime_comp_bp", "sg_ime_comp_bp", "t1_ime_comp_bp"))
+        if ime_comp_bp is None and tok_valid and tok_dec and tok_dec.get("version") == "SG2" and (hangul_cnt or 0) > 0:
+            ime_comp_bp = float(tok_dec["ime_comp_bp"])
+        elif ime_comp_bp is None and comp_update is not None and hangul_cnt is not None and hangul_cnt > 0:
+            ime_comp_bp = float(min(999, int(_round_half_up((comp_update / hangul_cnt) * 100.0, 0))))
+
+        keydown_per_syl_bp = _first_num(row, ("keydown_per_syl_bp", "sg_keydown_per_syl_bp", "t1_keydown_per_syl_bp"))
+        if keydown_per_syl_bp is None and keydown_total is not None and hangul_cnt is not None and hangul_cnt > 0:
+            keydown_per_syl_bp = float(min(999, int(_round_half_up((keydown_total / hangul_cnt) * 100.0, 0))))
+
+        if stratum == "ios_webkit":
+            primary_metric, primary_val = ("keydown_per_syl_bp", keydown_per_syl_bp)
+        else:
+            primary_metric, primary_val = ("ime_comp_bp", ime_comp_bp)
+
+        is_paste_or_bulk = (
+            _any_pos_or_truthy(
+                row,
+                (
+                    "paste_count",
+                    "sg_paste_count",
+                    "t1_paste_events",
+                    "paste_detected",
+                    "sg_paste_detected",
+                    "bulk_no_kd",
+                    "sg_bulk_no_kd",
+                    "t1_bulk_no_kd",
+                    "bulk_no_kd_fields",
+                ),
+            )
+            or bool(tok_flags.get("paste_detected"))
+        )
+        is_voice_0x800 = (
+            _any_pos_or_truthy(row, ("voice_dictation", "sg_voice_dictation", "t1_voice_dictation_sg2"))
+            or bool(tok_flags.get("voice_dictation"))
+        )
+        is_chunk_dictation_cand = _any_pos_or_truthy(
+            row,
+            (
+                "chunk_dictation_candidate",
+                "chunk_dictation_candidates",
+                "sg_chunk_dictation_candidate",
+                "t2_chunk_candidate",
+                "t1_chunk_dictation_candidates",
+            ),
+        )
+        is_a11y_switch_or_kbd = (
+            _any_pos_or_truthy(row, ("used_switch", "sg_used_switch", "kbd_session", "sg_kbd_session"))
+            or bool(tok_flags.get("used_accessibility_switch"))
+            or ((_first_num(row, ("trusted_kbd_clicks", "sg_trusted_kbd_clicks", "trustedKbdClicks")) or 0) > 0)
+        )
+        has_env_channel = (
+            _any_pos_or_truthy(
+                row,
+                ("webdriver", "sg_webdriver", "ua_headless", "sg_ua_headless", "device_mismatch", "sg_device_mismatch"),
+            )
+            or bool(tok_flags.get("webdriver") or tok_flags.get("ua_headless") or tok_flags.get("device_mismatch"))
+        )
+
+        is_orthogonal = is_paste_or_bulk or is_voice_0x800 or is_chunk_dictation_cand or is_a11y_switch_or_kbd
+        has_typing_activity = (
+            ((comp_update or 0) > 0)
+            or ((keydown_total or 0) > 0)
+            or (primary_val is not None and ((hangul_cnt or 0) > 0 or primary_val > 0))
+        )
+        is_active_typing = (not is_orthogonal) and has_typing_activity and (primary_val is not None)
+
+        return {
+            "row": row,
+            "is_baseline": is_baseline,
+            "os_stratum": stratum,
+            "primary_metric": primary_metric,
+            "primary_val": primary_val,
+            "is_paste_or_bulk": is_paste_or_bulk,
+            "is_voice_0x800": is_voice_0x800,
+            "is_chunk_dictation_cand": is_chunk_dictation_cand,
+            "is_a11y_switch_or_kbd": is_a11y_switch_or_kbd,
+            "has_env_channel": has_env_channel,
+            "is_orthogonal": is_orthogonal,
+            "is_active_typing": is_active_typing,
+        }
+
+    base_infos = [_extract_row_info(r, True) for r in baseline_rows]
+    foll_infos = [_extract_row_info(r, False) for r in followup_rows]
+    all_infos = base_infos + foll_infos
+
+    extra_present = [
+        s
+        for s in RECORD_ONLY_EXTRA_STRATA
+        if any(info["os_stratum"] == s for info in all_infos)
+    ]
+    display_strata = list(RECORD_ONLY_CANONICAL_STRATA) + extra_present
+
+    strata_rows: list[dict[str, Any]] = []
+    stratum_q05_map: dict[str, float | None] = {}
+
+    for stratum in display_strata:
+        b_all = [info for info in base_infos if info["os_stratum"] == stratum]
+        f_all = [info for info in foll_infos if info["os_stratum"] == stratum]
+        s_all = b_all + f_all
+
+        b_vals = sorted(float(info["primary_val"]) for info in b_all if info["is_active_typing"])
+        f_vals = sorted(float(info["primary_val"]) for info in f_all if info["is_active_typing"])
+
+        n_act = len(b_vals)
+        # Marginal conformal p_min <= 0.05 starts at n>=19 (1/(19+1)), while Wilks (1941) Beta(1, 19)
+        # 95% upper bound is 14.587% and reaches <=5% only at n>=59 (4.951%).
+        if n_act < 19:
+            cal_tier = "WARMUP_DESCRIPTIVE"
+            b_status = "기준선 부족"
+        elif n_act < 59:
+            cal_tier = "EXPLORATORY_MONDRIAN"
+            b_status = "기준선 부족 (탐색적 참고 구간)"
+        else:
+            cal_tier = "WILKS95_CALIBRATED"
+            b_status = "Wilks 기준 충족 (n>=59)"
+
+        b_q05 = None if n_act < 19 else _quantile_linear(b_vals, 0.05)
+        b_q50 = _quantile_linear(b_vals, 0.50)
+        f_q50 = _quantile_linear(f_vals, 0.50)
+        stratum_q05_map[stratum] = b_q05
+
+        if b_q05 is not None and f_vals:
+            below_n: int | None = sum(1 for v in f_vals if v < b_q05)
+            below_pct: float | None = _round_half_up(100.0 * below_n / len(f_vals), 2)
+        else:
+            below_n = None
+            below_pct = None
+
+        med_shift = _round_half_up(f_q50 - b_q50, 2) if (f_q50 is not None and b_q50 is not None) else None
+
+        strata_rows.append(
+            {
+                "os_stratum": stratum,
+                "primary_metric": "keydown_per_syl_bp" if stratum == "ios_webkit" else "ime_comp_bp",
+                "baseline_n_all": len(b_all),
+                "baseline_n_active_typing": n_act,
+                "calibration_tier": cal_tier,
+                "baseline_status": b_status,
+                "wilks_n59_met": n_act >= 59,
+                "marginal_p_min": _round_half_up(1.0 / (n_act + 1), 5) if n_act > 0 else None,
+                "clopper_pearson_u95_pct": clopper_pearson_zero_fp_u95_pct(n_act),
+                "baseline_min": _round_half_up(b_vals[0], 2) if b_vals else None,
+                "baseline_q05": b_q05,
+                "baseline_q25": _quantile_linear(b_vals, 0.25),
+                "baseline_q50": b_q50,
+                "baseline_q75": _quantile_linear(b_vals, 0.75),
+                "baseline_max": _round_half_up(b_vals[-1], 2) if b_vals else None,
+                "followup_n_all": len(f_all),
+                "followup_n_active_typing": len(f_vals),
+                "followup_min": _round_half_up(f_vals[0], 2) if f_vals else None,
+                "followup_q25": _quantile_linear(f_vals, 0.25),
+                "followup_q50": f_q50,
+                "followup_q75": _quantile_linear(f_vals, 0.75),
+                "followup_max": _round_half_up(f_vals[-1], 2) if f_vals else None,
+                "followup_below_baseline_q05_n": below_n,
+                "followup_below_baseline_q05_pct": below_pct,
+                "followup_median_shift_bp": med_shift,
+                "paste_or_bulk_n": sum(1 for info in s_all if info["is_paste_or_bulk"]),
+                "voice_0x800_n": sum(1 for info in s_all if info["is_voice_0x800"]),
+                "chunk_dictation_cand_n": sum(1 for info in s_all if info["is_chunk_dictation_cand"]),
+                "a11y_switch_or_kbd_n": sum(1 for info in s_all if info["is_a11y_switch_or_kbd"]),
+                "baseline_orthogonal_n": sum(1 for info in b_all if info["is_orthogonal"]),
+                "followup_orthogonal_n": sum(1 for info in f_all if info["is_orthogonal"]),
+            }
+        )
+
+    excl_multi_rows: list[dict[str, str]] = []
+    excl_all_obs_rows: list[dict[str, str]] = []
+    review_col_rows: list[dict[str, str]] | None = [] if r_review else None
+
+    for info in all_infos:
+        q05 = stratum_q05_map.get(info["os_stratum"])
+        below_stratum_q05 = (
+            info["is_active_typing"]
+            and q05 is not None
+            and info["primary_val"] is not None
+            and float(info["primary_val"]) < q05
+        )
+        obs_overlap = (
+            (1 if info["is_paste_or_bulk"] else 0)
+            + (1 if info["has_env_channel"] else 0)
+            + (1 if below_stratum_q05 else 0)
+        )
+        row_ref = info["row"]
+        if obs_overlap < 2:
+            excl_multi_rows.append(row_ref)
+        if obs_overlap == 0:
+            excl_all_obs_rows.append(row_ref)
+        if review_col_rows is not None and r_review:
+            rev_val = (row_ref.get(r_review, "") or "").strip().lower()
+            if rev_val in RECORD_ONLY_REVIEW_CLEAN_VALUES:
+                review_col_rows.append(row_ref)
+
+    all_complete_ordered = [info["row"] for info in all_infos]
+    sensitivity_rows: list[dict[str, Any]] = []
+    if r_outcome:
+        sensitivity_rows.extend(
+            _compare_record_only_outcome(
+                r_outcome,
+                all_complete_ordered,
+                excl_multi_rows,
+                excl_all_obs_rows,
+                review_col_rows,
+            )
+        )
+    for lc in r_likert:
+        if lc == r_outcome:
+            continue
+        sensitivity_rows.extend(
+            _compare_record_only_outcome(
+                lc,
+                all_complete_ordered,
+                excl_multi_rows,
+                excl_all_obs_rows,
+                review_col_rows,
+                force_numeric=True,
+            )
+        )
+
+    return {
+        "mode": "record-only",
+        "platform": loaded["platform"],
+        "encoding": loaded["encoding"],
+        "total_rows": len(rows),
+        "complete_rows": len(complete_rows),
+        "baseline_rows_n": len(baseline_rows),
+        "followup_rows_n": len(followup_rows),
+        "baseline_until_unparsed_n": baseline_until_unparsed_n,
+        "split_mode": split_mode,
+        "strata_rows": strata_rows,
+        "sensitivity_rows": sensitivity_rows,
+        "outcome_col": r_outcome,
+        "likert_cols": r_likert,
+        "review_col_applied": bool(r_review),
+    }
+
+
+def _render_record_only_report_ko(result: dict[str, Any]) -> str:
+    def _fmt(v: Any) -> str:
+        return "-" if v is None or v == "" else str(v)
+
+    split_mode = result["split_mode"]
+    unparsed_n = int(result.get("baseline_until_unparsed_n", 0))
+    if split_mode == "baseline_n":
+        split_note = " (`baseline_n`: 시각 정렬 없이 CSV 파일 순서 기준 첫 N건 분할)"
+    elif split_mode == "baseline_until":
+        split_note = f" (`baseline_until`: 타임스탬프 파싱 실패 `{unparsed_n}건` 기준선 포함)"
+    else:
+        split_note = " (`full`: 전체 완료 응답을 기준선으로 집계; `baseline_n`은 CSV 파일 순서 기준 첫 N건 분할, `baseline_until`은 타임스탬프 파싱 실패 행을 기준선에 포함)"
+
+    lines: list[str] = [
+        "# 기록만(Record-Only) OS 층 기준선 보고서 — 판정·배제 없음 (분포·민감도 전용)",
+        "",
+        f"- **감지된 플랫폼 / 인코딩**: `{result['platform']}` / `{result['encoding']}`",
+        f"- **전체 행 / 완료 응답**: `{result['total_rows']}건` / `{result['complete_rows']}건`",
+        (
+            f"- **기준선/후속 분할 (`{split_mode}`)**: "
+            f"기준선 `{result['baseline_rows_n']}건`, 후속 `{result['followup_rows_n']}건`{split_note}"
+        ),
+        "",
+        "> [!IMPORTANT]",
+        "> 본 보고서는 **기록만(Record-Only) 비파괴 분포·민감도 요약** 전용이며, 개별 응답자에 대한 판정·등급·원본 행 삭제를 수행하지 않습니다.",
+        "> 원문(`raw_text`, `answers`) 및 raw `user_agent`는 읽거나 저장하지 않으며, 잠재 자판(2벌식·천지인·모아키) 사후 추정을 수행하지 않고 OS·엔진 층(`ios_webkit`, `android_ime`, `desktop_ime`)만 집계합니다.",
+        "> 표본 단계 기준: 주변부 컨포멀(`1/(n+1)`) 미만 `n<19`는 `WARMUP_DESCRIPTIVE`(기준선 부족, `Q05` 미산출), 주변부 컨포멀 `19<=n<59`(`Beta(1, 19)` 95% 상한 `14.587%`)는 `EXPLORATORY_MONDRIAN`(기준선 부족 (탐색적 참고 구간)), Wilks(1941) `n>=59`(`Beta(1, 59)` 95% 상한 `4.951%<=5%`)는 `WILKS95_CALIBRATED`입니다.",
+        "> 전체 관찰 구간 제외 비교(Excl. All Observed)는 기준선 행에도 자기 OS 층의 Q05 하한을 함께 적용하므로, 주변부 컨포멀 도달(n>=19) 층에서는 기준선 활성 타이핑의 약 5%가 정의상 제외 비교 대상에 포함됩니다.",
+        "> 후속 활성 표본이 소수(예: <Q05 1건)일 때는 집계 분포 참고에만 사용하고 개별 응답자 추적에 쓰지 마십시오. 또한 서로 다른 --baseline-n 값으로 반복 실행해 차분(differencing)함으로써 개별 행을 역추적하지 마십시오.",
+        "",
+        "## 1. 표 A — OS 층별 기준선 준비도·분포 및 직교 채널 요약",
+        "",
+        "|OS 층|주 지표|기준선 전체|기준선 활성 타이핑|단계(`calibration_tier`)|상태(`baseline_status`)|`p_min`|`CP U95(%)`|`min`|`Q05`|`Q50`|`max`|후속 전체|후속 활성|`후속 Q50`|`Q05 미만`|`중앙값 이동(bp)`|붙여넣기/일괄|음성(0x800)|청크 후보|접근성/키보드|",
+        "|---|---|---:|---:|---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---|---:|---:|---:|---:|---:|",
+    ]
+
+    for sr in result["strata_rows"]:
+        below_str = (
+            f"{sr['followup_below_baseline_q05_n']} ({sr['followup_below_baseline_q05_pct']}%)"
+            if sr["followup_below_baseline_q05_n"] is not None
+            else "-"
+        )
+        lines.append(
+            f"|`{sr['os_stratum']}`|`{sr['primary_metric']}`|{sr['baseline_n_all']}|{sr['baseline_n_active_typing']}|"
+            f"`{sr['calibration_tier']}`|{sr['baseline_status']}|{_fmt(sr['marginal_p_min'])}|"
+            f"{_fmt(sr['clopper_pearson_u95_pct'])}|{_fmt(sr['baseline_min'])}|{_fmt(sr['baseline_q05'])}|"
+            f"{_fmt(sr['baseline_q50'])}|{_fmt(sr['baseline_max'])}|{sr['followup_n_all']}|"
+            f"{sr['followup_n_active_typing']}|{_fmt(sr['followup_q50'])}|{below_str}|"
+            f"{_fmt(sr['followup_median_shift_bp'])}|{sr['paste_or_bulk_n']}|{sr['voice_0x800_n']}|"
+            f"{sr['chunk_dictation_cand_n']}|{sr['a11y_switch_or_kbd_n']}|"
+        )
+
+    lines.extend(["", "## 2. 표 B — 비파괴 A/B 결과 민감도 비교", ""])
+    sens_rows = result["sensitivity_rows"]
+    cat_rows = [r for r in sens_rows if r["outcome_type"] == "categorical"]
+    lik_rows = [r for r in sens_rows if r["outcome_type"] == "likert"]
+
+    if not sens_rows:
+        lines.append("- 지정된 결과/리커트 문항(`--outcome`, `--likert`)이 없어 표 B는 비어 있습니다.")
+    if cat_rows:
+        lines.extend(
+            [
+                "### 범주형 결과 민감도",
+                "",
+                "|문항|비교 집단|n|제외|1순위 (비율)|Δ1순위(%p)|2순위 (비율)|격차(%p)|순위 역전(`rank_flipped`)|",
+                "|---|---|---:|---:|---|---:|---|---:|---|",
+            ]
+        )
+        for r in cat_rows:
+            lines.append(
+                f"|{r['outcome_col']}|{r['subset']}|{r['n']}|{r['excluded_n']}|"
+                f"{r['top1_option']} ({r['top1_pct']}%)|{r['delta_top1_pp']}|"
+                f"{r['top2_option']} ({r['top2_pct']}%)|{r['top1_top2_margin_pp']}|`{r['rank_flipped']}`|"
+            )
+        lines.append("")
+    if lik_rows:
+        lines.extend(
+            [
+                "### 리커트·수치형 결과 민감도",
+                "",
+                "|문항|비교 집단|n|제외|평균(Mean)|표준편차(SD)|중앙값(Median)|ΔMean|Cohen's d|",
+                "|---|---|---:|---:|---:|---:|---:|---:|---:|",
+            ]
+        )
+        for r in lik_rows:
+            lines.append(
+                f"|{r['outcome_col']}|{r['subset']}|{r['n']}|{r['excluded_n']}|"
+                f"{r['mean']}|{r['sd']}|{r['median']}|{r['delta_mean']}|{r['cohens_d']}|"
+            )
+        lines.append("")
+
+    return "\n".join(lines)
+
+
+def write_record_only_outputs(result: dict[str, Any], out_dir: Path) -> dict[str, Path]:
+    """Write record_only_strata.csv (UTF-8 BOM), record_only_sensitivity.csv (UTF-8 BOM), and record_only_report_ko.md."""
+    out_dir.mkdir(parents=True, exist_ok=True)
+    strata_path = out_dir / "record_only_strata.csv"
+    sens_path = out_dir / "record_only_sensitivity.csv"
+    rep_path = out_dir / "record_only_report_ko.md"
+
+    strata_fields = [
+        "os_stratum",
+        "primary_metric",
+        "baseline_n_all",
+        "baseline_n_active_typing",
+        "calibration_tier",
+        "baseline_status",
+        "wilks_n59_met",
+        "marginal_p_min",
+        "clopper_pearson_u95_pct",
+        "baseline_min",
+        "baseline_q05",
+        "baseline_q25",
+        "baseline_q50",
+        "baseline_q75",
+        "baseline_max",
+        "followup_n_all",
+        "followup_n_active_typing",
+        "followup_min",
+        "followup_q25",
+        "followup_q50",
+        "followup_q75",
+        "followup_max",
+        "followup_below_baseline_q05_n",
+        "followup_below_baseline_q05_pct",
+        "followup_median_shift_bp",
+        "paste_or_bulk_n",
+        "voice_0x800_n",
+        "chunk_dictation_cand_n",
+        "a11y_switch_or_kbd_n",
+        "baseline_orthogonal_n",
+        "followup_orthogonal_n",
+    ]
+    with strata_path.open("w", encoding="utf-8-sig", newline="") as fh:
+        writer = csv.DictWriter(fh, fieldnames=strata_fields)
+        writer.writeheader()
+        writer.writerows(result["strata_rows"])
+
+    sens_fields = [
+        "subset",
+        "n",
+        "excluded_n",
+        "outcome_col",
+        "outcome_type",
+        "top1_option",
+        "top1_pct",
+        "top2_option",
+        "top2_pct",
+        "top1_top2_margin_pp",
+        "delta_top1_pp",
+        "rank_flipped",
+        "mean",
+        "sd",
+        "median",
+        "delta_mean",
+        "cohens_d",
+        "option_shares_json",
+    ]
+    with sens_path.open("w", encoding="utf-8-sig", newline="") as fh:
+        writer = csv.DictWriter(fh, fieldnames=sens_fields)
+        writer.writeheader()
+        writer.writerows(result["sensitivity_rows"])
+
+    rep_path.write_text(_render_record_only_report_ko(result), encoding="utf-8")
+    return {"strata": strata_path, "sensitivity": sens_path, "report": rep_path}
+
+
+# ---------------------------------------------------------------------------
 # 5. Standalone HTML & 30s Pre-Gate Builders
 # ---------------------------------------------------------------------------
 
@@ -2133,6 +3076,24 @@ def build_arg_parser() -> argparse.ArgumentParser:
     # verify-token
     p_ver = sub.add_parser("verify-token", help="Decode and verify SG1 token CRC-16")
     p_ver.add_argument("token", type=str)
+
+    # record-only
+    p_rec = sub.add_parser(
+        "record-only",
+        help="Summarize OS-stratum baselines and non-destructive sensitivity without verdicts",
+    )
+    p_rec.add_argument("csv_path", type=Path)
+    p_rec.add_argument("--baseline-n", type=int, default=None)
+    p_rec.add_argument("--baseline-until", default=None)
+    p_rec.add_argument("--os-col", default=None)
+    p_rec.add_argument("--token-col", default=None)
+    p_rec.add_argument("--time-col", default=None)
+    p_rec.add_argument("--start-col", default=None)
+    p_rec.add_argument("--end-col", default=None)
+    p_rec.add_argument("--outcome", default=None)
+    p_rec.add_argument("--likert", default=None, help="Comma-separated Likert columns")
+    p_rec.add_argument("--review-col", default=None)
+    p_rec.add_argument("--out-dir", type=Path, default=None)
     return parser
 
 
@@ -2205,6 +3166,45 @@ def main(argv: list[str] | None = None) -> int:
         args.out.parent.mkdir(parents=True, exist_ok=True)
         args.out.write_text(html_out, encoding="utf-8")
         print(json.dumps({"mode": args.mode, "out": str(args.out)}, ensure_ascii=False))
+        return 0
+
+    if args.command == "record-only":
+        loaded = load_any_survey_csv(args.csv_path)
+        likert_cols = [c.strip() for c in args.likert.split(",") if c.strip()] if args.likert else []
+        try:
+            res = record_only_baseline_report(
+                loaded,
+                baseline_n=args.baseline_n,
+                baseline_until=args.baseline_until,
+                os_col=args.os_col,
+                token_col=args.token_col,
+                time_col=args.time_col,
+                start_col=args.start_col,
+                end_col=args.end_col,
+                outcome_col=args.outcome,
+                likert_cols=likert_cols,
+                review_col=args.review_col,
+            )
+        except ValueError as exc:
+            print(f"ERROR: {exc}", file=sys.stderr)
+            return 2
+        out_dir = args.out_dir or (args.csv_path.parent / f"{args.csv_path.stem}_record_only_out")
+        paths = write_record_only_outputs(res, out_dir)
+        summary = {
+            "mode": "record-only",
+            "platform": res["platform"],
+            "encoding": res["encoding"],
+            "total_rows": res["total_rows"],
+            "complete_rows": res["complete_rows"],
+            "baseline_rows": res["baseline_rows_n"],
+            "followup_rows": res["followup_rows_n"],
+            "baseline_until_unparsed_n": res["baseline_until_unparsed_n"],
+            "split_mode": res["split_mode"],
+            "strata": res["strata_rows"],
+            "sensitivity_rows_n": len(res["sensitivity_rows"]),
+            "outputs": {k: str(v) for k, v in paths.items()},
+        }
+        print(json.dumps(summary, ensure_ascii=False, indent=2))
         return 0
 
     return 1

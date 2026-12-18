@@ -237,6 +237,7 @@
     <button type="button" role="tab" id="btn-tab-inspect" aria-selected="true" aria-controls="tab-inspect" data-tab="inspect">1. CSV 진단 &amp; 민감도 비교표</button>
     <button type="button" role="tab" id="btn-tab-builder" aria-selected="false" aria-controls="tab-builder" data-tab="builder">2. 노코드 설문 &amp; 구글·네이버폼 사전 게이트 빌더</button>
     <button type="button" role="tab" id="btn-tab-snippets" aria-selected="false" aria-controls="tab-snippets" data-tab="snippets">3. Qualtrics · LimeSurvey 스니펫</button>
+    <button type="button" role="tab" id="btn-tab-record-only" aria-selected="false" aria-controls="tab-record-only" data-tab="record-only">4. 기록만(Record-Only) OS 기준선</button>
   </nav>
 
   <!-- ==================== TAB 1 ==================== -->
@@ -507,6 +508,92 @@
           <button type="button" id="copy-limesurvey" class="btn small primary">LimeSurvey 스니펫 복사</button>
           <span id="copy-ls-msg" class="status-toast"></span>
         </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== TAB 4 ==================== -->
+  <section id="tab-record-only" class="tab-panel" role="tabpanel" aria-labelledby="btn-tab-record-only">
+    <div class="card">
+      <h2>기록만(Record-Only) OS 층별 자체 기준선 &amp; 비파괴 민감도</h2>
+      <p class="muted">자판 추정 없이(<code>KBD-P1</code>) 무해화 OS·입력 엔진 층(<code>ios_webkit</code> · <code>android_ime</code> · <code>desktop_ime</code>)과 직교 채널(붙여넣기·음성 <code>0x800</code>·청크 받아쓰기·접근성 전환/키보드)만 분리 집계합니다. 원문 자유응답과 raw <code>user_agent</code> 열은 일절 읽거나 저장하지 않습니다.</p>
+      <div id="ro-drop-zone" class="drop-zone" tabindex="0">
+        <div><strong>CSV 파일을 여기에 끌어다 놓거나</strong> 아래에서 파일을 선택하세요.</div>
+        <input type="file" id="ro-csv-file" accept=".csv,.txt,text/csv">
+        <div style="margin-top:10px;">
+          <button type="button" id="ro-load-sample-csv" class="btn small primary">합성 예제 (실측 아님) 1클릭 체험</button>
+        </div>
+        <div id="ro-csv-meta" class="muted" style="margin-top:8px;">파일이 아직 선택되지 않았습니다.</div>
+      </div>
+
+      <div class="grid-3" style="margin-top:14px;">
+        <div class="field">
+          <label for="ro-inp-baseline-n">초기 기준선 건수 (첫 N건, 선택)</label>
+          <input type="number" id="ro-inp-baseline-n" min="1" step="1" placeholder="비워 두면 전체 완료 행이 기준선">
+        </div>
+        <div class="field">
+          <label for="ro-inp-baseline-until">기준선 마감 시각 (ISO/KST, 선택)</label>
+          <input type="text" id="ro-inp-baseline-until" placeholder="예: 2026-12-10 12:00:00">
+        </div>
+        <div class="field">
+          <label for="ro-sel-os-col">OS/플랫폼 열 (무해화 열만 허용)</label>
+          <select id="ro-sel-os-col"><option value="">(자동 감지: 무해화 OS/플랫폼 열)</option></select>
+        </div>
+        <div class="field">
+          <label for="ro-sel-token-col">SG1/SG2 토큰 열</label>
+          <select id="ro-sel-token-col"><option value="">(자동 감지: SG1/SG2)</option></select>
+        </div>
+        <div class="field">
+          <label for="ro-sel-time-col">시각 열 (기준선 마감 비교용)</label>
+          <select id="ro-sel-time-col"><option value="">(자동 감지: 시작/종료 시각 열)</option></select>
+        </div>
+        <div class="field">
+          <label for="ro-sel-outcome">표 B 결과 문항 (Outcome, 선택)</label>
+          <select id="ro-sel-outcome"><option value="">(선택 안 함)</option></select>
+        </div>
+        <div class="field">
+          <label for="ro-sel-likert-multi">표 B 리커트/수치 열 (복수 선택, 선택)</label>
+          <select id="ro-sel-likert-multi" multiple></select>
+        </div>
+        <div class="field">
+          <label for="ro-sel-review-col">표 B 검토 열 A/B 비교 (선택)</label>
+          <select id="ro-sel-review-col"><option value="">(선택 안 함)</option></select>
+        </div>
+      </div>
+
+      <div class="btn-row">
+        <button type="button" id="ro-run-report" class="btn primary" disabled>기록만 OS 기준선 집계 실행</button>
+        <button type="button" id="ro-dl-strata-csv" class="btn" disabled>표 A: OS 층별 CSV (UTF-8 BOM)</button>
+        <button type="button" id="ro-dl-sensitivity-csv" class="btn" disabled>표 B: 비파괴 민감도 CSV (UTF-8 BOM)</button>
+        <button type="button" id="ro-dl-report-md" class="btn" disabled>요약 보고서 MD 다운로드</button>
+        <span id="ro-status" class="status-toast"></span>
+      </div>
+    </div>
+
+    <div id="ro-results" style="display:none;">
+      <div class="card">
+        <h2>집계 요약 (OS 기준선 · 후속 · 직교 채널)</h2>
+        <div id="ro-summary-cards" class="grid-4"></div>
+        <div class="notice info" style="margin-top:12px;">
+          <strong>비파괴 기록만 모드 안내:</strong> 개별 응답 분류·플래그·점수 산출·기계적 행 삭제 없이 OS 층별 분포와 비파괴 민감도만 보고합니다. (주변부 컨포멀 <code>1/(n+1)&lt;=0.05</code> 기준 <code>n&lt;19</code> 구간에서는 <code>Q05</code>를 산출하지 않으며, Wilks 1941 <code>n&gt;=59</code> 미만은 기준선 부족 상태로 표기합니다.)
+          <ul style="margin:6px 0 0 18px;padding:0;">
+            <li><strong>전체 관찰 구간 비교 한계:</strong> <code>전체 관찰 구간 제외 비교(Excl. All Observed)</code>는 주변부 컨포멀 <code>n&gt;=19</code> 층에서 기준선 자체의 활성 타이핑 약 5%(<code>&lt;Q05</code>)가 정의상 포함됩니다.</li>
+            <li><strong>기준선 분할 주의:</strong> 초기 건수 분할(<code>--baseline-n</code>)은 CSV 행 순서에 의존하며, 마감 시각 분할(<code>--baseline-until</code>)에서 시각 파싱에 실패한 행은 기준선으로 포함됩니다(파싱 실패 건수 별도 표기).</li>
+            <li><strong>소표본·다중 분할 주의:</strong> 후속 활성 타이핑 건수(<code>followup_n_active_typing</code>)가 작은 구간에서는 추세 추적을 보류하고, 서로 다른 <code>--baseline-n</code> 값을 바꿔 가며 차분 비교하지 마세요.</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>표 A. OS 층별 자체 기준선 준비도 및 입력 분포</h2>
+        <p class="muted"><code>ios_webkit</code>은 <code>keydown_per_syl_bp</code>, 그 외 OS 층은 <code>ime_comp_bp</code>를 주 지표로 집계하며, 음성(<code>0x800</code>)·청크 받아쓰기·접근성 전환/키보드·붙여넣기 행은 타이핑 분위수에서 직교 분리만 하고 행을 삭제하지 않습니다.</p>
+        <div id="ro-strata-table-wrap" style="overflow-x:auto;"></div>
+      </div>
+
+      <div class="card">
+        <h2>표 B. 비파괴 A/B 민감도 비교표</h2>
+        <p class="muted">원본 100% 집계 대비 복수 관찰 채널 중첩·전체 관찰 구간·선택 검토 열 제외 시의 수치 변화폭만 시뮬레이션으로 비교합니다.</p>
+        <div id="ro-sensitivity-table-wrap" style="overflow-x:auto;"></div>
       </div>
     </div>
   </section>
@@ -2555,6 +2642,1246 @@
   });
 
   refreshSnippets();
+
+  /* -------------------- 10. Tab 4: Record-Only OS Baseline Mode -------------------- */
+  var RO_PROHIBITED_COLS = {
+    useragent: 1,
+    rawua: 1,
+    ua: 1,
+    browserua: 1,
+    clientua: 1,
+    httpuseragent: 1,
+    navigatoruseragent: 1,
+    answers: 1,
+    answersjson: 1,
+    payloadjson: 1,
+    telemetryjson: 1,
+    clickpositionsjson: 1,
+    rawtext: 1,
+    opentext: 1,
+    freetext: 1,
+    openended: 1
+  };
+  var RO_MAX_CAT_UNIQUE = 20;
+  var RO_MAX_CAT_UNIQUE_RATIO = 0.50;
+  var RO_RATIO_MIN_N = 10;
+  var RO_MAX_CAT_VALUE_LEN = 40;
+  var RO_FREE_TEXT_HEADER_RE = /(자유의견|자유서술|주관식|서술형|코멘트|기타의견|기타\s*의견|건의사항|상세의견|opentext|freetext|openended|comment|feedback|essay|verbatim|narrative|remark)/i;
+  var RO_RAW_UA_CONTENT_RE = /(Mozilla\/5\.0|AppleWebKit\/|Chrome\/\d|Safari\/\d|Gecko\/\d|Edg\/\d)/i;
+  var RO_SENTENCE_END_RE = /[.!?。？！]$/;
+  var RO_CORE_STRATA = ['ios_webkit', 'android_ime', 'desktop_ime'];
+  var RO_REVIEW_CLEAN_VALUES = {
+    '': 1, '0': 1, 'false': 1, 'no': 1, 'clean': 1, '정상': 1, '없음': 1, 'none': 1, 'na_switch_audit': 1
+  };
+
+  var roDataset = null;
+  var roLastReport = null;
+
+  var roDropZoneEl = document.getElementById('ro-drop-zone');
+  var roCsvFileEl = document.getElementById('ro-csv-file');
+  var roCsvMetaEl = document.getElementById('ro-csv-meta');
+  var roInpBaselineN = document.getElementById('ro-inp-baseline-n');
+  var roInpBaselineUntil = document.getElementById('ro-inp-baseline-until');
+  var roSelOsCol = document.getElementById('ro-sel-os-col');
+  var roSelTokenCol = document.getElementById('ro-sel-token-col');
+  var roSelTimeCol = document.getElementById('ro-sel-time-col');
+  var roSelOutcome = document.getElementById('ro-sel-outcome');
+  var roSelLikertMulti = document.getElementById('ro-sel-likert-multi');
+  var roSelReviewCol = document.getElementById('ro-sel-review-col');
+  var roBtnRun = document.getElementById('ro-run-report');
+  var roBtnDlStrata = document.getElementById('ro-dl-strata-csv');
+  var roBtnDlSens = document.getElementById('ro-dl-sensitivity-csv');
+  var roBtnDlMd = document.getElementById('ro-dl-report-md');
+  var roStatusEl = document.getElementById('ro-status');
+
+  function roNormColKey(col) {
+    return String(col || '').trim().toLowerCase().replace(/[\s\-_./]+/g, '');
+  }
+
+  function roIsProhibitedCol(col) {
+    var key = roNormColKey(col);
+    if (!key) return false;
+    return Object.prototype.hasOwnProperty.call(RO_PROHIBITED_COLS, key) || key.indexOf('useragent') !== -1;
+  }
+
+  function roRoundHalfUp(x, digits) {
+    var factor = Math.pow(10, digits);
+    var sign = x < 0 ? -1 : 1;
+    var rounded = Math.floor(Math.abs(x) * factor + 0.5 + 1e-12) / factor;
+    return rounded === 0 ? 0 : sign * rounded;
+  }
+
+  function roRound2(x) {
+    return roRoundHalfUp(x, 2);
+  }
+
+  function roCheckOutcomeColumn(col, rows, label, forceNumeric) {
+    var vals = [];
+    var valsMap = {};
+    for (var i = 0; i < rows.length; i++) {
+      var raw = rows[i] ? rows[i][col] : '';
+      var v = String(raw == null ? '' : raw).trim();
+      if (v) {
+        vals.push(v);
+        valsMap[v] = 1;
+      }
+    }
+    if (!vals.length) return { ok: true, isNumeric: false };
+    var hasFreeTextHeader = RO_FREE_TEXT_HEADER_RE.test(col) ||
+      RO_FREE_TEXT_HEADER_RE.test(roNormColKey(col)) ||
+      RO_FREE_TEXT_HEADER_RE.test(label || '') ||
+      RO_FREE_TEXT_HEADER_RE.test(roNormColKey(label || ''));
+    var allNumeric = vals.every(function (v) { return parseLikertScore(v) !== null; });
+    if (forceNumeric) {
+      if (!vals.some(function (v) { return parseLikertScore(v) !== null; })) {
+        return { ok: false, reason: '리커트 열에 수치/리커트 응답이 없습니다: ' + col };
+      }
+      if (!allNumeric && (hasFreeTextHeader || vals.some(function (v) { return RO_RAW_UA_CONTENT_RE.test(v); }))) {
+        return { ok: false, reason: '자유서술/원문 UA 성격의 열은 리커트 민감도 비교에 사용할 수 없습니다: ' + col };
+      }
+      return { ok: true, isNumeric: true };
+    }
+    if (allNumeric) return { ok: true, isNumeric: true };
+    if (vals.some(function (v) { return RO_RAW_UA_CONTENT_RE.test(v); })) {
+      return { ok: false, reason: '원문 User-Agent 문자열이 포함된 열은 기록만 모드 결과 문항으로 사용할 수 없습니다: ' + col };
+    }
+    if (hasFreeTextHeader) {
+      return { ok: false, reason: '자유서술·주관식 성격의 열은 기록만 모드 결과 문항으로 사용할 수 없습니다: ' + col };
+    }
+    if (vals.some(function (v) { return v.indexOf('\n') !== -1 || v.indexOf('\r') !== -1 || v.length > RO_MAX_CAT_VALUE_LEN; })) {
+      return { ok: false, reason: '40자를 초과하거나 줄바꿈이 포함된 자유서술 열은 결과 문항으로 사용할 수 없습니다: ' + col };
+    }
+    if (vals.some(function (v) { return v.length >= 10 && RO_SENTENCE_END_RE.test(v); })) {
+      return { ok: false, reason: '문장형 자유서술 응답이 포함된 열은 결과 문항으로 사용할 수 없습니다: ' + col };
+    }
+    var uniqueCnt = Object.keys(valsMap).length;
+    if (uniqueCnt > RO_MAX_CAT_UNIQUE) {
+      return { ok: false, reason: '고유 범주 수가 상한(20개)을 초과하여 자유서술 열로 간주되었습니다: ' + col };
+    }
+    if (vals.length >= RO_RATIO_MIN_N && (uniqueCnt / vals.length) > RO_MAX_CAT_UNIQUE_RATIO) {
+      return { ok: false, reason: '고유값 비율이 상한(50%)을 초과하여 자유서술 열로 간주되었습니다: ' + col };
+    }
+    return { ok: true, isNumeric: false };
+  }
+
+  function roQuantileType7(sortedArr, p) {
+    var n = sortedArr.length;
+    if (n === 0) return null;
+    if (n === 1) return roRound2(sortedArr[0]);
+    var h = (n - 1) * p;
+    var lo = Math.floor(h);
+    var hi = Math.ceil(h);
+    var frac = h - lo;
+    return roRound2(sortedArr[lo] + frac * (sortedArr[hi] - sortedArr[lo]));
+  }
+
+  function roFindColCI(headers, candidates) {
+    var map = {};
+    for (var i = 0; i < headers.length; i++) {
+      if (roIsProhibitedCol(headers[i])) continue;
+      var k = headers[i].toLowerCase();
+      if (!Object.prototype.hasOwnProperty.call(map, k)) map[k] = headers[i];
+    }
+    for (var j = 0; j < candidates.length; j++) {
+      var ck = candidates[j].toLowerCase();
+      if (Object.prototype.hasOwnProperty.call(map, ck)) return map[ck];
+    }
+    return '';
+  }
+
+  function roGetRowVal(row, headers, candidates) {
+    for (var j = 0; j < candidates.length; j++) {
+      var cand = candidates[j];
+      if (roIsProhibitedCol(cand)) continue;
+      if (Object.prototype.hasOwnProperty.call(row, cand) && row[cand] != null && String(row[cand]).trim() !== '') {
+        return String(row[cand]).trim();
+      }
+    }
+    var col = roFindColCI(headers, candidates);
+    if (!col) return '';
+    var v = row[col];
+    return v == null ? '' : String(v).trim();
+  }
+
+  function roAsFloat(v) {
+    if (v == null) return null;
+    var s = String(v).trim();
+    if (!s) return null;
+    var n = Number(s);
+    return isFinite(n) ? n : null;
+  }
+
+  function roAsBool(v) {
+    if (typeof v === 'boolean') return v;
+    var s = String(v == null ? '' : v).trim().toLowerCase();
+    return s === '1' || s === 'true' || s === 'yes' || s === 'y';
+  }
+
+  function roFirstNum(row, headers, candidates) {
+    for (var j = 0; j < candidates.length; j++) {
+      var cand = candidates[j];
+      if (roIsProhibitedCol(cand)) continue;
+      var col = roFindColCI(headers, [cand]);
+      if (!col) continue;
+      var val = roAsFloat(row[col]);
+      if (val !== null) return val;
+    }
+    return null;
+  }
+
+  function roAnyPosOrTruthy(row, headers, candidates) {
+    for (var j = 0; j < candidates.length; j++) {
+      var cand = candidates[j];
+      if (roIsProhibitedCol(cand)) continue;
+      var col = roFindColCI(headers, [cand]);
+      if (!col) continue;
+      var raw = row[col];
+      if (raw == null || String(raw).trim() === '') continue;
+      if (roAsBool(raw)) return true;
+      var num = roAsFloat(raw);
+      if (num !== null && num > 0) return true;
+    }
+    return false;
+  }
+
+  function roParseKstEpochMs(val) {
+    var s = String(val == null ? '' : val).trim();
+    if (!s) return null;
+    var mKr = s.match(/^(\d{4})[.\-/]\s*(\d{1,2})[.\-/]\s*(\d{1,2})\.?\s*(오전|오후)?\s*(\d{1,2}):(\d{2})(?::(\d{2}))?$/);
+    if (mKr) {
+      var yr = parseInt(mKr[1], 10);
+      var mo = parseInt(mKr[2], 10) - 1;
+      var dy = parseInt(mKr[3], 10);
+      var ap = mKr[4];
+      var hh = parseInt(mKr[5], 10);
+      var mm = parseInt(mKr[6], 10);
+      var ss = mKr[7] ? parseInt(mKr[7], 10) : 0;
+      if (ap === '오후' && hh < 12) hh += 12;
+      if (ap === '오전' && hh === 12) hh = 0;
+      return Date.UTC(yr, mo, dy, hh, mm, ss) - 9 * 3600 * 1000;
+    }
+    var mIso = s.match(/^(\d{4})[-./](\d{1,2})[-./](\d{1,2})(?:[T ](\d{1,2}):(\d{2})(?::(\d{2}))?(?:\.(\d+))?)?(?:\s*([Zz]|[+-]\d{2}:?\d{2}))?$/);
+    if (mIso) {
+      var y2 = parseInt(mIso[1], 10);
+      var mo2 = parseInt(mIso[2], 10) - 1;
+      var d2 = parseInt(mIso[3], 10);
+      var h2 = mIso[4] ? parseInt(mIso[4], 10) : 0;
+      var mi2 = mIso[5] ? parseInt(mIso[5], 10) : 0;
+      var s2 = mIso[6] ? parseInt(mIso[6], 10) : 0;
+      var ms2 = mIso[7] ? Math.round(Number('0.' + mIso[7]) * 1000) : 0;
+      var tz = mIso[8];
+      if (tz) {
+        var tzNorm = tz.toUpperCase() === 'Z' ? 'Z' : (tz.indexOf(':') === -1 ? tz.slice(0, 3) + ':' + tz.slice(3) : tz);
+        var isoStr = String(y2).padStart(4, '0') + '-' + String(mo2 + 1).padStart(2, '0') + '-' +
+          String(d2).padStart(2, '0') + 'T' + String(h2).padStart(2, '0') + ':' +
+          String(mi2).padStart(2, '0') + ':' + String(s2).padStart(2, '0') +
+          (ms2 ? '.' + String(ms2).padStart(3, '0') : '') + tzNorm;
+        var parsed = Date.parse(isoStr);
+        if (!isNaN(parsed)) return parsed;
+      }
+      return Date.UTC(y2, mo2, d2, h2, mi2, s2, ms2) - 9 * 3600 * 1000;
+    }
+    var fb = Date.parse(s);
+    return isNaN(fb) ? null : fb;
+  }
+
+  function roNormalizeOsLabel(raw) {
+    var s = String(raw == null ? '' : raw).trim().toLowerCase();
+    if (!s || s === 'unspecified' || s === 'unspecified_os' || s === 'unknown' || s === 'na' || s === 'none') {
+      return '';
+    }
+    if (s === 'ios_webkit' || s === 'ios' || s === 'iphone' || s === 'ipad' ||
+        s === 'ios_safari' || s === 'iphone_safari' || s.indexOf('ios') !== -1) {
+      return 'ios_webkit';
+    }
+    if (s === 'android_ime' || s === 'android_browser' || s === 'android' ||
+        s === 'android_chrome' || s === 'android_samsung' || s.indexOf('android') !== -1) {
+      return 'android_ime';
+    }
+    if (s === 'desktop_ime' || s === 'desktop_browser' || s === 'desktop' || s === 'windows' ||
+        s === 'macos' || s === 'linux' || s === 'pc' || s === 'win' || s === 'mac' ||
+        s.indexOf('desktop') !== -1 || s.indexOf('windows') !== -1 || s.indexOf('macos') !== -1) {
+      return 'desktop_ime';
+    }
+    if (s === 'other_touch') {
+      return 'other_touch';
+    }
+    return '';
+  }
+
+  function roResolveOsStratum(row, headers, explicitOsCol, sg, touchSession, pointerMoves, kbdSession) {
+    if (roAnyPosOrTruthy(row, headers, ['ua_ios_webkit', 'sg_ua_ios_webkit'])) {
+      return 'ios_webkit';
+    }
+    if (explicitOsCol && !roIsProhibitedCol(explicitOsCol)) {
+      var expNorm = roNormalizeOsLabel(row[explicitOsCol]);
+      if (expNorm) return expNorm;
+    } else {
+      var osCandidates = ['os_stratum', 'sg_os_stratum', 'platform_bucket', 'os_family', 'sg_os_family'];
+      for (var i = 0; i < osCandidates.length; i++) {
+        var v = roGetRowVal(row, headers, [osCandidates[i]]);
+        if (v) {
+          var norm = roNormalizeOsLabel(v);
+          if (norm) return norm;
+        }
+      }
+    }
+    if (touchSession) return 'unspecified_os';
+    if ((pointerMoves !== null && pointerMoves > 0) || kbdSession || (sg && sg.status === 'valid' && sg.version === 'SG2' && !sg.touchSession)) {
+      return 'desktop_ime';
+    }
+    return 'unspecified_os';
+  }
+
+  function roPopulateSelect(selectEl, safeHeaders, labels, blankLabel) {
+    selectEl.innerHTML = '';
+    if (blankLabel !== null) {
+      var o0 = document.createElement('option');
+      o0.value = '';
+      o0.textContent = blankLabel;
+      selectEl.appendChild(o0);
+    }
+    for (var i = 0; i < safeHeaders.length; i++) {
+      var h = safeHeaders[i];
+      var opt = document.createElement('option');
+      opt.value = h;
+      var lbl = labels[h];
+      opt.textContent = lbl && lbl !== h ? (h + ' — ' + lbl.slice(0, 38)) : h;
+      selectEl.appendChild(opt);
+    }
+  }
+
+  function roAutoDetectMappings(ds) {
+    var safeHeaders = ds.headers.filter(function (h) { return !roIsProhibitedCol(h); });
+    var outcomeHeaders = safeHeaders.filter(function (h) {
+      return roCheckOutcomeColumn(h, ds.dataRows, ds.labels[h], false).ok;
+    });
+    var likertHeaders = safeHeaders.filter(function (h) {
+      return roCheckOutcomeColumn(h, ds.dataRows, ds.labels[h], true).ok;
+    });
+    roPopulateSelect(roSelOsCol, outcomeHeaders, ds.labels, '(자동 감지: 무해화 OS/플랫폼 열)');
+    roPopulateSelect(roSelTokenCol, safeHeaders, ds.labels, '(자동 감지: SG1/SG2)');
+    roPopulateSelect(roSelTimeCol, safeHeaders, ds.labels, '(자동 감지: 시작/종료 시각 열)');
+    roPopulateSelect(roSelOutcome, outcomeHeaders, ds.labels, '(선택 안 함)');
+    roPopulateSelect(roSelLikertMulti, likertHeaders, ds.labels, null);
+    roPopulateSelect(roSelReviewCol, safeHeaders, ds.labels, '(선택 안 함)');
+    roSelOsCol.value = '';
+    roSelTokenCol.value = '';
+    roSelTimeCol.value = '';
+    roSelOutcome.value = '';
+    roSelReviewCol.value = '';
+  }
+
+  function roDetectAutoTokenCol(headers, rows) {
+    var byName = roFindColCI(headers, ['sg_token', 'token', 'sg1_token', 'sg2_token', '검증토큰', '토큰']);
+    if (byName) return byName;
+    var bestCol = '';
+    var bestHits = 0;
+    for (var i = 0; i < headers.length; i++) {
+      var h = headers[i];
+      if (roIsProhibitedCol(h)) continue;
+      var hits = 0;
+      for (var r = 0; r < rows.length; r++) {
+        var tv = String(rows[r][h] || '').trim();
+        if (tv.indexOf('SG1.') === 0 || tv.indexOf('SG2.') === 0) hits++;
+      }
+      if (hits > bestHits) {
+        bestHits = hits;
+        bestCol = h;
+      }
+    }
+    return bestHits > 0 ? bestCol : '';
+  }
+
+  function roDetectAutoTimeCol(headers) {
+    return roFindColCI(headers, [
+      'finished_at', 'EndDate', 'End Date', 'submitdate', 'datestamp', '타임스탬프',
+      '제출시간', '응답일시', '참여일시', 'Timestamp', 'submitted_at', '완료일시',
+      'started_at', 'StartDate', 'Start Date', 'startdate', '시작시각'
+    ]);
+  }
+
+  function roCompareOutcomeSubsets(col, subsets, forceNumeric) {
+    var allRows = subsets[0].rows;
+    var rawValsAll = [];
+    for (var i = 0; i < allRows.length; i++) {
+      var rv = String(allRows[i].orig[col] == null ? '' : allRows[i].orig[col]).trim();
+      if (rv) rawValsAll.push(rv);
+    }
+    var isNumeric = forceNumeric || (rawValsAll.length > 0 && rawValsAll.every(function (v) { return parseLikertScore(v) !== null; }));
+    var baseN = allRows.length;
+    var baseMean = null;
+    var baseSd = null;
+    var baseNumN = 0;
+    var baseTop1 = '';
+    var baseTop1Pct = null;
+    var out = [];
+
+    for (var sIdx = 0; sIdx < subsets.length; sIdx++) {
+      var sub = subsets[sIdx];
+      var vals = [];
+      for (var r = 0; r < sub.rows.length; r++) {
+        var v = String(sub.rows[r].orig[col] == null ? '' : sub.rows[r].orig[col]).trim();
+        if (v) vals.push(v);
+      }
+      var n = vals.length;
+      var exclN = baseN - sub.rows.length;
+
+      if (isNumeric) {
+        var nums = [];
+        for (var k = 0; k < vals.length; k++) {
+          var pv = parseLikertScore(vals[k]);
+          if (pv !== null) nums.push(pv);
+        }
+        var st = calcNumericStats(nums);
+        var meanV = st ? st.mean : null;
+        var sdV = st ? st.sd : null;
+        var medV = null;
+        if (nums.length > 0) {
+          var sortedNums = nums.slice().sort(function (a, b) { return a - b; });
+          var mid = Math.floor(sortedNums.length / 2);
+          medV = sortedNums.length % 2 === 1 ? sortedNums[mid] : (sortedNums[mid - 1] + sortedNums[mid]) / 2;
+        }
+        if (sIdx === 0) {
+          baseMean = meanV;
+          baseSd = sdV;
+          baseNumN = nums.length;
+        }
+        var delta = (meanV !== null && baseMean !== null) ? roRoundHalfUp(meanV - baseMean, 4) : null;
+        var dVal = null;
+        if (sIdx === 0) {
+          dVal = 0.0;
+        } else if (meanV !== null && sdV !== null && baseMean !== null && baseSd !== null) {
+          if (nums.length < 2 || baseNumN < 2) {
+            dVal = 0.0;
+          } else {
+            var pooledVar = (((nums.length - 1) * sdV * sdV) + ((baseNumN - 1) * baseSd * baseSd)) / (nums.length + baseNumN - 2);
+            var pooledSd = Math.sqrt(pooledVar);
+            dVal = pooledSd === 0 ? 0.0 : (meanV - baseMean) / pooledSd;
+          }
+        }
+        var dValRounded = dVal !== null ? roRoundHalfUp(dVal, 4) : null;
+        var fmtSigned4 = function (x) {
+          if (x === null) return '';
+          var r = roRoundHalfUp(x, 4);
+          var clean = Math.abs(r) < 0.00005 ? 0 : r;
+          var s = clean.toFixed(4);
+          return s.charAt(0) === '-' ? s : '+' + s;
+        };
+        out.push({
+          subset: sub.label,
+          n: sub.rows.length,
+          excluded_n: exclN,
+          outcome_col: col,
+          outcome_type: 'likert',
+          top1_option: '',
+          top1_pct: '',
+          top2_option: '',
+          top2_pct: '',
+          top1_top2_margin_pp: '',
+          delta_top1_pp: '',
+          rank_flipped: '',
+          mean: meanV !== null ? roRoundHalfUp(meanV, 4).toFixed(4) : '',
+          sd: sdV !== null ? roRoundHalfUp(sdV, 4).toFixed(4) : '',
+          median: medV !== null ? roRoundHalfUp(medV, 4).toFixed(4) : '',
+          delta_mean: fmtSigned4(delta),
+          cohens_d: fmtSigned4(dValRounded),
+          option_shares_json: ''
+        });
+      } else {
+        var countsMap = {};
+        var orderList = [];
+        for (var c = 0; c < vals.length; c++) {
+          var opt = vals[c];
+          if (!Object.prototype.hasOwnProperty.call(countsMap, opt)) {
+            countsMap[opt] = { opt: opt, cnt: 0, idx: orderList.length };
+            orderList.push(countsMap[opt]);
+          }
+          countsMap[opt].cnt++;
+        }
+        orderList.sort(function (a, b) {
+          return b.cnt !== a.cnt ? b.cnt - a.cnt : a.idx - b.idx;
+        });
+        var top1Opt = orderList.length > 0 ? orderList[0].opt : '';
+        var top1Cnt = orderList.length > 0 ? orderList[0].cnt : 0;
+        var top2Opt = orderList.length > 1 ? orderList[1].opt : '';
+        var top2Cnt = orderList.length > 1 ? orderList[1].cnt : 0;
+        var top1Pct = n > 0 ? roRound2((100 * top1Cnt) / n) : 0;
+        var top2Pct = n > 0 ? roRound2((100 * top2Cnt) / n) : 0;
+        var margin = roRound2(top1Pct - top2Pct);
+        if (sIdx === 0) {
+          baseTop1 = top1Opt;
+          baseTop1Pct = top1Pct;
+        }
+        var deltaTop1 = baseTop1Pct !== null ? roRound2(top1Pct - baseTop1Pct) : null;
+        var fmtSigned2 = function (x) {
+          if (x === null) return '';
+          var clean = Math.abs(x) < 0.005 ? 0 : x;
+          var s = clean.toFixed(2);
+          return s.charAt(0) === '-' ? s : '+' + s;
+        };
+        var flipped = Boolean(baseTop1 && top1Opt && top1Opt !== baseTop1);
+        var shares = {};
+        for (var j = 0; j < orderList.length; j++) {
+          shares[orderList[j].opt] = n > 0 ? roRound2((100 * orderList[j].cnt) / n) : 0;
+        }
+        out.push({
+          subset: sub.label,
+          n: sub.rows.length,
+          excluded_n: exclN,
+          outcome_col: col,
+          outcome_type: 'categorical',
+          top1_option: top1Opt,
+          top1_pct: top1Pct.toFixed(2),
+          top2_option: top2Opt,
+          top2_pct: top2Pct.toFixed(2),
+          top1_top2_margin_pp: margin.toFixed(2),
+          delta_top1_pp: fmtSigned2(deltaTop1),
+          rank_flipped: flipped ? 'true' : 'false',
+          mean: '',
+          sd: '',
+          median: '',
+          delta_mean: '',
+          cohens_d: '',
+          option_shares_json: JSON.stringify(shares)
+        });
+      }
+    }
+    return out;
+  }
+
+  function roRejectReport(reason) {
+    roStatusEl.textContent = reason;
+    document.getElementById('ro-results').style.display = 'none';
+    roLastReport = null;
+    window.__SG_LAST_RECORD_ONLY__ = null;
+    roBtnDlStrata.disabled = true;
+    roBtnDlSens.disabled = true;
+    roBtnDlMd.disabled = true;
+  }
+
+  function runRecordOnlyReport() {
+    if (!roDataset) return;
+    var headers = roDataset.headers;
+    var rows = roDataset.dataRows;
+
+    var explicitOsCol = roSelOsCol.value;
+    if (explicitOsCol && roIsProhibitedCol(explicitOsCol)) {
+      roRejectReport('금지된 원문 열은 OS/플랫폼 열로 사용할 수 없습니다: ' + explicitOsCol);
+      return;
+    }
+    var explicitTokenCol = roSelTokenCol.value;
+    if (explicitTokenCol && roIsProhibitedCol(explicitTokenCol)) {
+      roRejectReport('금지된 원문 열은 토큰 열로 사용할 수 없습니다: ' + explicitTokenCol);
+      return;
+    }
+    var explicitTimeCol = roSelTimeCol.value;
+    if (explicitTimeCol && roIsProhibitedCol(explicitTimeCol)) {
+      roRejectReport('금지된 원문 열은 시각 열로 사용할 수 없습니다: ' + explicitTimeCol);
+      return;
+    }
+    var outcomeCol = roSelOutcome.value;
+    if (outcomeCol && roIsProhibitedCol(outcomeCol)) {
+      roRejectReport('금지된 원문 열은 기록만 모드 결과 문항으로 사용할 수 없습니다: ' + outcomeCol);
+      return;
+    }
+    var likertCols = Array.prototype.slice.call(roSelLikertMulti.selectedOptions)
+      .map(function (o) { return o.value; })
+      .filter(function (c) { return Boolean(c); });
+    for (var lpi = 0; lpi < likertCols.length; lpi++) {
+      if (roIsProhibitedCol(likertCols[lpi])) {
+        roRejectReport('금지된 원문 열은 리커트 민감도 비교에 사용할 수 없습니다: ' + likertCols[lpi]);
+        return;
+      }
+    }
+    var reviewCol = roSelReviewCol.value;
+    if (reviewCol && roIsProhibitedCol(reviewCol)) {
+      roRejectReport('금지된 원문 열은 검토 열로 사용할 수 없습니다: ' + reviewCol);
+      return;
+    }
+
+    var baselineNRaw = roInpBaselineN.value.trim();
+    var baselineUntilRaw = roInpBaselineUntil.value.trim();
+    if (baselineNRaw !== '' && baselineUntilRaw !== '') {
+      roStatusEl.textContent = '기준선 건수(N)와 기준선 마감 시각 중 하나만 입력하세요.';
+      return;
+    }
+
+    var baselineN = null;
+    if (baselineNRaw !== '') {
+      var parsedN = parseInt(baselineNRaw, 10);
+      if (!isFinite(parsedN) || parsedN < 1) {
+        roStatusEl.textContent = '기준선 건수는 1 이상의 정수여야 합니다.';
+        return;
+      }
+      baselineN = parsedN;
+    }
+
+    var baselineUntilMs = null;
+    if (baselineUntilRaw !== '') {
+      baselineUntilMs = roParseKstEpochMs(baselineUntilRaw);
+      if (baselineUntilMs === null) {
+        roStatusEl.textContent = '기준선 마감 시각 형식을 인식하지 못했습니다 (예: 2026-12-10 12:00:00).';
+        return;
+      }
+    }
+
+    var tokenCol = explicitTokenCol || roDetectAutoTokenCol(headers, rows);
+    var timeCol = explicitTimeCol || roDetectAutoTimeCol(headers);
+    var finishedCol = roFindColCI(headers, ['Finished', 'finished']);
+
+    var completeEntries = [];
+    var incompleteN = 0;
+
+    for (var i = 0; i < rows.length; i++) {
+      var r = rows[i];
+      var isComplete = true;
+      if (finishedCol) {
+        var fVal = String(r[finishedCol] || '').trim().toLowerCase();
+        if (fVal === '0' || fVal === 'false' || fVal === 'no') isComplete = false;
+      }
+      if (isComplete && outcomeCol && !String(r[outcomeCol] || '').trim()) {
+        isComplete = false;
+      }
+      if (!isComplete) {
+        incompleteN++;
+        continue;
+      }
+
+      var tokRaw = tokenCol ? String(r[tokenCol] || '').trim() : '';
+      var sg = tokRaw ? decodeSg1(tokRaw) : { status: 'none' };
+      var tokValid = sg.status === 'valid';
+
+      var touchSession = roAnyPosOrTruthy(r, headers, ['touch_session', 'sg_touch_session']) ||
+        (tokValid && Boolean(sg.touchSession));
+      var kbdSession = roAnyPosOrTruthy(r, headers, ['kbd_session', 'sg_kbd_session']);
+      var usedSwitch = roAnyPosOrTruthy(r, headers, ['used_switch', 'sg_used_switch']) ||
+        (tokValid && Boolean(sg.usedAccessibilitySwitch));
+      var trustedKbdClicks = roFirstNum(r, headers, ['trusted_kbd_clicks', 'sg_trusted_kbd_clicks', 'trustedKbdClicks']) || 0;
+      var pointerMoves = roFirstNum(r, headers, ['sg_pointer_moves', 'pointer_moves']);
+      if (pointerMoves === null && tokValid) pointerMoves = sg.pointerMoves;
+
+      var osStratum = roResolveOsStratum(r, headers, explicitOsCol, sg, touchSession, pointerMoves, kbdSession);
+      var primaryMetric = osStratum === 'ios_webkit' ? 'keydown_per_syl_bp' : 'ime_comp_bp';
+
+      var hangulCnt = roFirstNum(r, headers, ['hangul_cnt', 'sg_hangul_cnt', 't1_hangul_cnt', 'hangul_syllables']);
+      if (hangulCnt === null && tokValid && sg.version === 'SG2') {
+        hangulCnt = sg.hangulCnt;
+      }
+      var compUpdate = roFirstNum(r, headers, ['comp_update', 'sg_comp_update', 't1_comp_update', 'comp_updates', 'sg_comp_updates', 'composition_updates']);
+      var keydownTotal = roFirstNum(r, headers, ['keydown_total', 'sg_keydown_total', 't1_keydown_total', 'keydown_cnt', 'keydown_count']);
+
+      var imeCompBp = roFirstNum(r, headers, ['ime_comp_bp', 'sg_ime_comp_bp', 't1_ime_comp_bp']);
+      if (imeCompBp === null && tokValid && sg.version === 'SG2' && (hangulCnt || 0) > 0) {
+        imeCompBp = sg.imeCompBp;
+      } else if (imeCompBp === null && compUpdate !== null && hangulCnt !== null && hangulCnt > 0) {
+        imeCompBp = Math.min(999, roRoundHalfUp((compUpdate / hangulCnt) * 100, 0));
+      }
+
+      var kdPerSylBp = roFirstNum(r, headers, ['keydown_per_syl_bp', 'sg_keydown_per_syl_bp', 't1_keydown_per_syl_bp', 'kd_bp']);
+      if (kdPerSylBp === null && keydownTotal !== null && hangulCnt !== null && hangulCnt > 0) {
+        kdPerSylBp = Math.min(999, roRoundHalfUp((keydownTotal / hangulCnt) * 100, 0));
+      }
+
+      var metricVal = primaryMetric === 'keydown_per_syl_bp' ? kdPerSylBp : imeCompBp;
+
+      var isPasteOrBulk = roAnyPosOrTruthy(r, headers, [
+        'paste_count', 'sg_paste_count', 't1_paste_events', 'paste_detected', 'sg_paste_detected',
+        'bulk_no_kd', 'sg_bulk_no_kd', 't1_bulk_no_kd', 'bulk_no_kd_fields'
+      ]) || (tokValid && Boolean(sg.pasteDetected));
+
+      var isVoice0x800 = roAnyPosOrTruthy(r, headers, ['voice_dictation', 'sg_voice_dictation', 't1_voice_dictation_sg2']) ||
+        (tokValid && Boolean(sg.voiceDictation));
+
+      var isChunkCand = roAnyPosOrTruthy(r, headers, [
+        'chunk_dictation_candidate', 'chunk_dictation_candidates', 'sg_chunk_dictation_candidate',
+        't2_chunk_candidate', 't1_chunk_dictation_candidates', 'dictation_chunks'
+      ]);
+
+      var isA11yOrKbd = usedSwitch || kbdSession || (trustedKbdClicks > 0);
+      var hasEnvChannel = roAnyPosOrTruthy(r, headers, [
+        'webdriver', 'sg_webdriver', 'ua_headless', 'sg_ua_headless', 'device_mismatch', 'sg_device_mismatch'
+      ]) || (tokValid && Boolean(sg.webdriver || sg.uaHeadless || sg.deviceMismatch));
+
+      var isOrthogonal = isPasteOrBulk || isVoice0x800 || isChunkCand || isA11yOrKbd;
+      var hasTypingActivity = ((compUpdate || 0) > 0) ||
+        ((keydownTotal || 0) > 0) ||
+        (metricVal !== null && ((hangulCnt || 0) > 0 || metricVal > 0));
+      var isActiveTyping = !isOrthogonal && hasTypingActivity && metricVal !== null;
+
+      var rowTimeMs = timeCol ? roParseKstEpochMs(r[timeCol]) : null;
+      completeEntries.push({
+        orig: r,
+        osStratum: osStratum,
+        primaryMetric: primaryMetric,
+        metricVal: metricVal,
+        isOrthogonal: isOrthogonal,
+        isActiveTyping: isActiveTyping,
+        isPasteOrBulk: isPasteOrBulk,
+        isVoice0x800: isVoice0x800,
+        isChunkCand: isChunkCand,
+        isA11yOrKbd: isA11yOrKbd,
+        hasEnvChannel: hasEnvChannel,
+        rowTimeMs: rowTimeMs
+      });
+    }
+
+    var checkRows = completeEntries.length ? completeEntries.map(function (e) { return e.orig; }) : rows;
+    if (outcomeCol) {
+      var outGuard = roCheckOutcomeColumn(outcomeCol, checkRows, roDataset.labels[outcomeCol], false);
+      if (!outGuard.ok) {
+        roRejectReport(outGuard.reason);
+        return;
+      }
+    }
+    for (var lgi = 0; lgi < likertCols.length; lgi++) {
+      var lcGuard = likertCols[lgi];
+      var likGuard = roCheckOutcomeColumn(lcGuard, checkRows, roDataset.labels[lcGuard], true);
+      if (!likGuard.ok) {
+        roRejectReport(likGuard.reason);
+        return;
+      }
+    }
+
+    // Baseline vs follow-up split
+    if (baselineUntilMs !== null) {
+      if (!timeCol) {
+        roStatusEl.textContent = '기준선 마감 시각 비교를 위해 CSV에 시각 열이 필요합니다.';
+        return;
+      }
+      var anyTime = completeEntries.some(function (e) { return e.rowTimeMs !== null; });
+      if (completeEntries.length > 0 && !anyTime) {
+        roStatusEl.textContent = '선택한 시각 열에서 파싱 가능한 타임스탬프를 찾지 못했습니다.';
+        return;
+      }
+    }
+    var baselineUntilUnparsedN = 0;
+    for (var cIdx = 0; cIdx < completeEntries.length; cIdx++) {
+      var ent = completeEntries[cIdx];
+      var inBaseline = true;
+      if (baselineN !== null) {
+        inBaseline = cIdx < baselineN;
+      } else if (baselineUntilMs !== null) {
+        if (ent.rowTimeMs === null) baselineUntilUnparsedN++;
+        inBaseline = !(ent.rowTimeMs !== null && ent.rowTimeMs > baselineUntilMs);
+      }
+      ent.isBaseline = inBaseline;
+    }
+
+    // Ordered list of strata
+    var extraStrata = {};
+    for (var s = 0; s < completeEntries.length; s++) {
+      var stName = completeEntries[s].osStratum;
+      if (RO_CORE_STRATA.indexOf(stName) === -1) extraStrata[stName] = true;
+    }
+    var strataOrder = RO_CORE_STRATA.slice();
+    if (extraStrata.other_touch) strataOrder.push('other_touch');
+    if (extraStrata.unspecified_os) strataOrder.push('unspecified_os');
+
+    var strataRows = [];
+    var stratumQ05Map = {};
+    var baselineTotal = 0;
+    var followupTotal = 0;
+    var wilksMetCount = 0;
+    var orthogonalTotal = 0;
+
+    for (var so = 0; so < strataOrder.length; so++) {
+      var stKey = strataOrder[so];
+      var pMetric = stKey === 'ios_webkit' ? 'keydown_per_syl_bp' : 'ime_comp_bp';
+      var baseAll = 0;
+      var baseVals = [];
+      var folAll = 0;
+      var folVals = [];
+      var pasteBulkN = 0;
+      var voiceN = 0;
+      var chunkN = 0;
+      var a11yKbdN = 0;
+      var baseOrthN = 0;
+      var folOrthN = 0;
+
+      for (var idx = 0; idx < completeEntries.length; idx++) {
+        var e = completeEntries[idx];
+        if (e.osStratum !== stKey) continue;
+        if (e.isPasteOrBulk) pasteBulkN++;
+        if (e.isVoice0x800) voiceN++;
+        if (e.isChunkCand) chunkN++;
+        if (e.isA11yOrKbd) a11yKbdN++;
+        if (e.isBaseline) {
+          baseAll++;
+          baselineTotal++;
+          if (e.isOrthogonal) baseOrthN++;
+          if (e.isActiveTyping) baseVals.push(e.metricVal);
+        } else {
+          folAll++;
+          followupTotal++;
+          if (e.isOrthogonal) folOrthN++;
+          if (e.isActiveTyping) folVals.push(e.metricVal);
+        }
+      }
+      orthogonalTotal += (pasteBulkN + voiceN + chunkN + a11yKbdN);
+
+      baseVals.sort(function (a, b) { return a - b; });
+      folVals.sort(function (a, b) { return a - b; });
+      var nAct = baseVals.length;
+      var fAct = folVals.length;
+
+      // Conformal 1/(n+1)<=0.05 threshold at n=19 (marginal) and Wilks 1941 at n=59
+      var calTier = 'WARMUP_DESCRIPTIVE';
+      var calLabel = '기준선 부족';
+      var wilksMet = false;
+      if (nAct >= 59) {
+        calTier = 'WILKS95_CALIBRATED';
+        calLabel = 'Wilks 기준 충족 (n>=59)';
+        wilksMet = true;
+        wilksMetCount++;
+      } else if (nAct >= 19) { // 주변부 컨포멀 1/(n+1)<=0.05 구간 (n=19..58)
+        calTier = 'EXPLORATORY_MONDRIAN';
+        calLabel = '기준선 부족 (탐색적 참고 구간)';
+      }
+
+      var cpU95 = nAct > 0 ? roRoundHalfUp((1 - Math.pow(0.05, 1 / nAct)) * 100, 3) : null;
+      var margPMin = nAct > 0 ? roRoundHalfUp(1 / (nAct + 1), 5) : null;
+
+      var bMin = nAct > 0 ? roRound2(baseVals[0]) : null;
+      var bQ05 = nAct >= 19 ? roQuantileType7(baseVals, 0.05) : null; // 주변부 컨포멀 n>=19 이상에서만 Q05 산출
+      var bQ25 = nAct > 0 ? roQuantileType7(baseVals, 0.25) : null;
+      var bQ50 = nAct > 0 ? roQuantileType7(baseVals, 0.50) : null;
+      var bQ75 = nAct > 0 ? roQuantileType7(baseVals, 0.75) : null;
+      var bMax = nAct > 0 ? roRound2(baseVals[nAct - 1]) : null;
+      stratumQ05Map[stKey] = bQ05;
+
+      var fMin = fAct > 0 ? roRound2(folVals[0]) : null;
+      var fQ25 = fAct > 0 ? roQuantileType7(folVals, 0.25) : null;
+      var fQ50 = fAct > 0 ? roQuantileType7(folVals, 0.50) : null;
+      var fQ75 = fAct > 0 ? roQuantileType7(folVals, 0.75) : null;
+      var fMax = fAct > 0 ? roRound2(folVals[fAct - 1]) : null;
+
+      var fBelowQ05N = null;
+      var fBelowQ05Pct = null;
+      if (bQ05 !== null && fAct > 0) {
+        var belowCnt = 0;
+        for (var fv = 0; fv < folVals.length; fv++) {
+          if (folVals[fv] < bQ05) belowCnt++;
+        }
+        fBelowQ05N = belowCnt;
+        fBelowQ05Pct = roRound2((100 * belowCnt) / fAct);
+      }
+      var medShiftBp = (fQ50 !== null && bQ50 !== null) ? roRound2(fQ50 - bQ50) : null;
+
+      strataRows.push({
+        os_stratum: stKey,
+        primary_metric: pMetric,
+        baseline_n_all: baseAll,
+        baseline_n_active_typing: nAct,
+        calibration_tier: calTier,
+        baseline_status: calLabel,
+        wilks_n59_met: wilksMet,
+        marginal_p_min: margPMin,
+        clopper_pearson_u95_pct: cpU95,
+        baseline_min: bMin,
+        baseline_q05: bQ05,
+        baseline_q25: bQ25,
+        baseline_q50: bQ50,
+        baseline_q75: bQ75,
+        baseline_max: bMax,
+        followup_n_all: folAll,
+        followup_n_active_typing: fAct,
+        followup_min: fMin,
+        followup_q25: fQ25,
+        followup_q50: fQ50,
+        followup_q75: fQ75,
+        followup_max: fMax,
+        followup_below_baseline_q05_n: fBelowQ05N,
+        followup_below_baseline_q05_pct: fBelowQ05Pct,
+        followup_median_shift_bp: medShiftBp,
+        paste_or_bulk_n: pasteBulkN,
+        voice_0x800_n: voiceN,
+        chunk_dictation_cand_n: chunkN,
+        a11y_switch_or_kbd_n: a11yKbdN,
+        baseline_orthogonal_n: baseOrthN,
+        followup_orthogonal_n: folOrthN
+      });
+    }
+
+    // Table B non-destructive A/B sensitivity subsets (exact parity with CLI obs_overlap)
+    var exclMultiRows = [];
+    var exclAllObsRows = [];
+    for (var ce = 0; ce < completeEntries.length; ce++) {
+      var info = completeEntries[ce];
+      var q05Val = stratumQ05Map[info.osStratum];
+      var belowQ05 = info.isActiveTyping && q05Val !== null && q05Val !== undefined && info.metricVal < q05Val;
+      var obsOverlap = (info.isPasteOrBulk ? 1 : 0) + (info.hasEnvChannel ? 1 : 0) + (belowQ05 ? 1 : 0);
+      if (obsOverlap < 2) exclMultiRows.push(info);
+      if (obsOverlap === 0) exclAllObsRows.push(info);
+    }
+    var subsets = [
+      { key: 'all', label: '전체 원본 (All)', rows: completeEntries },
+      { key: 'excl_multi', label: '복수 관찰 채널 중첩 제외 비교 (Excl. Multi-Channel)', rows: exclMultiRows },
+      { key: 'excl_all_obs', label: '전체 관찰 구간 제외 비교 (Excl. All Observed)', rows: exclAllObsRows }
+    ];
+    if (reviewCol) {
+      var exclReviewRows = completeEntries.filter(function (e) {
+        var rv = String(e.orig[reviewCol] == null ? '' : e.orig[reviewCol]).trim().toLowerCase();
+        return Object.prototype.hasOwnProperty.call(RO_REVIEW_CLEAN_VALUES, rv);
+      });
+      subsets.push({ key: 'excl_review', label: '검토 열 제외 비교 (Excl. Review Col)', rows: exclReviewRows });
+    }
+
+    var sensitivityRows = [];
+    if (outcomeCol) {
+      sensitivityRows = sensitivityRows.concat(roCompareOutcomeSubsets(outcomeCol, subsets, false));
+    }
+    for (var li = 0; li < likertCols.length; li++) {
+      var lc = likertCols[li];
+      if (lc === outcomeCol) continue;
+      sensitivityRows = sensitivityRows.concat(roCompareOutcomeSubsets(lc, subsets, true));
+    }
+
+    roLastReport = {
+      filename: roDataset.filename,
+      encoding: roDataset.encoding,
+      isQualtrics: roDataset.isQualtrics,
+      isSurveyMonkey: roDataset.isSurveyMonkey,
+      baselineN: baselineN,
+      baselineUntil: baselineUntilRaw || null,
+      outcomeCol: outcomeCol || null,
+      likertCols: likertCols,
+      reviewCol: reviewCol || null,
+      summary: {
+        total_rows: rows.length,
+        complete_rows: completeEntries.length,
+        incomplete_rows: incompleteN,
+        baseline_rows: baselineTotal,
+        followup_rows: followupTotal,
+        baseline_until_unparsed_n: baselineUntilUnparsedN,
+        wilks_met_strata: wilksMetCount,
+        orthogonal_total: orthogonalTotal
+      },
+      strata: strataRows,
+      sensitivity: sensitivityRows
+    };
+    window.__SG_LAST_RECORD_ONLY__ = roLastReport;
+
+    renderRecordOnlyResults(roLastReport);
+    roBtnDlStrata.disabled = false;
+    roBtnDlSens.disabled = false;
+    roBtnDlMd.disabled = false;
+    roStatusEl.textContent = '집계 완료 (완료 ' + completeEntries.length + '건 / 전체 ' + rows.length + '건)';
+  }
+
+  function roFmtNum(v, digits) {
+    if (v === null || v === undefined || v === '') return '-';
+    return digits != null ? Number(v).toFixed(digits) : String(v);
+  }
+
+  function roTierBadgeHtml(row) {
+    if (row.calibration_tier === 'WILKS95_CALIBRATED') {
+      return '<span class="badge ok">' + escHtml(row.baseline_status) + '</span>';
+    }
+    if (row.calibration_tier === 'EXPLORATORY_MONDRIAN') {
+      return '<span class="badge warn">' + escHtml(row.baseline_status) + '</span>';
+    }
+    return '<span class="badge danger">' + escHtml(row.baseline_status) + '</span>';
+  }
+
+  function renderRecordOnlyResults(rep) {
+    document.getElementById('ro-results').style.display = 'block';
+    var sm = rep.summary;
+    var baseSub = rep.baselineN ? ('N=' + rep.baselineN) : (rep.baselineUntil ? ('~' + rep.baselineUntil) : '전체 기준선');
+    if (rep.baselineUntil && sm.baseline_until_unparsed_n > 0) {
+      baseSub += ' · 파싱 실패 ' + sm.baseline_until_unparsed_n + '건 기준선 포함';
+    }
+    var cards = [
+      { k: '전체 완료 건수', v: sm.complete_rows + '건', s: '전체 ' + sm.total_rows + '건 · 미완료 ' + sm.incomplete_rows + '건' },
+      { k: '기준선 / 후속 건수', v: sm.baseline_rows + ' / ' + sm.followup_rows + '건', s: baseSub },
+      { k: 'Wilks n>=59 충족 층', v: sm.wilks_met_strata + '개 층', s: '총 ' + rep.strata.length + '개 OS 층 중 충족' },
+      { k: '직교 채널 합계', v: sm.orthogonal_total + '건', s: '붙여넣기·음성 0x800·청크·접근성/키보드' }
+    ];
+    document.getElementById('ro-summary-cards').innerHTML = cards.map(function (c) {
+      return '<div class="stat-card"><div class="k">' + escHtml(c.k) + '</div><div class="v">' +
+        escHtml(c.v) + '</div><div class="s">' + escHtml(c.s) + '</div></div>';
+    }).join('');
+
+    var strataHtml = '<table><thead><tr>' +
+      '<th>os_stratum</th><th>primary_metric</th><th class="num">baseline_n_all / n_active_typing</th>' +
+      '<th>calibration_tier</th><th class="num">clopper_pearson_u95_pct</th>' +
+      '<th class="num">baseline min / Q05 / Q25 / Q50 / Q75 / max</th>' +
+      '<th class="num">followup n / Q50 / &lt;Q05</th><th>orthogonal counts (paste / voice / chunk / a11y)</th>' +
+      '</tr></thead><tbody>' +
+      rep.strata.map(function (r) {
+        var quantStr = [
+          roFmtNum(r.baseline_min),
+          roFmtNum(r.baseline_q05),
+          roFmtNum(r.baseline_q25),
+          roFmtNum(r.baseline_q50),
+          roFmtNum(r.baseline_q75),
+          roFmtNum(r.baseline_max)
+        ].join(' / ');
+        var folStr = r.followup_n_all + ' (act ' + r.followup_n_active_typing + ') / ' +
+          roFmtNum(r.followup_q50) + ' / ' +
+          (r.followup_below_baseline_q05_n !== null ? (r.followup_below_baseline_q05_n + ' (' + roFmtNum(r.followup_below_baseline_q05_pct, 2) + '%)') : '-');
+        var orthStr = r.paste_or_bulk_n + ' / ' + r.voice_0x800_n + ' / ' + r.chunk_dictation_cand_n + ' / ' + r.a11y_switch_or_kbd_n;
+        return '<tr>' +
+          '<td><code>' + escHtml(r.os_stratum) + '</code></td>' +
+          '<td><code>' + escHtml(r.primary_metric) + '</code></td>' +
+          '<td class="num">' + r.baseline_n_all + ' / <strong>' + r.baseline_n_active_typing + '</strong></td>' +
+          '<td><code>' + escHtml(r.calibration_tier) + '</code> ' + roTierBadgeHtml(r) + '</td>' +
+          '<td class="num">' + (r.clopper_pearson_u95_pct !== null ? r.clopper_pearson_u95_pct.toFixed(3) + '%' : '-') + '</td>' +
+          '<td class="num">' + escHtml(quantStr) + '</td>' +
+          '<td class="num">' + escHtml(folStr) + '</td>' +
+          '<td class="mono">' + escHtml(orthStr) + '</td>' +
+          '</tr>';
+      }).join('') +
+      '</tbody></table>';
+    document.getElementById('ro-strata-table-wrap').innerHTML = strataHtml;
+
+    if (!rep.sensitivity.length) {
+      document.getElementById('ro-sensitivity-table-wrap').innerHTML =
+        '<p class="muted">표 B 결과 문항(<code>#ro-sel-outcome</code>) 또는 리커트 열(<code>#ro-sel-likert-multi</code>)을 선택하면 비파괴 A/B 민감도 비교표가 표시됩니다.</p>';
+      return;
+    }
+
+    var sensHtml = '<table><thead><tr>' +
+      '<th>문항 열</th><th>유형</th><th>비교 부분집합</th><th class="num">n (제외수)</th>' +
+      '<th class="num">1위 보기 / %</th><th class="num">2위 보기 / %</th><th class="num">격차(%p) / 순위역전</th>' +
+      '<th class="num">Mean ± SD (Median)</th><th class="num">ΔMean / d</th>' +
+      '</tr></thead><tbody>' +
+      rep.sensitivity.map(function (s) {
+        var top1Cell = s.outcome_type === 'categorical' ? (escHtml(s.top1_option) + ' (' + escHtml(s.top1_pct) + '%)') : '-';
+        var top2Cell = s.outcome_type === 'categorical' ? (escHtml(s.top2_option || '-') + (s.top2_pct ? ' (' + escHtml(s.top2_pct) + '%)' : '')) : '-';
+        var marginCell = s.outcome_type === 'categorical'
+          ? (escHtml(s.top1_top2_margin_pp) + '%p · ' + (s.rank_flipped === 'true' ? '<span class="badge warn">순위 변동</span>' : '<span class="badge ok">유지</span>'))
+          : '-';
+        var meanCell = s.outcome_type === 'likert' ? (escHtml(s.mean) + ' ± ' + escHtml(s.sd) + ' (' + escHtml(s.median) + ')') : '-';
+        var deltaCell = s.outcome_type === 'likert' ? (escHtml(s.delta_mean) + ' / ' + escHtml(s.cohens_d)) : '-';
+        return '<tr>' +
+          '<td><code>' + escHtml(s.outcome_col) + '</code></td>' +
+          '<td>' + escHtml(s.outcome_type) + '</td>' +
+          '<td>' + escHtml(s.subset) + '</td>' +
+          '<td class="num">' + s.n + ' (-' + s.excluded_n + ')</td>' +
+          '<td class="num">' + top1Cell + '</td>' +
+          '<td class="num">' + top2Cell + '</td>' +
+          '<td class="num">' + marginCell + '</td>' +
+          '<td class="num">' + meanCell + '</td>' +
+          '<td class="num">' + deltaCell + '</td>' +
+          '</tr>';
+      }).join('') +
+      '</tbody></table>';
+    document.getElementById('ro-sensitivity-table-wrap').innerHTML = sensHtml;
+  }
+
+  function roLoadCsvText(csvText, filename, encodingLabel) {
+    var rawRows = parseCsvRfc4180(csvText);
+    var parsed = parseTable(rawRows);
+    if (parsed.headers.length === 0 || parsed.dataRows.length === 0) {
+      roCsvMetaEl.innerHTML = '<span class="badge danger">유효한 CSV 데이터 행을 찾지 못했습니다.</span>';
+      roBtnRun.disabled = true;
+      return false;
+    }
+    roDataset = {
+      filename: filename,
+      encoding: encodingLabel,
+      headers: parsed.headers,
+      labels: parsed.labels,
+      dataRows: parsed.dataRows,
+      isQualtrics: parsed.isQualtrics,
+      isSurveyMonkey: parsed.isSurveyMonkey
+    };
+    var qBadge = parsed.isQualtrics ? ' · <span class="badge info">Qualtrics 3행 헤더 자동 감지됨</span>'
+      : (parsed.isSurveyMonkey ? ' · <span class="badge info">SurveyMonkey 2행 헤더 자동 감지됨</span>' : '');
+    var synthBadge = filename.indexOf('합성 예제 (실측 아님)') !== -1 ? ' · <span class="badge warn">합성 예제 (실측 아님)</span>' : '';
+    roCsvMetaEl.innerHTML = '<strong>' + escHtml(filename) + '</strong> · ' +
+      parsed.dataRows.length + '행 × ' + parsed.headers.length + '열 · 인코딩: <span class="badge ok">' +
+      escHtml(encodingLabel) + '</span>' + qBadge + synthBadge;
+    roAutoDetectMappings(roDataset);
+    document.getElementById('ro-results').style.display = 'none';
+    roLastReport = null;
+    window.__SG_LAST_RECORD_ONLY__ = null;
+    roBtnRun.disabled = false;
+    roBtnDlStrata.disabled = true;
+    roBtnDlSens.disabled = true;
+    roBtnDlMd.disabled = true;
+    roStatusEl.textContent = '옵션을 확인한 뒤 OS 기준선 집계를 실행하세요.';
+    return true;
+  }
+
+  function roHandleCsvFile(file) {
+    if (!file) return;
+    var reader = new FileReader();
+    reader.onload = function (ev) {
+      var decoded = decodeBytes(ev.target.result);
+      roLoadCsvText(decoded.text, file.name, decoded.encoding);
+    };
+    reader.readAsArrayBuffer(file);
+  }
+
+  function buildRecordOnlySampleCsv() {
+    var hdr = [
+      'respondent_id', 'finished_at', 'os_stratum', 'sg_token', 'hangul_cnt',
+      'comp_update', 'keydown_total', 'ime_comp_bp', 'keydown_per_syl_bp',
+      'paste_count', 'voice_dictation', 'chunk_dictation_candidate', 'used_switch', 'kbd_session',
+      'Q1_choice', 'Q2_likert', 'Q3_likert'
+    ];
+    var lines = [hdr.join(',')];
+    var rowIdx = 0;
+    function pad2(n) { return String(n).padStart(2, '0'); }
+    function makeTime(idx) {
+      var mins = idx;
+      var hh = 9 + Math.floor(mins / 60);
+      var mm = mins % 60;
+      return '2026-12-10 ' + pad2(hh) + ':' + pad2(mm) + ':00';
+    }
+    function makeSg2(elDs, minCs, cvBp, ptrB, hCnt, imeBp, hovMed, cDs, fl) {
+      var payload = 'SG2.' + elDs + '.' + minCs + '.' + cvBp + '.' + ptrB + '.' +
+        hCnt + '.' + imeBp + '.' + hovMed + '.' + cDs + '.' + (fl & 0xfff).toString(16).padStart(3, '0');
+      return payload + '.' + crc16CcittFalse(payload);
+    }
+    function pushRow(osStr, hCnt, compUpd, kdTot, imeBp, kdBp, pasteCnt, voice, chunk, sw, kbd, fl, q1, q2, q3, forceTime) {
+      rowIdx++;
+      var ts = forceTime || makeTime(rowIdx - 1);
+      var tok = makeSg2(210 + (rowIdx % 50), 190 + (rowIdx % 40), 24, (osStr === 'desktop_ime' && !kbd) ? 55 : 0, hCnt, imeBp, (osStr === 'desktop_ime' && !kbd) ? 180 : 0, 75, fl);
+      lines.push([
+        'demo_' + String(rowIdx).padStart(3, '0'), ts, osStr, tok, hCnt,
+        compUpd, kdTot, imeBp, kdBp, pasteCnt, voice, chunk, sw, kbd, q1, q2, q3
+      ].map(csvCell).join(','));
+    }
+    // Baseline 90 rows: ios_webkit n=10 (<19 주변부 컨포멀 미만), android_ime n=20 (주변부 19..58), desktop_ime n=60 (Wilks n>=59)
+    for (var i = 0; i < 10; i++) {
+      var kd = 260 + i * 35;
+      pushRow('ios_webkit', 15, 0, Math.round(kd * 15 / 100), 0, kd, 0, 0, 0, 0, 0, 0x080, i % 3 === 0 ? 'B · 전자책 확충' : 'A · 야간 개방 확대', 4, 4);
+    }
+    for (var a = 0; a < 20; a++) {
+      var aBp = 140 + a * 14;
+      pushRow('android_ime', 16, Math.round(aBp * 16 / 100), Math.round((aBp + 20) * 16 / 100), aBp, aBp + 20, 0, 0, 0, 0, 0, 0x080, a % 2 === 0 ? 'A · 야간 개방 확대' : 'B · 전자책 확충', (a % 3) + 3, 4);
+    }
+    for (var d = 0; d < 60; d++) {
+      var dBp = 260 + (d % 15) * 15;
+      pushRow('desktop_ime', 18, Math.round(dBp * 18 / 100), Math.round(dBp * 18 / 100), dBp, dBp, 0, 0, 0, 0, 0, 0x000, d % 5 === 0 ? 'C · 열람실 좌석 개선' : 'A · 야간 개방 확대', (d % 2) + 4, (d % 2) + 4);
+    }
+    // Follow-up rows (after first 90): active typing + <Q05 + orthogonal voice/chunk/a11y/paste
+    pushRow('ios_webkit', 15, 0, 42, 0, 280, 0, 0, 0, 0, 0, 0x080, 'A · 야간 개방 확대', 4, 4, '2026-12-10 11:05:00');
+    pushRow('ios_webkit', 14, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0x880, 'B · 전자책 확충', 5, 4, '2026-12-10 11:06:00');
+    pushRow('android_ime', 16, 19, 20, 120, 125, 0, 0, 0, 0, 0, 0x080, 'B · 전자책 확충', 3, 3, '2026-12-10 11:07:00');
+    pushRow('android_ime', 16, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0x080, 'A · 야간 개방 확대', 4, 5, '2026-12-10 11:08:00');
+    pushRow('android_ime', 16, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0x090, 'C · 열람실 좌석 개선', 1, 1, '2026-12-10 11:09:00');
+    pushRow('desktop_ime', 18, 56, 56, 310, 310, 0, 0, 0, 0, 0, 0x000, 'A · 야간 개방 확대', 5, 4, '2026-12-10 11:10:00');
+    pushRow('desktop_ime', 18, 20, 20, 110, 110, 0, 0, 0, 0, 0, 0x000, 'B · 전자책 확충', 2, 2, '2026-12-10 11:11:00');
+    pushRow('desktop_ime', 18, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0x020, 'A · 야간 개방 확대', 4, 4, '2026-12-10 11:12:00');
+    pushRow('desktop_ime', 18, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0x110, 'C · 열람실 좌석 개선', 1, 1, '2026-12-10 11:13:00');
+    return lines.join('\r\n');
+  }
+
+  document.getElementById('ro-load-sample-csv').addEventListener('click', function () {
+    if (roLoadCsvText(buildRecordOnlySampleCsv(), 'record_only_synthetic_demo.csv (합성 예제 (실측 아님))', 'UTF-8 (합성 예제 (실측 아님))')) {
+      roInpBaselineN.value = '90';
+      roInpBaselineUntil.value = '';
+      roSelOutcome.value = 'Q1_choice';
+      Array.prototype.forEach.call(roSelLikertMulti.options, function (opt) {
+        opt.selected = (opt.value === 'Q2_likert' || opt.value === 'Q3_likert');
+      });
+      runRecordOnlyReport();
+    }
+  });
+
+  roCsvFileEl.addEventListener('change', function () {
+    if (roCsvFileEl.files && roCsvFileEl.files[0]) roHandleCsvFile(roCsvFileEl.files[0]);
+  });
+  roDropZoneEl.addEventListener('dragover', function (e) {
+    e.preventDefault();
+    roDropZoneEl.classList.add('dragover');
+  });
+  roDropZoneEl.addEventListener('dragleave', function () {
+    roDropZoneEl.classList.remove('dragover');
+  });
+  roDropZoneEl.addEventListener('drop', function (e) {
+    e.preventDefault();
+    roDropZoneEl.classList.remove('dragover');
+    if (e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0]) {
+      roHandleCsvFile(e.dataTransfer.files[0]);
+    }
+  });
+
+  roBtnRun.addEventListener('click', runRecordOnlyReport);
+
+  roBtnDlStrata.addEventListener('click', function () {
+    if (!roLastReport) return;
+    var cols = [
+      'os_stratum', 'primary_metric', 'baseline_n_all', 'baseline_n_active_typing',
+      'calibration_tier', 'baseline_status', 'wilks_n59_met', 'marginal_p_min', 'clopper_pearson_u95_pct',
+      'baseline_min', 'baseline_q05', 'baseline_q25', 'baseline_q50', 'baseline_q75', 'baseline_max',
+      'followup_n_all', 'followup_n_active_typing', 'followup_min', 'followup_q25', 'followup_q50', 'followup_q75', 'followup_max',
+      'followup_below_baseline_q05_n', 'followup_below_baseline_q05_pct', 'followup_median_shift_bp',
+      'paste_or_bulk_n', 'voice_0x800_n', 'chunk_dictation_cand_n', 'a11y_switch_or_kbd_n',
+      'baseline_orthogonal_n', 'followup_orthogonal_n'
+    ];
+    var lines = [cols.map(csvCell).join(',')];
+    roLastReport.strata.forEach(function (r) {
+      lines.push(cols.map(function (c) {
+        var v = r[c];
+        return csvCell(v === null || v === undefined ? '' : v);
+      }).join(','));
+    });
+    triggerDownload('\uFEFF' + lines.join('\r\n') + '\r\n', 'text/csv;charset=utf-8', 'record_only_strata.csv');
+  });
+
+  roBtnDlSens.addEventListener('click', function () {
+    if (!roLastReport) return;
+    var cols = [
+      'subset', 'n', 'excluded_n', 'outcome_col', 'outcome_type',
+      'top1_option', 'top1_pct', 'top2_option', 'top2_pct', 'top1_top2_margin_pp', 'delta_top1_pp', 'rank_flipped',
+      'mean', 'sd', 'median', 'delta_mean', 'cohens_d', 'option_shares_json'
+    ];
+    var lines = [cols.map(csvCell).join(',')];
+    roLastReport.sensitivity.forEach(function (r) {
+      lines.push(cols.map(function (c) {
+        var v = r[c];
+        return csvCell(v === null || v === undefined ? '' : v);
+      }).join(','));
+    });
+    triggerDownload('\uFEFF' + lines.join('\r\n') + '\r\n', 'text/csv;charset=utf-8', 'record_only_sensitivity.csv');
+  });
+
+  roBtnDlMd.addEventListener('click', function () {
+    if (!roLastReport) return;
+    var r = roLastReport;
+    var md = [
+      '# SurveyGuard-KR 기록만(Record-Only) OS 기준선 및 비파괴 민감도 보고서',
+      '',
+      '> 비파괴 분포 전용 보고서: 개별 응답 분류·플래그·점수 산출·기계적 행 삭제 없이 OS 층별 자체 기준선과 민감도 비교만 기록합니다. 잠재 자판 추정은 수행하지 않습니다(KBD-P1).',
+      '',
+      '- 파일: `' + r.filename + '` (' + r.encoding + ')',
+      '- 전체 행: `' + r.summary.total_rows + '` / 완료 행: `' + r.summary.complete_rows + '` (기준선 `' + r.summary.baseline_rows + '` · 후속 `' + r.summary.followup_rows + '`)',
+      '- 기준선 조건: `baseline_n=' + (r.baselineN || '전체') + '`, `baseline_until=' + (r.baselineUntil || '미지정') + '`' + (r.baselineUntil ? ' (`baseline_until_unparsed_n=' + r.summary.baseline_until_unparsed_n + '`, 파싱 실패 ' + r.summary.baseline_until_unparsed_n + '건 기준선 포함)' : ''),
+      '- 전체 관찰 구간 비교 한계: `전체 관찰 구간 제외 비교(Excl. All Observed)`는 주변부 컨포멀 `n>=19` 층에서 기준선 자체의 활성 타이핑 약 5%(`<Q05`)가 정의상 포함됩니다.',
+      '- 기준선 분할 주의: 초기 건수 분할(`--baseline-n`)은 CSV 행 순서에 의존하며, 마감 시각 분할(`--baseline-until`)에서 시각 파싱에 실패한 행은 기준선으로 포함됩니다(파싱 실패 건수 별도 표기).',
+      '- 소표본·다중 분할 주의: 후속 활성 타이핑 건수(`followup_n_active_typing`)가 작은 구간에서는 추세 추적을 보류하고, 서로 다른 `--baseline-n` 값을 바꿔 가며 차분 비교하지 마세요.',
+      '',
+      '## 1. 표 A: OS 층별 자체 기준선 준비도 및 입력 분포',
+      '',
+      '| os_stratum | primary_metric | baseline (all/act) | calibration_tier (주변부 컨포멀 n>=19 / Wilks n>=59) | clopper_pearson_u95_pct | min / Q05 / Q25 / Q50 / Q75 / max | followup (all/act/Q50/<Q05) | orthogonal (paste/voice/chunk/a11y) |',
+      '|---|---|---:|---|---:|---:|---:|---|'
+    ];
+    r.strata.forEach(function (st) {
+      var qStr = [roFmtNum(st.baseline_min), roFmtNum(st.baseline_q05), roFmtNum(st.baseline_q25), roFmtNum(st.baseline_q50), roFmtNum(st.baseline_q75), roFmtNum(st.baseline_max)].join(' / ');
+      var fStr = st.followup_n_all + '/' + st.followup_n_active_typing + '/' + roFmtNum(st.followup_q50) + '/' + (st.followup_below_baseline_q05_n !== null ? st.followup_below_baseline_q05_n : '-');
+      var oStr = st.paste_or_bulk_n + '/' + st.voice_0x800_n + '/' + st.chunk_dictation_cand_n + '/' + st.a11y_switch_or_kbd_n;
+      md.push('| ' + st.os_stratum + ' | ' + st.primary_metric + ' | ' + st.baseline_n_all + '/' + st.baseline_n_active_typing + ' | ' + st.calibration_tier + ' (' + st.baseline_status + ') | ' + (st.clopper_pearson_u95_pct !== null ? st.clopper_pearson_u95_pct.toFixed(3) + '%' : '-') + ' | ' + qStr + ' | ' + fStr + ' | ' + oStr + ' |');
+    });
+    if (r.sensitivity.length) {
+      md.push('');
+      md.push('## 2. 표 B: 비파괴 A/B 민감도 비교');
+      md.push('');
+      md.push('| outcome_col | type | subset | n | excluded_n | top1 / mean | top2 / sd | margin / delta |');
+      md.push('|---|---|---|---:|---:|---|---|---|');
+      r.sensitivity.forEach(function (s) {
+        var c1 = s.outcome_type === 'categorical' ? (s.top1_option + ' (' + s.top1_pct + '%)') : s.mean;
+        var c2 = s.outcome_type === 'categorical' ? (s.top2_option + ' (' + s.top2_pct + '%)') : s.sd;
+        var c3 = s.outcome_type === 'categorical' ? (s.top1_top2_margin_pp + '%p (flipped=' + s.rank_flipped + ')') : ('Δ=' + s.delta_mean + ', d=' + s.cohens_d);
+        md.push('| ' + s.outcome_col + ' | ' + s.outcome_type + ' | ' + s.subset + ' | ' + s.n + ' | ' + s.excluded_n + ' | ' + c1 + ' | ' + c2 + ' | ' + c3 + ' |');
+      });
+    }
+    triggerDownload(md.join('\n') + '\n', 'text/markdown;charset=utf-8', 'record_only_report_ko.md');
+  });
 })();
 </script>
 </body>

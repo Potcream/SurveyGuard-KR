@@ -42,17 +42,17 @@
 
 - **수집된 실인간 응답 현황**: `12/18` 기준 누적 26건(아이폰 15, PC 3, 안드로이드 8)을 확인했습니다. 이 가운데 안드로이드 3건은 파이프라인 점검을 위한 연구자 본인 입력이므로 외부 독립 표본은 23건입니다. 지인 중심의 자기선택 표본이라 모집단 대표성은 없으며, 플랫폼별 이벤트 작동 방향을 확인하는 기초 자료 수준입니다.
 - **오탐률 확정 보류**: 아이폰 15건에서 오탐이 0건이더라도 통계적 단측 95% 상한(Clopper-Pearson 기준)은 약 18%에 이릅니다. 층별로 최소 30~60건이 확보되기 전까지는 오탐률 수치를 단정하지 않고 `SG2.1-candidate`를 후보 규칙으로만 유지합니다.
-- **아직 비어 있는 환경**: macOS Safari, 외부 참여자의 실제 음성 받아쓰기 표본, 50~60대 아이폰·PC 표본 등 핵심 교차 셀은 아직 비어 있습니다. 외부 공개 타이핑 연구(`Moon et al., 2025`, Aalto `Typing37K`/`ITE`, 국립국어원 `2019`·`2021` 자판 분포)와 결합한 소표본 분포 추론, `SG2.1-candidate` 하한·접근성(`Tab`/스크린리더)·다층 커버리지 검증, OS 층 기반 "기록만" 기준선 설계 메모를 통합했으며, 층별 잔여 필요 표본 수는 [소표본 분포 추론 검토](docs/small-sample-distribution-inference-ko.md)에서 확인할 수 있습니다.
+- **아직 비어 있는 환경**: macOS Safari, 외부 참여자의 실제 음성 받아쓰기 표본, 50~60대 아이폰·PC 표본 등 핵심 교차 셀은 아직 비어 있습니다. 외부 공개 타이핑 연구(`Moon et al., 2025`, Aalto `Typing37K`/`ITE`, 국립국어원 `2019`·`2021` 자판 분포)와 결합한 소표본 분포 추론, `SG2.1-candidate` 하한·접근성(`Tab`/스크린리더)·다층 커버리지 검증을 통합했으며, 자동 판정·배제 없이 OS 층별 기준선 준비도와 비파괴 민감도만 집계하는 **"기록만(Record-Only)" 모드**를 `toolkit/surveyguard_cli.py record-only` 및 `toolkit/studio.html` 4번 탭에 구현했습니다. 층별 잔여 필요 표본 수는 [소표본 분포 추론 검토](docs/small-sample-distribution-inference-ko.md)에서 확인할 수 있습니다.
 - **원리적 탐지 경계**: 입력 패러데이터가 보여 주는 것은 "해당 기기에서 물리적 입력 과정이 일어났는가"이지 "응답 내용을 사람이 스스로 생각했는가"가 아닙니다. 사람이 다른 화면에 띄운 AI 답변을 보고 손으로 직접 따라 치는 경우(Copy-Type)나 운영체제 수준에서 정교하게 입력기를 모사하는 에이전트는 입력 신호만으로 가려낼 수 없어, 서술형 표현 동형성 검사와 입구 본인확인·유입 통제를 함께 써야 합니다.
 
-세부 실측 기록은 [초기 실측 결과](docs/cohort-early-findings-ko.md)(`12/18` 누적 26건·외부 독립 23건 반영)에, 소표본에서 통계 기법으로 보완할 수 있는 범위와 한계는 [소표본 분포 추론 검토](docs/small-sample-distribution-inference-ko.md)에, 기관별 첫 $N_s$건 자체 기준선 설계는 [기록만 모드 설계 메모](docs/record-only-baseline-mode-ko.md)에, 플랫폼별 이벤트 기록은 [플랫폼 기록 및 이상치 기준](docs/platform-records-and-outlier-criteria-ko.md)에, 관련 문헌은 [참고문헌(112선)](docs/references-ko.md) 및 [참고문헌 종합 인사이트](docs/literature-insights-synthesis-ko.md)에 정리해 두었습니다.
+세부 실측 기록은 [초기 실측 결과](docs/cohort-early-findings-ko.md)(`12/18 누적 26건(외부 독립 23건)` 반영)에, 소표본에서 통계 기법으로 보완할 수 있는 범위와 한계는 [소표본 분포 추론 검토](docs/small-sample-distribution-inference-ko.md)에, 기관별 첫 $N_s$건 자체 기준선 설계·CLI/Studio 구현 안내는 [기록만 모드 설계·구현 안내](docs/record-only-baseline-mode-ko.md)에, 플랫폼별 이벤트 기록은 [플랫폼 기록 및 이상치 기준](docs/platform-records-and-outlier-criteria-ko.md)에, 관련 문헌은 [참고문헌(112선)](docs/references-ko.md) 및 [참고문헌 종합 인사이트](docs/literature-insights-synthesis-ko.md)에 정리해 두었습니다.
 
 ## 바로 써 보기
 
 별도 설치나 외부 서버 전송 없이 브라우저와 로컬 환경에서 바로 동작합니다.
 
 - **브라우저 진단 스튜디오**: https://potcream.github.io/SurveyGuard-KR/toolkit/studio.html
-  스튜디오에 들어 있는 기본 예제 60건은 화면 기능 확인용 합성 데이터입니다. 실제 설문 CSV를 불러오면 파일이 외부 서버로 전송되지 않고 브라우저 안에서만 처리됩니다.
+  스튜디오에 들어 있는 기본 예제 60건은 화면 기능 확인용 합성 픽스처 (실측 아님)입니다. 실제 설문 CSV를 불러오면 파일이 외부 서버로 전송되지 않고 브라우저 안에서만 처리되며, **4번 탭(`4. 기록만(Record-Only) OS 기준선`)**과 `toolkit/surveyguard_cli.py record-only`에서 판정·자동 배제 라벨 없이 OS 층별 기준선 준비도와 비파괴 민감도 비교표를 확인할 수 있습니다.
 - **학생연구자용 실전 가이드** (구글폼·네이버폼 연동, IRB 계획서·학위논문 기술 예시): [guides/student-researcher-guide-ko.md](guides/student-researcher-guide-ko.md)
 - **조사업체·공공기관 발주담당자 운영 가이드** (자체 공무 설문·Qualtrics·LimeSurvey 연동, 제안요청서·납품 검수 기준): [guides/survey-agency-guide-ko.md](guides/survey-agency-guide-ko.md)
 - **한글 입력 습관 표본 수집 페이지**: `toolkit/cohort.html` (보안상 수집 서버 주소는 비워져 있으며, 자체 수집 시 운영자가 엔드포인트를 런타임에 주입해 사용합니다.)
@@ -61,14 +61,14 @@
 
 | 경로 | 설명 |
 |---|---|
-| `toolkit/` | 웹 설문 부착용 입력 신호 스니펫, 브라우저 진단 스튜디오, IME 실측 하네스, 표준 라이브러리 전용 Python CLI |
+| `toolkit/` | 웹 설문 부착용 입력 신호 스니펫, 브라우저 진단 스튜디오(4번 `기록만(Record-Only)` 탭 포함), IME 실측 하네스, 표준 라이브러리 전용 Python CLI(`record-only` 서브커맨드 포함) |
 | `guides/` | 학생연구자·설문조사업체·공공기관 담당자를 위한 환경별 적용 가이드 |
 | `detector/` | 다중 신호 판정 규칙, 비모수 오탐 상한·PPV 경계 계산, 소표본 추론·다층 커버리지 및 동형성 검사 모듈 |
 | `auditor/` | 온라인 설문 입구 통제·노코드(Track B) 플랫폼 생존성 감사 및 요약 |
 | `benchmark/` | AI 에이전트 투입 실측 실험 (Track Z 함정 문항, Track B 행동 미끼, Track C/C2 브라우저·IME·음성 신호, Track D Copy-Type) |
 | `field-study/` | 공개 설문 환경 분포·시뮬레이션 취약성 분석 |
 | `mock-survey/`, `templates/`, `spreadsheet/` | 로컬 실험용 모의 설문 환경, 설문 템플릿, 스프레드시트 진단 도구 |
-| `docs/` | 초기 실측 기록, 플랫폼별 이벤트 공개기록, 소표본 추론·기록만 모드 설계, 문헌(112선) 및 연구 로드맵 |
+| `docs/` | 초기 실측 기록, 플랫폼별 이벤트 공개기록, 소표본 추론·기록만 모드 설계·구현 안내, 문헌(112선) 및 연구 로드맵 |
 
 ## 라이선스 안내
 
