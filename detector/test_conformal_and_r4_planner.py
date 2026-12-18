@@ -71,10 +71,10 @@ class ConformalAndR4PlannerTests(unittest.TestCase):
         self.assertEqual(len(res["plan_rows"]), 15)
 
         natural_rows = [r for r in res["plan_rows"] if r["special_mode"] == "natural_open_text"]
-        self.assertEqual(sum(int(r["n_indep_current"]) for r in natural_rows), 23)
+        self.assertEqual(sum(int(r["n_indep_current"]) for r in natural_rows), 27)
         self.assertEqual(sum(int(r["n_self_excluded"]) for r in natural_rows), 3)
 
-        # Explicit empty-cell verification on remaining missing cells (R4-S07 moved 0 -> 1 via R26)
+        # Explicit empty-cell verification on remaining missing cells (R4-S01/S05/S15 updated at 2026-12-18 evening)
         for empty_id in ("R4-S02", "R4-S03", "R4-S04", "R4-S08", "R4-S09", "R4-S10", "R4-S12", "R4-S13", "R4-S14"):
             self.assertTrue(by_id[empty_id]["is_empty_indep_cell"], f"{empty_id} must be empty_indep_cell")
             self.assertEqual(int(by_id[empty_id]["add_for_wilks95_fpr05_n59"]), 59)
@@ -82,9 +82,13 @@ class ConformalAndR4PlannerTests(unittest.TestCase):
         self.assertFalse(by_id["R4-S07"]["is_empty_indep_cell"])
         self.assertEqual(int(by_id["R4-S07"]["n_indep_current"]), 1)
         self.assertEqual(int(by_id["R4-S07"]["add_for_wilks95_fpr05_n59"]), 58)
-        self.assertEqual(int(by_id["R4-S01"]["n_indep_current"]), 15)
-        self.assertEqual(int(by_id["R4-S01"]["add_for_marginal_p05_n19"]), 4)
-        self.assertEqual(int(by_id["R4-S01"]["add_for_wilks95_fpr05_n59"]), 44)
+        self.assertEqual(int(by_id["R4-S05"]["n_indep_current"]), 2)
+        self.assertEqual(int(by_id["R4-S05"]["add_for_wilks95_fpr05_n59"]), 57)
+        self.assertEqual(int(by_id["R4-S15"]["n_indep_current"]), 3)
+        self.assertEqual(int(by_id["R4-S15"]["add_for_wilks95_fpr05_n59"]), 56)
+        self.assertEqual(int(by_id["R4-S01"]["n_indep_current"]), 17)
+        self.assertEqual(int(by_id["R4-S01"]["add_for_marginal_p05_n19"]), 2)
+        self.assertEqual(int(by_id["R4-S01"]["add_for_wilks95_fpr05_n59"]), 42)
         self.assertEqual(int(by_id["R4-S07"]["n_self_excluded"]), 1)
         self.assertEqual(int(by_id["R4-S09"]["n_self_excluded"]), 1)
 

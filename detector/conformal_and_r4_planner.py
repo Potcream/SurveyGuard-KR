@@ -1,7 +1,7 @@
 """Weighted/Mondrian conformal bounds, Wilks tolerance sample wall, and R4 collection planner (SS-R4, stdlib only).
 
 Quantifies covariate-shift Kish effective sample size (N_eff) loss and support-zero divergence on the
-12/17 locked-snapshot n=25 (n_indep=22) pilot cohort (current baseline: 12/18 n=26, n_indep=23) against a Korean adult public-survey Age x OS benchmark, contrasts
+12/17 locked-snapshot n=25 (n_indep=22) pilot cohort (current baseline: 2026-12-18 evening n=30, n_indep=27) against a Korean adult public-survey Age x OS benchmark, contrasts
 marginal conformal p-value resolution (n>=19) against Wilks (1941) Beta(1, n) fixed-calibration conditional
 95%-confidence guarantees (n>=59), and computes exact R4 cross-stratum remaining collection targets.
 
@@ -49,7 +49,7 @@ COARSE_AGE_MAP = {
     "50s": "40plus",
     "60plus": "40plus",
 }
-WALL_NS = (1, 2, 3, 4, 5, 7, 8, 13, 15, 18, 19, 21, 22, 23, 25, 26, 30, 58, 59, 60, 99, 100, 298, 299, 300)
+WALL_NS = (1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 13, 15, 17, 18, 19, 21, 22, 23, 25, 26, 27, 29, 30, 58, 59, 60, 99, 100, 298, 299, 300)
 
 # NIKL (2021) <표 3-16, 3-17>: N=3,514 total (PC=323, smartphone=3,176, tablet=15 -> mobile N_mob=3,191).
 # Subtracting 323 desktop PC 2beolsik from 2,350 total 2beolsik yields 2,027 mobile 2beolsik (63.52%).
@@ -207,19 +207,25 @@ def build_sample_wall_rows() -> list[dict[str, Any]]:
         2: "Android 30s indep OR iOS streaming Q3 voice",
         3: "Windows PC indep pilot (all 30s)",
         4: "Android indep total 12/17 (R20..R22, R24)",
-        5: "Android indep total 12/18 (+R26)",
-        7: "Android total 12/17 incl. 3 self-experiments",
-        8: "Android total 12/18 incl. 3 self-experiments",
+        5: "Android indep total 12/18 AM (+R26)",
+        6: "Android indep total 2026-12-18 evening excl. R28 sensitivity",
+        7: "Android total 12/17 incl. 3 self-experiments; Android indep 2026-12-18 evening (n=7)",
+        8: "Android total 12/18 AM incl. 3 self-experiments",
+        9: "Android total 2026-12-18 evening excl. R28 sensitivity",
+        10: "Android total 2026-12-18 evening incl. 3 self-experiments",
         13: "iPhone 12/16 snapshot",
         15: "iPhone 12/17 locked (p_min=6.25% > 5%)",
+        17: "iPhone 2026-12-18 evening (+R27, R29; p_min=5.56% > 5%)",
         18: "Last n failing marginal alpha=0.05 (5.26%)",
         19: "First n passing marginal alpha=0.05 (5.00%), but cond95=14.59%",
         21: "Real cohort 12/17am snapshot",
         22: "Locked 12/17 official independent n_indep=22",
-        23: "Updated 12/18 official independent n_indep=23 (+R26)",
+        23: "Updated 12/18 AM official independent n_indep=23 (+R26)",
         25: "Locked 12/17 cumulative pilot total n=25",
-        26: "Updated 12/18 cumulative pilot total n=26 (+R26)",
-        30: "Phase-2 gate minimum per family (cond95=9.50%)",
+        26: "Updated 12/18 AM cumulative pilot total n=26 (+R26) / indep excl. R28",
+        27: "Updated 2026-12-18 evening official independent n_indep=27 (+R27..R30)",
+        29: "Updated 2026-12-18 evening cumulative excl. R28 sensitivity",
+        30: "Updated 2026-12-18 evening cumulative n=30 & Phase-2 revision gate (cond95=9.50%)",
         58: "Last n failing Wilks 95%-conf FPR<=5% (5.03%)",
         59: "Exact Wilks (1941) minimum n for 95%-conf FPR<=5% (4.95%)",
         60: "Rounded milestone matching 4.87% Clopper-Pearson upper",
@@ -260,11 +266,11 @@ def build_sample_wall_rows() -> list[dict[str, Any]]:
 
 # Exact R4 cross-classified priority strata combining observed n_indep/n_self with missing operational modes.
 R4_STRATA_SPECS = [
-    ("R4-S01", "ios_webkit", "jamo_direct", "20s_40s", "natural_open_text", 15, 0, "P1", "7x20s + 7x30s + 1x40s; 44 more for Wilks n>=59"),
+    ("R4-S01", "ios_webkit", "jamo_direct", "20s_40s", "natural_open_text", 17, 0, "P1", "8x20s + 8x30s + 1x40s (+R27,R29); 42 more for Wilks n>=59"),
     ("R4-S02", "ios_webkit", "jamo_direct", "50s_60plus", "natural_open_text", 0, 0, "P0_EMPTY", "0 indep in 50s/60+; required for OS x Age deconfounding"),
     ("R4-S03", "ios_webkit", "suggestion_bar_heavy", "all_ages", "short_text_L_le_10", 0, 0, "P1_SS_P1", "0 controlled heavy-SB sessions; validate SS-P1 L<=10 floor"),
     ("R4-S04", "ios_webkit", "voice_dictation", "all_ages", "streaming_voice_q1_t4", 0, 0, "P0_EMPTY", "2 indep seen in Q3 (#7,#9 CF_LIT5) but 0 in controlled Q1/T4"),
-    ("R4-S05", "android_ime", "cheonjiin", "20s_40s", "natural_open_text", 1, 1, "P1", "R22 (405.9bp) indep + R16 self; need indep expansion"),
+    ("R4-S05", "android_ime", "cheonjiin", "20s_40s", "natural_open_text", 2, 1, "P1", "R22 (405.9bp) + R28 (333.3bp) indep + R16 self; need indep expansion"),
     ("R4-S06", "android_ime", "cheonjiin", "50s_60plus", "natural_open_text", 1, 0, "P1", "R21 (755.6bp) + latent R20; need confirmed Cheonjiin 50s+"),
     ("R4-S07", "android_ime", "2beolsik_qwerty", "20s_40s", "natural_open_text", 1, 1, "P1", "R26 (12/18 30s 618.2bp) first external indep Android QWERTY + R17 self; need indep expansion"),
     ("R4-S08", "android_ime", "2beolsik_qwerty", "50s_60plus", "natural_open_text", 0, 0, "P0_EMPTY", "0 indep in 50s/60+ QWERTY; needed to break Age x Layout link"),
@@ -274,7 +280,7 @@ R4_STRATA_SPECS = [
     ("R4-S12", "windows_pc", "2beolsik", "50s_60plus", "natural_open_text", 0, 0, "P0_EMPTY", "0 indep in 50s/60+ Windows PC; older-adult desktop tail missing"),
     ("R4-S13", "macos_safari", "2beolsik_webkit", "all_ages", "natural_open_text", 0, 0, "P0_EMPTY", "0 macOS Safari sessions; WebKit insertText pipeline unverified on real HW"),
     ("R4-S14", "cross_platform", "a11y_screenreader_switch", "all_ages", "nvda_voiceover_talkback", 0, 0, "P0_EMPTY", "R5/TB-R2 simulation only; 0 real assistive-tech human sessions"),
-    ("R4-S15", "android_ime", "unknown_latent_layout", "all_ages", "natural_open_text", 2, 0, "P2_LATENT", "R20 (50s 508.3bp) + R24 (30s L=2 350bp); self-reported '잘 모름' needs confirmed layout"),
+    ("R4-S15", "android_ime", "unknown_latent_layout", "all_ages", "natural_open_text", 3, 0, "P2_LATENT", "R20 (50s 508.3bp) + R24 (30s L=2 350bp) + R30 (30s 230bp); self-reported '잘 모름' needs confirmed layout"),
 ]
 
 

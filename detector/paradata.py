@@ -157,13 +157,15 @@ def score_paradata_v21_candidate_row(
     ime_comp_floor_bp: int = 50,
     ios_keydown_floor_bp: int = 180,
     bulk_paste_min_hangul: int = 6,
+    bulk_paste_max_keydown: int = 2,
     hover_floor_ms: int = 20,
     centroid_floor_px: float = 2.0,
 ) -> dict:
-    """Compute Track C-2 SG2.1-candidate signals (designed on 2026-12-16 initial n=19 findings; verified on 12/18 cumulative n=26 / n_indep=23).
+    """Compute Track C-2 SG2.1-candidate signals (designed on 2026-12-16 initial n=19 findings; re-verified at 2026-12-18 evening cumulative n=30 / n_indep=27; default bulk_paste_max_keydown=2 from COH-R30b, pass explicit 0 for COH-R30 K=0 history).
 
-    Keeps score_paradata_v2_row (SG2.0) intact; evaluates iOS jamo-keydown exemption
-    and clipboard-panel bulk-insert detection ahead of the n>=30 promotion gate.
+    Keeps score_paradata_v2_row (SG2.0) intact; evaluates iOS jamo-keydown exemption,
+    clipboard-panel bulk-insert detection, and COH-R30 bulk_paste_max_keydown sweep (0..2)
+    ahead of the per-stratum n>=30..59 promotion gate.
     """
     v2 = score_paradata_v2_row(
         row,
@@ -202,7 +204,7 @@ def score_paradata_v21_candidate_row(
         or (
             hangul_cnt >= bulk_paste_min_hangul
             and input_events <= 1
-            and keydown_total == 0
+            and keydown_total <= bulk_paste_max_keydown
             and dictation_trusted == 0
         )
     )

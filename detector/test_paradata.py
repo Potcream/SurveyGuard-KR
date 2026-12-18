@@ -226,6 +226,16 @@ class ParadataDetectorTests(unittest.TestCase):
         self.assertEqual(kb_mic["diag_chunk_dictation_candidate"], 1)
         self.assertEqual(kb_mic["sig_sg21_all"], 1)
 
+        # 6. COH-R30b default bulk_paste_max_keydown=2 catches kd=1..2 paste-less bulk insert while preserving 0x800 exemption
+        for kd_cnt in ("1", "2"):
+            kd_panel = score_paradata_v21_candidate_row({**base, "ua_ios_webkit": "0", "hangul_cnt": "10", "keydown_total": kd_cnt, "input_events": "1", "bulk_no_kd_fields": "0"})
+            self.assertEqual(kd_panel["sig_bulk_paste_or_fill"], 1)
+            trusted_voice = score_paradata_v21_candidate_row({**base, "ua_ios_webkit": "0", "hangul_cnt": "10", "keydown_total": kd_cnt, "input_events": "1", "beforeinput_dictation_trusted": "1", "voice_dictation": "1", "bulk_no_kd_fields": "0"})
+            self.assertEqual(trusted_voice["sig_bulk_paste_or_fill"], 0)
+            self.assertEqual(trusted_voice["sig_sg21_all"], 0)
+        kd3 = score_paradata_v21_candidate_row({**base, "ua_ios_webkit": "0", "hangul_cnt": "10", "keydown_total": "3", "input_events": "1", "bulk_no_kd_fields": "0"})
+        self.assertEqual(kd3["sig_bulk_paste_or_fill"], 0)
+
 
 if __name__ == "__main__":
     unittest.main()

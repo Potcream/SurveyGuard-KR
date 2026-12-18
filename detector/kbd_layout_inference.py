@@ -5,7 +5,7 @@ keydown, input, hangulSyllables) can separate 2beolsik QWERTY vs Cheonjiin witho
 raw text across:
   1. Hangul syllable-structure automata rates (zero-error & editing regimes).
   2. Local Headless Edge+CDP IME harness probe summary (kbd_layout_cdp_probe.csv).
-  3. Descriptive-only statistics on LOCKED_N26_RECORDS (no classifier claim).
+  3. Descriptive-only statistics on LOCKED_N30_RECORDS (no classifier claim).
 
 Pre-registered hypothesis H-KBD1c is REJECTED (KBD-P1).
 
@@ -27,7 +27,7 @@ if str(DETECTOR_DIR) not in sys.path:
     sys.path.insert(0, str(DETECTOR_DIR))
 
 from small_sample_inference import (  # noqa: E402
-    LOCKED_N26_RECORDS,
+    LOCKED_N30_RECORDS,
     compute_hangul_automata_min_strokes,
 )
 
@@ -160,18 +160,18 @@ def build_layout_inference_audit_rows() -> list[dict[str, Any]]:
                 }
             )
 
-    # Part 3: Descriptive-only stats on LOCKED_N26_RECORDS (NO classifier metric claims)
-    ios_recs = [r for r in LOCKED_N26_RECORDS if r["os"] == "ios"]
+    # Part 3: Descriptive-only stats on LOCKED_N30_RECORDS (NO classifier metric claims)
+    ios_recs = [r for r in LOCKED_N30_RECORDS if r["os"] == "ios"]
     non_ios_2b = [
-        r for r in LOCKED_N26_RECORDS
+        r for r in LOCKED_N30_RECORDS
         if r["os"] != "ios" and r["effective_layout"] in ("2beolsik", "2beolsik_qwerty")
     ]
     non_ios_cji = [
-        r for r in LOCKED_N26_RECORDS
+        r for r in LOCKED_N30_RECORDS
         if r["os"] != "ios" and r["effective_layout"] == "cheonjiin"
     ]
     non_ios_unk = [
-        r for r in LOCKED_N26_RECORDS
+        r for r in LOCKED_N30_RECORDS
         if r["os"] != "ios" and r["effective_layout"] == "unknown_android"
     ]
 
@@ -181,8 +181,8 @@ def build_layout_inference_audit_rows() -> list[dict[str, Any]]:
         cu_kds = [round(r["cu"] / r["kd"], 3) for r in recs if r["kd"] > 0]
         inp_cus = [round(r["inp"] / r["cu"], 3) for r in recs if r["cu"] > 0]
         return {
-            "evidence_layer": "real_n26_descriptive",
-            "data_origin": "real_human_locked_n26_descriptive_only",
+            "evidence_layer": "real_n30_descriptive",
+            "data_origin": "real_human_locked_n30_descriptive_only",
             "item_id": group_id,
             "os_or_bucket": os_label,
             "layout_group": group_id,
@@ -190,38 +190,41 @@ def build_layout_inference_audit_rows() -> list[dict[str, Any]]:
             "syllables_L": sum(r["L"] for r in recs),
             "metric_2b_or_cu_bp": f"{min(cu_bps)}..{max(cu_bps)} (med={round(statistics.median(cu_bps), 1)})",
             "metric_cji_or_kd_bp": f"{min(kd_bps)}..{max(kd_bps)} (med={round(statistics.median(kd_bps), 1)})",
-            "cu_per_kd_ratio": f"{min(cu_kds)}..{max(cu_kds)}" if cu_kds else "0.000",
-            "inp_per_cu_ratio": f"{min(inp_cus)}..{max(inp_cus)}" if inp_cus else "na_cu_zero",
+            "cu_per_kd_ratio": f"{min(cu_kds):.3f}..{max(cu_kds):.3f}" if cu_kds else "0.000",
+            "inp_per_cu_ratio": f"{min(inp_cus):.3f}..{max(inp_cus):.3f}" if inp_cus else "na_cu_zero",
             "overlap_pct_or_status": "descriptive_only_no_classifier",
             "note": ",".join(r["obs_id"] for r in recs),
         }
 
-    rows.append(_desc(ios_recs, "real_ios_all_layouts_n15", "ios_webkit"))
+    rows.append(_desc(ios_recs, "real_ios_all_layouts_n17", "ios_webkit"))
     rows.append(_desc(non_ios_2b, "real_non_ios_confirmed_2beolsik_n5", "android_and_windows"))
-    rows.append(_desc(non_ios_cji, "real_non_ios_confirmed_cheonjiin_n3", "android_ime"))
-    rows.append(_desc(non_ios_unk, "real_android_unknown_layout_n2", "android_ime"))
+    rows.append(_desc(non_ios_cji, "real_non_ios_confirmed_cheonjiin_n4", "android_ime"))
+    rows.append(_desc(non_ios_unk, "real_android_unknown_layout_n3", "android_ime"))
 
     cu_2b = [round(100.0 * r["cu"] / r["L"], 1) for r in non_ios_2b]
     cu_cji = [round(100.0 * r["cu"] / r["L"], 1) for r in non_ios_cji]
     cji_med = round(statistics.median(cu_cji), 1)
-    r26_cu = round(100.0 * LOCKED_N26_RECORDS[-1]["cu"] / LOCKED_N26_RECORDS[-1]["L"], 1)
+    r26_cu = round(100.0 * next(r for r in LOCKED_N30_RECORDS if r["obs_id"] == "R26")["cu"] / next(r for r in LOCKED_N30_RECORDS if r["obs_id"] == "R26")["L"], 1)
+    confirmed_non_ios = non_ios_2b + non_ios_cji
+    conf_cu_kd = [r["cu"] / r["kd"] for r in confirmed_non_ios if r["kd"] > 0]
+    conf_inp_cu = [r["inp"] / r["cu"] for r in confirmed_non_ios if r["cu"] > 0]
     ov_real = _interval_overlap_pct(min(cu_2b), max(cu_2b), min(cu_cji), max(cu_cji))
     inversions = sum(1 for v in cu_2b if v > cji_med)
     rows.append(
         {
             "evidence_layer": "summary_gate",
-            "data_origin": "real_human_locked_n26_descriptive_only",
+            "data_origin": "real_human_locked_n30_descriptive_only",
             "item_id": "H_KBD1c_overall_verdict_REJECTED_KBD_P1",
             "os_or_bucket": "all_platforms",
             "layout_group": "2beolsik_vs_cheonjiin",
-            "n_records": len(LOCKED_N26_RECORDS),
+            "n_records": len(LOCKED_N30_RECORDS),
             "syllables_L": 0,
             "metric_2b_or_cu_bp": f"2b_cu:{min(cu_2b)}..{max(cu_2b)}|R26={r26_cu}",
             "metric_cji_or_kd_bp": f"cji_cu:{min(cu_cji)}..{max(cu_cji)}|med={cji_med}",
-            "cu_per_kd_ratio": "0.872..0.926",
-            "inp_per_cu_ratio": "1.043..1.190",
+            "cu_per_kd_ratio": f"{min(conf_cu_kd):.3f}..{max(conf_cu_kd):.3f}",
+            "inp_per_cu_ratio": f"{min(conf_inp_cu):.3f}..{max(conf_inp_cu):.3f}",
             "overlap_pct_or_status": f"REJECTED (auto_ov={ov_auto}%, real_ov={ov_real}%, inv={inversions})",
-            "note": "H-KBD1c rejected -> KBD-P1: iOS cu=0 (15/15); automata >=10% overlap; R26 (618.2bp) > R22 (405.9bp) & R16 (330.8bp)",
+            "note": "H-KBD1c rejected -> KBD-P1: iOS cu=0 (17/17); automata >=10% overlap; R26 (618.2bp) & R03 (400.0bp) > cji med (369.6bp)",
         }
     )
     return rows
@@ -236,7 +239,7 @@ def run_kbd_layout_inference() -> list[dict[str, Any]]:
 def main() -> int:
     rows = run_kbd_layout_inference()
     for r in rows:
-        if r["evidence_layer"] in ("summary_gate", "real_n26_descriptive"):
+        if r["evidence_layer"] in ("summary_gate", "real_n30_descriptive"):
             print(
                 f"{r['evidence_layer']:20s} | {r['item_id']:38s} | "
                 f"{str(r['metric_2b_or_cu_bp']):24s} | {str(r['metric_cji_or_kd_bp']):24s} | "

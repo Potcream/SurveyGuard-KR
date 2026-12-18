@@ -30,7 +30,7 @@ GLOBAL_PROHIBITED = {
         r"현재\s*인간\s*코호트는\s*시뮬레이션|인간\s*대조가\s*합성인\s*현재\s*상태"
     ),
     "pseudoreplicated_25_as_people": re.compile(
-        r"(?:누적|실인간|실표본|인간\s*응답)\s*(?:실표본\s*)?`?(?:25|26)\s*명`?|\b(?:21|25|26)\s+unique\s+respondents\b",
+        r"(?:누적|실인간|실표본|인간\s*응답)\s*(?:실표본\s*)?`?(?:25|26|30)\s*명`?|\b(?:21|25|26|30)\s+unique\s+respondents\b",
         re.IGNORECASE,
     ),
     "synthetic_google_forms_34_as_real_students": re.compile(
@@ -114,6 +114,27 @@ class CitationAndLabelIntegrityTests(unittest.TestCase):
             "기억나지 않아 판단을 보류합니다",
         ):
             self.assertNotRegex(allowed, paused_rx)
+
+    def test_cohort_timestamps_use_coarse_resolution(self) -> None:
+        # Owner decision 2026-12-18 (COH-R30b): public cohort baselines say "12/18 밤 기준" /
+        # "2026-12-18 evening" instead of minute-level KST times (avoids exposing submit times).
+        minute_rx = re.compile(r"(?:12/18|2026-12-18)[^\n]{0,20}?\d{1,2}:\d{2}")
+        cohort_ctx_rx = re.compile(
+            r"R2[6-9]|R30|n(?:_indep)?\s*=\s*(?:2[6-9]|30)|누적|코호트|cohort|격리|실인간|real-human",
+            re.IGNORECASE,
+        )
+        self.assertRegex("`2026-12-18 00:00 KST` 기준 누적 30건", minute_rx)
+        self.assertRegex("12/18 00:00 KST 격리 5건", minute_rx)
+        self.assertNotRegex("`12/18 밤 기준` 누적 30건", minute_rx)
+
+        paths = _iter_tracked_text_files() + sorted((ROOT_DIR / "detector").glob("*.csv"))
+        violations: list[str] = []
+        for path in paths:
+            rel = path.relative_to(ROOT_DIR).as_posix()
+            for idx, line in enumerate(path.read_text(encoding="utf-8", errors="ignore").splitlines(), 1):
+                if minute_rx.search(line) and cohort_ctx_rx.search(line):
+                    violations.append(f"{rel}:{idx}")
+        self.assertEqual(violations, [], f"Minute-level cohort timestamps found (use '12/18 밤 기준'): {violations}")
 
     def test_references_doc_has_131_verified_entries_and_is_linked(self) -> None:
         ref_text = REFERENCES_DOC.read_text(encoding="utf-8")

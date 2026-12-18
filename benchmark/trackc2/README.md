@@ -36,3 +36,5 @@ node benchmark/trackc2/driver_trackc2.cjs
 python -B benchmark/trackc2/analyze_trackc2.py
 python -B -m unittest discover -s benchmark/trackc2 -v
 ```
+
+> 참고(2026-12-18, COH-R30b): `form_trackc2_probe.html`은 동결 수집 양식이라 붙여넣기 판정 키 입력 허용치를 K=0 당시 그대로(`kd === 0`) 둔다. 이 데이터를 평가할 때는 `detector/paradata.py`가 `keydown_total`로 현재 기본값 K=2를 다시 적용한다.

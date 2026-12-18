@@ -17,6 +17,7 @@ from literature_synthesis_and_ppv import (  # noqa: E402
     OUT_REAL21_CSV,
     OUT_REAL25_CSV,
     OUT_REAL26_CSV,
+    OUT_REAL30_CSV,
     OUT_STRATEGY_CSV,
     altman_bland_ppv,
     clopper_pearson_zero_fp_upper,
@@ -30,16 +31,22 @@ class LiteratureSynthesisAndPpvTests(unittest.TestCase):
         self.assertAlmostEqual(clopper_pearson_zero_fp_upper(2) * 100.0, 77.64, places=2)
         self.assertAlmostEqual(clopper_pearson_zero_fp_upper(4) * 100.0, 52.71, places=2)
         self.assertAlmostEqual(clopper_pearson_zero_fp_upper(5) * 100.0, 45.07, places=2)
+        self.assertAlmostEqual(clopper_pearson_zero_fp_upper(6) * 100.0, 39.30, places=2)
         self.assertAlmostEqual(clopper_pearson_zero_fp_upper(7) * 100.0, 34.82, places=2)
         self.assertAlmostEqual(clopper_pearson_zero_fp_upper(8) * 100.0, 31.23, places=2)
+        self.assertAlmostEqual(clopper_pearson_zero_fp_upper(9) * 100.0, 28.31, places=2)
+        self.assertAlmostEqual(clopper_pearson_zero_fp_upper(10) * 100.0, 25.89, places=2)
         self.assertAlmostEqual(clopper_pearson_zero_fp_upper(13) * 100.0, 20.58, places=2)
         self.assertAlmostEqual(clopper_pearson_zero_fp_upper(15) * 100.0, 18.10, places=2)
+        self.assertAlmostEqual(clopper_pearson_zero_fp_upper(17) * 100.0, 16.16, places=2)
         self.assertAlmostEqual(clopper_pearson_zero_fp_upper(19) * 100.0, 14.59, places=2)
         self.assertAlmostEqual(clopper_pearson_zero_fp_upper(21) * 100.0, 13.29, places=2)
         self.assertAlmostEqual(clopper_pearson_zero_fp_upper(22) * 100.0, 12.73, places=2)
         self.assertAlmostEqual(clopper_pearson_zero_fp_upper(23) * 100.0, 12.21, places=2)
         self.assertAlmostEqual(clopper_pearson_zero_fp_upper(25) * 100.0, 11.29, places=2)
         self.assertAlmostEqual(clopper_pearson_zero_fp_upper(26) * 100.0, 10.88, places=2)
+        self.assertAlmostEqual(clopper_pearson_zero_fp_upper(27) * 100.0, 10.50, places=2)
+        self.assertAlmostEqual(clopper_pearson_zero_fp_upper(29) * 100.0, 9.81, places=2)
         self.assertAlmostEqual(clopper_pearson_zero_fp_upper(30) * 100.0, 9.50, places=2)
         self.assertAlmostEqual(clopper_pearson_zero_fp_upper(59) * 100.0, 4.95, places=2)
         self.assertAlmostEqual(clopper_pearson_zero_fp_upper(60) * 100.0, 4.87, places=2)
@@ -182,6 +189,36 @@ class LiteratureSynthesisAndPpvTests(unittest.TestCase):
             self.assertEqual(int(d["sg21_cand_flagged"]), g["sg21_cand_flagged"])
             self.assertEqual(int(d["cf_lit4_upper_500bp_flagged"]), g["cf_lit4_upper_500bp_flagged"])
 
+    def test_real30_cumulative_audit_and_bulk_kd_sweep(self) -> None:
+        res = run_lit_r3()
+        self.assertTrue(OUT_REAL30_CSV.exists())
+        by_s = {r["stratum"]: r for r in res["real30_rows"]}
+
+        q1_natural = [
+            r for r in res["real30_rows"]
+            if r["task"] == "Q1_natural" and r["stratum"] != "ios_iphone_max_bound"
+        ]
+        self.assertEqual(sum(r["n_represented"] for r in q1_natural), 30)
+        self.assertTrue(all(r["sg21_cand_flagged"] == 0 for r in q1_natural))
+        self.assertTrue(all(r["sg21_r30_cand_kd_le2_flagged"] == 0 for r in q1_natural))
+
+        q2_rows = [r for r in res["real30_rows"] if r["task"] == "Q2_paste"]
+        self.assertEqual(sum(r["n_represented"] for r in q2_rows), 30)
+        self.assertTrue(all(r["sg21_cand_flagged"] == 1 for r in q2_rows))
+        self.assertEqual(by_s["q2_android_clipboard_panel_kd1_3_of_30"]["date"], "2026-12-17~18")
+        self.assertEqual(by_s["q2_android_clipboard_panel_kd1_3_of_30"]["sg21_bulk_paste"], 1)
+        self.assertEqual(by_s["q2_android_clipboard_panel_kd1_3_of_30"]["sg21_r30_bulk_kd0_hist"], 0)
+        self.assertEqual(by_s["q2_android_clipboard_panel_kd2_1_of_30_r30"]["sg21_bulk_paste"], 1)
+        self.assertEqual(by_s["q2_android_clipboard_panel_kd2_1_of_30_r30"]["sg21_r30_bulk_kd0_hist"], 0)
+        self.assertEqual(by_s["q2_android_clipboard_panel_kd2_1_of_30_r30"]["sg21_r30_bulk_kd_le2"], 1)
+
+        with OUT_REAL30_CSV.open("r", encoding="utf-8-sig", newline="") as fh:
+            disk_real30 = list(csv.DictReader(fh))
+        self.assertEqual(len(disk_real30), len(res["real30_rows"]))
+        for d, g in zip(disk_real30, res["real30_rows"]):
+            self.assertEqual(d["stratum"], g["stratum"])
+            self.assertEqual(int(d["sg21_r30_bulk_kd_le2"]), g["sg21_r30_bulk_kd_le2"])
+
     def test_csv_artifacts_reproduce_and_cover_all_families(self) -> None:
         res = run_lit_r3()
         self.assertTrue(OUT_PPV_CSV.exists())
@@ -197,6 +234,9 @@ class LiteratureSynthesisAndPpvTests(unittest.TestCase):
         self.assertEqual(len(disk_strat), len(res["strategy_rows"]))
         self.assertEqual(len(disk_strat), 11)
         self.assertTrue(all(r["auto_exclusion_justified"] == "False" for r in disk_ppv))
+        n7_ppv = [r for r in disk_ppv if r["stratum_label"] == "real_android_total_1217_or_indep_1218_evening_n7"]
+        self.assertEqual(len(n7_ppv), 16)
+        self.assertTrue(all(r["zero_fp_human_n"] == "7" and r["fpr_95_upper_pct"] == "34.82" for r in n7_ppv))
 
         statuses = {r["status"] for r in disk_strat}
         self.assertEqual(

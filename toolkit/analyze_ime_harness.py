@@ -90,7 +90,8 @@ def sanitize_cohort_json_payload(data: dict[str, Any], source_label: str = "coho
         hc = _as_int(qm.get("hangulSyllables"))
         inp = _as_int(qm.get("inputCount"))
         kd = _as_int(qm.get("keydownCount"))
-        return 1 if (hc >= 6 and inp == 1 and kd == 0) else 0
+        dict_tr = _as_int(qm.get("dictationTrustedCount"))
+        return 1 if (hc >= 6 and inp == 1 and kd <= 2 and dict_tr == 0) else 0
 
     q3_hc = _as_int(q3.get("hangulSyllables"))
     q3_kd = _as_int(q3.get("keydownCount"))
@@ -264,6 +265,7 @@ def score_harness_row(
     ime_comp_floor_bp: int = 50,
     ios_keydown_floor_bp: int = 180,
     bulk_paste_min_hangul: int = 6,
+    bulk_paste_max_keydown: int = 2,
 ) -> dict[str, Any]:
     """Compare SG2.0 vs SG2.1-candidate per task for one harness record without auto-excluding rows."""
     tok_raw = str(row.get("session_sg2_token") or "").strip()
@@ -285,7 +287,9 @@ def score_harness_row(
         inp = _as_int(row.get(f"{prefix}_input_events"))
         paste_any = _as_int(row.get(f"{prefix}_paste_events")) + _as_int(row.get(f"{prefix}_beforeinput_paste"))
         dict_trusted = _as_int(row.get(f"{prefix}_beforeinput_dictation_trusted"))
-        raw_bulk = _as_int(row.get(f"{prefix}_bulk_no_kd")) or int(hc >= bulk_paste_min_hangul and inp == 1 and kd_total == 0)
+        raw_bulk = _as_int(row.get(f"{prefix}_bulk_no_kd")) or int(
+            hc >= bulk_paste_min_hangul and inp == 1 and kd_total <= bulk_paste_max_keydown
+        )
         bulk_no_kd = int(raw_bulk > 0 and dict_trusted == 0)
         voice_sg2 = _as_int(row.get(f"{prefix}_voice_dictation_sg2"))
 

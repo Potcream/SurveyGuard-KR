@@ -22,22 +22,29 @@ OUT_STRATEGY_CSV = DETECTOR_DIR / "literature_strategy_coverage.csv"
 OUT_REAL21_CSV = DETECTOR_DIR / "real21_cohort_sg21_audit.csv"
 OUT_REAL25_CSV = DETECTOR_DIR / "real25_cohort_sg21_audit.csv"
 OUT_REAL26_CSV = DETECTOR_DIR / "real26_cohort_sg21_audit.csv"
+OUT_REAL30_CSV = DETECTOR_DIR / "real30_cohort_sg21_audit.csv"
 
 SAMPLE_STRATA_N = (
     ("real_android_indep_n2", 2),
     ("real_pc_pilot_n3", 3),
     ("real_android_indep_1217_n4", 4),
     ("real_android_indep_1218_or_sim_n5", 5),
-    ("real_android_total_1217_n7", 7),
+    ("real_android_indep_1218_no_r28_n6", 6),
+    ("real_android_total_1217_or_indep_1218_evening_n7", 7),
     ("real_android_total_1218_n8", 8),
+    ("real_android_total_1218_no_r28_n9", 9),
+    ("real_android_total_1218_n10", 10),
     ("real_iphone_pilot_n13", 13),
     ("real_iphone_pilot_n15", 15),
+    ("real_iphone_pilot_1218_n17", 17),
     ("real_human_1216_snapshot_n19", 19),
     ("real_human_1217am_snapshot_n21", 21),
     ("real_human_indep_1217_n22", 22),
     ("real_human_indep_1218_n23", 23),
     ("real_human_cumulative_1217_n25", 25),
     ("real_human_cumulative_1218_n26", 26),
+    ("real_human_indep_1218_n27", 27),
+    ("real_human_cumulative_1218_no_r28_n29", 29),
     ("target_revision_gate_n30", 30),
     ("roadmap_milestone_n40", 40),
     ("wilks_95conf_5pct_fpr_n59", 59),
@@ -137,7 +144,7 @@ STRATEGY_COVERAGE_ROWS = [
         "mechanism": "Korean browser IME compositionupdate (SG2), iOS keydown floor >=180bp & bulk_no_kd (SG2.1-cand)",
         "surveyguard_module": "detector/paradata.py + toolkit/ime-harness.html + detector/small_sample_inference.py + detector/suggestion_bar_tail.py",
         "status": "implemented_verified",
-        "key_evidence_ko": "12/18 누적 n=26(외부 독립 n_indep=23) 0/26 자연타건 오탐; SS-R2 Aalto 추천단어 바 단답(4<=L<=10) 하한 경계 SS-P1 격리; SS-R3R 음절구조 오토마타 M_i·cu/kd 보정·비절단 t-모형 & KBD-P1 무원문 자판 분류 기각",
+        "key_evidence_ko": "12/18 밤 기준 누적 n=30(외부 독립 n_indep=27) 0/30 자연타건 오탐; SS-R2 Aalto 추천단어 바 단답(4<=L<=10) 하한 경계 SS-P1 격리; SS-R3R 음절구조 오토마타 M_i·cu/kd 보정·비절단 t-모형 & KBD-P1 무원문 자판 분류 기각; COH-R30b bulk_paste_max_keydown=2 기본 적용(비파괴 [검토])",
     },
     {
         "family_id": "LIT-F03",
@@ -193,7 +200,7 @@ STRATEGY_COVERAGE_ROWS = [
         "mechanism": "Non-destructive 3-tier review sensitivity comparison, covariate-shift weighting audit & Wilks Beta(1,n) tolerance wall",
         "surveyguard_module": "detector/literature_synthesis_and_ppv.py + detector/conformal_and_r4_planner.py + toolkit/surveyguard_cli.py + studio.html",
         "status": "implemented_verified",
-        "key_evidence_ko": "12/18 누적 n=26(독립 n_indep=23, 안드로이드 독립 n=5 45.07%) · 12/17 스냅샷 n_indep=22 공변량 이동 13/20 공백셀(51.28%)·Kish N_eff=6.98/6.72, NIKL 2021 모바일 자판 가중 n_indep>=1 90.73% 대 n>=19/59 0.00%, 3단계 A/B 민감도 보고 영구 고정",
+        "key_evidence_ko": "12/18 밤 기준 누적 n=30(상한 9.50%, 독립 n_indep=27 10.50%, 안드로이드 독립 n=7 34.82%, iOS n=17 16.16%) · 12/17 스냅샷 n_indep=22 공변량 이동 13/20 공백셀(51.28%)·Kish N_eff=6.98/6.72, NIKL 2021 모바일 자판 가중 n_indep>=1 90.73%(n=26) 대 n>=19/59 0.00%, 3단계 A/B 민감도 보고 영구 고정",
     },
     {
         "family_id": "LIT-F10",
@@ -205,9 +212,9 @@ STRATEGY_COVERAGE_ROWS = [
     },
     {
         "family_id": "LIT-D01",
-        "literature_source": "Korean Input Pilot (12/18 n=26 / n_indep=23); NIKL 2019 & 2021; Moon et al. (2025, doi:10.2196/80094); Typing37K; Aalto ITE (Leino 2024); Roh (2025); AI Hub 71560 (excluded); KR open datasets (10)",
+        "literature_source": "Korean Input Pilot (2026-12-18 evening n=30 / n_indep=27); NIKL 2019 & 2021; Moon et al. (2025, doi:10.2196/80094); Typing37K; Aalto ITE (Leino 2024); Roh (2025); AI Hub 71560 (excluded); KR open datasets (10)",
         "mechanism": "External & public dataset applicability roles, observation-layer separation, and censoring boundaries",
-        "surveyguard_module": "detector/external_typing_taxonomy.py + auditor/open_datasets_10_applicability.csv + detector/real26_cohort_sg21_audit.csv",
+        "surveyguard_module": "detector/external_typing_taxonomy.py + auditor/open_datasets_10_applicability.csv + detector/real30_cohort_sg21_audit.csv",
         "status": "dataset_reference_boundary",
         "key_evidence_ko": "131선 서지 기준 6계층 분리 + 국립국어원 2021(N=3,514, 모바일 63.52% 쿼티) 층 가중; Moon(2025)·Aalto(ITE/37K)는 비정규성·추천단어 하한 약한 사전분포 참고 전용, AI Hub 71560은 백스페이스 하한 절단(1.54x–3.09x)·Zero-PII 충돌로 배제; 공공 10종 행단위 0/10",
     },
@@ -287,7 +294,51 @@ REAL26_COHORT_RECORDS = [
 ]
 
 
-def _audit_cohort_records(records: list[dict], *, include_cf_lit5: bool = False) -> list[dict]:
+# Cumulative n=30 strata across docs/cohort-early-findings-ko.md (2026-12-18 evening)
+# (12/18 AM n=26 + 12/18 PM R27[iOS 20s] + R28[Android 30s Cheonjiin] + R29[iOS 30s QWERTY] + R30[Android 30s unknown] -> n=30 / n_indep=27)
+REAL30_COHORT_RECORDS = [
+    {"stratum": "ios_iphone_1216_min_bound", "date": "2026-12-16", "age_band": "20s-40s", "task": "Q1_natural", "n_represented": 13, "sample_type": "real_peer_min", "ua_ios_webkit": 1, "touch_session": 1, "ime_comp_bp": 0, "keydown_per_syl_bp": 240, "hangul_cnt": 15, "input_events": 40, "bulk_no_kd_fields": 0, "paste_count": 0},
+    {"stratum": "ios_iphone_max_bound", "date": "2026-12-16", "age_band": "20s-40s", "task": "Q1_natural", "n_represented": 13, "sample_type": "real_peer_max", "ua_ios_webkit": 1, "touch_session": 1, "ime_comp_bp": 0, "keydown_per_syl_bp": 700, "hangul_cnt": 15, "input_events": 75, "bulk_no_kd_fields": 0, "paste_count": 0},
+    {"stratum": "ios_30s_unknown_1217_row7", "date": "2026-12-17", "age_band": "30s", "task": "Q1_natural", "n_represented": 1, "sample_type": "real_peer_indep", "ua_ios_webkit": 1, "touch_session": 1, "ime_comp_bp": 0, "keydown_total": 81, "keydown_per_syl_bp": 540, "hangul_cnt": 15, "input_events": 124, "bulk_no_kd_fields": 0, "paste_count": 0},
+    {"stratum": "ios_30s_unknown_1217_row9", "date": "2026-12-17", "age_band": "30s", "task": "Q1_natural", "n_represented": 1, "sample_type": "real_peer_indep", "ua_ios_webkit": 1, "touch_session": 1, "ime_comp_bp": 0, "keydown_total": 59, "keydown_per_syl_bp": 421, "hangul_cnt": 14, "input_events": 95, "bulk_no_kd_fields": 0, "paste_count": 0},
+    {"stratum": "ios_20s_unknown_1218_r27", "date": "2026-12-18", "age_band": "20s", "task": "Q1_natural", "n_represented": 1, "sample_type": "real_peer_indep", "ua_ios_webkit": 1, "touch_session": 1, "ime_comp_bp": 0, "keydown_total": 26, "keydown_per_syl_bp": 289, "hangul_cnt": 9, "input_events": 44, "bulk_no_kd_fields": 0, "paste_count": 0},
+    {"stratum": "ios_30s_qwerty_1218_r29", "date": "2026-12-18", "age_band": "30s", "task": "Q1_natural", "n_represented": 1, "sample_type": "real_peer_indep", "ua_ios_webkit": 1, "touch_session": 1, "ime_comp_bp": 0, "keydown_total": 63, "keydown_per_syl_bp": 420, "hangul_cnt": 15, "input_events": 98, "bulk_no_kd_fields": 0, "paste_count": 0},
+    {"stratum": "pc_2beolsik_min_bound", "date": "2026-12-16", "age_band": "20s-40s", "task": "Q1_natural", "n_represented": 3, "sample_type": "real_peer_min", "ua_ios_webkit": 0, "touch_session": 0, "ime_comp_bp": 300, "keydown_per_syl_bp": 300, "hangul_cnt": 15, "input_events": 45, "bulk_no_kd_fields": 0, "paste_count": 0},
+    {"stratum": "android_cheonjiin_self", "date": "2026-12-16", "age_band": "20s-40s", "task": "Q1_natural", "n_represented": 1, "sample_type": "researcher_self", "ua_ios_webkit": 0, "touch_session": 1, "ime_comp_bp": 331, "keydown_per_syl_bp": 331, "hangul_cnt": 16, "input_events": 45, "bulk_no_kd_fields": 0, "paste_count": 0},
+    {"stratum": "android_qwerty_self", "date": "2026-12-16", "age_band": "20s-40s", "task": "Q1_natural", "n_represented": 1, "sample_type": "researcher_self", "ua_ios_webkit": 0, "touch_session": 1, "ime_comp_bp": 265, "keydown_per_syl_bp": 265, "hangul_cnt": 17, "input_events": 40, "bulk_no_kd_fields": 0, "paste_count": 0},
+    {"stratum": "android_moakey_self", "date": "2026-12-16", "age_band": "20s-40s", "task": "Q1_natural", "n_represented": 1, "sample_type": "researcher_self", "ua_ios_webkit": 0, "touch_session": 1, "ime_comp_bp": 114, "keydown_per_syl_bp": 150, "hangul_cnt": 14, "input_events": 18, "bulk_no_kd_fields": 0, "paste_count": 0},
+    {"stratum": "android_50s_unknown_indep", "date": "2026-12-17", "age_band": "50s", "task": "Q1_natural", "n_represented": 1, "sample_type": "real_peer_indep", "ua_ios_webkit": 0, "touch_session": 1, "ime_comp_bp": 508, "keydown_total": 62, "keydown_per_syl_bp": 517, "hangul_cnt": 12, "input_events": 62, "bulk_no_kd_fields": 0, "paste_count": 0},
+    {"stratum": "android_60plus_cheonjiin_indep", "date": "2026-12-17", "age_band": "60plus", "task": "Q1_natural", "n_represented": 1, "sample_type": "real_peer_indep", "ua_ios_webkit": 0, "touch_session": 1, "ime_comp_bp": 756, "keydown_total": 75, "keydown_per_syl_bp": 750, "hangul_cnt": 10, "input_events": 75, "bulk_no_kd_fields": 0, "paste_count": 0},
+    {"stratum": "android_30s_cheonjiin_indep_row6", "date": "2026-12-17", "age_band": "30s", "task": "Q1_natural", "n_represented": 1, "sample_type": "real_peer_indep", "ua_ios_webkit": 0, "touch_session": 1, "ime_comp_bp": 406, "keydown_total": 78, "keydown_per_syl_bp": 459, "hangul_cnt": 17, "input_events": 72, "bulk_no_kd_fields": 0, "paste_count": 0},
+    {"stratum": "android_30s_unknown_short2syl_indep_row8", "date": "2026-12-17", "age_band": "30s", "task": "Q1_natural", "n_represented": 1, "sample_type": "real_peer_indep", "ua_ios_webkit": 0, "touch_session": 1, "ime_comp_bp": 350, "keydown_total": 7, "keydown_per_syl_bp": 350, "hangul_cnt": 2, "input_events": 7, "bulk_no_kd_fields": 0, "paste_count": 0},
+    {"stratum": "android_30s_qwerty_indep_1218_row9", "date": "2026-12-18", "age_band": "30s", "task": "Q1_natural", "n_represented": 1, "sample_type": "real_peer_indep", "ua_ios_webkit": 0, "touch_session": 1, "ime_comp_bp": 618, "keydown_total": 78, "keydown_per_syl_bp": 709, "hangul_cnt": 11, "input_events": 77, "bulk_no_kd_fields": 0, "paste_count": 0},
+    {"stratum": "android_30s_cheonjiin_indep_1218_r28", "date": "2026-12-18", "age_band": "30s", "task": "Q1_natural", "n_represented": 1, "sample_type": "real_peer_indep", "ua_ios_webkit": 0, "touch_session": 1, "ime_comp_bp": 333, "keydown_total": 10, "keydown_per_syl_bp": 333, "hangul_cnt": 3, "input_events": 10, "bulk_no_kd_fields": 0, "paste_count": 0},
+    {"stratum": "android_30s_unknown_indep_1218_r30", "date": "2026-12-18", "age_band": "30s", "task": "Q1_natural", "n_represented": 1, "sample_type": "real_peer_indep", "ua_ios_webkit": 0, "touch_session": 1, "ime_comp_bp": 230, "keydown_total": 25, "keydown_per_syl_bp": 250, "hangul_cnt": 10, "input_events": 25, "bulk_no_kd_fields": 0, "paste_count": 0},
+    {"stratum": "q2_paste_event_25_of_30", "date": "2026-12-18", "age_band": "20s-60plus", "task": "Q2_paste", "n_represented": 25, "sample_type": "real_peer_and_self", "ua_ios_webkit": 0, "touch_session": 1, "ime_comp_bp": 0, "keydown_total": 0, "keydown_per_syl_bp": 0, "hangul_cnt": 18, "input_events": 1, "bulk_no_kd_fields": 0, "paste_count": 1},
+    {"stratum": "q2_clipboard_panel_kd0_1_of_30", "date": "2026-12-16", "age_band": "20s-40s", "task": "Q2_paste", "n_represented": 1, "sample_type": "real_peer_q2", "ua_ios_webkit": 0, "touch_session": 1, "ime_comp_bp": 0, "keydown_total": 0, "keydown_per_syl_bp": 0, "hangul_cnt": 10, "input_events": 1, "bulk_no_kd_fields": 1, "paste_count": 0},
+    {"stratum": "q2_android_clipboard_panel_kd1_3_of_30", "date": "2026-12-17~18", "age_band": "30s", "task": "Q2_paste", "n_represented": 3, "sample_type": "real_peer_indep", "ua_ios_webkit": 0, "touch_session": 1, "ime_comp_bp": 0, "keydown_total": 1, "keydown_per_syl_bp": 6, "hangul_cnt": 18, "input_events": 1, "bulk_no_kd_fields": 0, "paste_count": 0},
+    {"stratum": "q2_android_clipboard_panel_kd2_1_of_30_r30", "date": "2026-12-18", "age_band": "30s", "task": "Q2_paste", "n_represented": 1, "sample_type": "real_peer_indep", "ua_ios_webkit": 0, "touch_session": 1, "ime_comp_bp": 0, "keydown_total": 2, "keydown_per_syl_bp": 11, "hangul_cnt": 18, "input_events": 1, "bulk_no_kd_fields": 0, "paste_count": 0},
+    {"stratum": "q3_android_30s_cheonjiin_edit_tail_row6", "date": "2026-12-17", "age_band": "30s", "task": "Q3_typed_edit", "n_represented": 1, "sample_type": "real_peer_indep", "ua_ios_webkit": 0, "touch_session": 1, "ime_comp_bp": 643, "keydown_total": 344, "keydown_per_syl_bp": 702, "hangul_cnt": 49, "input_events": 344, "bulk_no_kd_fields": 0, "paste_count": 0},
+    {"stratum": "q3_android_30s_unknown_edit_tail_row8", "date": "2026-12-17", "age_band": "30s", "task": "Q3_typed_edit", "n_represented": 1, "sample_type": "real_peer_indep", "ua_ios_webkit": 0, "touch_session": 1, "ime_comp_bp": 750, "keydown_total": 50, "keydown_per_syl_bp": 833, "hangul_cnt": 6, "input_events": 50, "bulk_no_kd_fields": 0, "paste_count": 0},
+    {"stratum": "q3_android_30s_qwerty_edit_tail_1218_row9", "date": "2026-12-18", "age_band": "30s", "task": "Q3_typed_edit", "n_represented": 1, "sample_type": "real_peer_indep", "ua_ios_webkit": 0, "touch_session": 1, "ime_comp_bp": 530, "keydown_total": 59, "keydown_per_syl_bp": 590, "hangul_cnt": 10, "input_events": 59, "bulk_no_kd_fields": 0, "paste_count": 0},
+    {"stratum": "q3_ios_20s_heavy_edit_tail_1218_r27", "date": "2026-12-18", "age_band": "20s", "task": "Q3_typed_edit", "n_represented": 1, "sample_type": "real_peer_indep", "ua_ios_webkit": 1, "touch_session": 1, "ime_comp_bp": 0, "keydown_total": 259, "keydown_per_syl_bp": 1439, "hangul_cnt": 18, "input_events": 396, "bulk_no_kd_fields": 0, "paste_count": 0},
+    {"stratum": "q3_android_30s_cheonjiin_1218_r28", "date": "2026-12-18", "age_band": "30s", "task": "Q3_typed_edit", "n_represented": 1, "sample_type": "real_peer_indep", "ua_ios_webkit": 0, "touch_session": 1, "ime_comp_bp": 412, "keydown_total": 33, "keydown_per_syl_bp": 412, "hangul_cnt": 8, "input_events": 33, "bulk_no_kd_fields": 0, "paste_count": 0},
+    {"stratum": "q3_ios_30s_qwerty_edit_tail_1218_r29", "date": "2026-12-18", "age_band": "30s", "task": "Q3_typed_edit", "n_represented": 1, "sample_type": "real_peer_indep", "ua_ios_webkit": 1, "touch_session": 1, "ime_comp_bp": 0, "keydown_total": 70, "keydown_per_syl_bp": 538, "hangul_cnt": 13, "input_events": 105, "bulk_no_kd_fields": 0, "paste_count": 0},
+    {"stratum": "q3_android_30s_unknown_1218_r30", "date": "2026-12-18", "age_band": "30s", "task": "Q3_typed_edit", "n_represented": 1, "sample_type": "real_peer_indep", "ua_ios_webkit": 0, "touch_session": 1, "ime_comp_bp": 292, "keydown_total": 43, "keydown_per_syl_bp": 358, "hangul_cnt": 12, "input_events": 40, "bulk_no_kd_fields": 0, "paste_count": 0},
+    {"stratum": "q3_ios_30s_voice_stream_indep_row7", "date": "2026-12-17", "age_band": "30s", "task": "Q3_voice_ios", "n_represented": 1, "sample_type": "real_peer_indep", "ua_ios_webkit": 1, "touch_session": 1, "ime_comp_bp": 0, "keydown_total": 8, "keydown_per_syl_bp": 22, "hangul_cnt": 36, "input_events": 34, "bulk_no_kd_fields": 0, "paste_count": 0, "chunk_dictation_candidates": 1},
+    {"stratum": "q3_ios_30s_voice_stream_indep_row9", "date": "2026-12-17", "age_band": "30s", "task": "Q3_voice_ios", "n_represented": 1, "sample_type": "real_peer_indep", "ua_ios_webkit": 1, "touch_session": 1, "ime_comp_bp": 0, "keydown_total": 0, "keydown_per_syl_bp": 0, "hangul_cnt": 9, "input_events": 12, "bulk_no_kd_fields": 0, "paste_count": 0, "chunk_dictation_candidates": 1},
+    {"stratum": "r2_atk_t4c_multichunk_spoof_probe", "date": "2026-12-17", "age_band": "synthetic_cua_spoof", "task": "CF_LIT5_spoof_check", "n_represented": 0, "sample_type": "synthetic_adversarial_check", "ua_ios_webkit": 1, "touch_session": 1, "ime_comp_bp": 0, "keydown_total": 0, "keydown_per_syl_bp": 0, "hangul_cnt": 15, "input_events": 5, "bulk_no_kd_fields": 0, "paste_count": 0, "chunk_dictation_candidates": 1},
+    {"stratum": "editing_overflow_clamp_probe", "date": "2026-12-17", "age_band": "synthetic_clamp", "task": "Q1_clamp_stress", "n_represented": 0, "sample_type": "synthetic_boundary_check", "ua_ios_webkit": 0, "touch_session": 1, "ime_comp_bp": 1250, "keydown_total": 125, "keydown_per_syl_bp": 1250, "hangul_cnt": 10, "input_events": 125, "bulk_no_kd_fields": 0, "paste_count": 0},
+]
+
+
+def _audit_cohort_records(
+    records: list[dict],
+    *,
+    include_cf_lit5: bool = False,
+    include_r30_bulk_sweep: bool = False,
+    bulk_paste_max_keydown: int | None = None,
+) -> list[dict]:
     """Score cohort strata against SG2.0, SG2.1-candidate, token clamping, and CF counterfactuals."""
     rows: list[dict] = []
     for st in records:
@@ -311,7 +362,16 @@ def _audit_cohort_records(records: list[dict], *, include_cf_lit5: bool = False)
             "response": "[]",
         }
         v20 = score_paradata_v2_row(full_row)
-        v21 = score_paradata_v21_candidate_row(full_row, ime_comp_floor_bp=50, ios_keydown_floor_bp=180)
+        v21 = (
+            score_paradata_v21_candidate_row(full_row, ime_comp_floor_bp=50, ios_keydown_floor_bp=180)
+            if bulk_paste_max_keydown is None
+            else score_paradata_v21_candidate_row(
+                full_row,
+                ime_comp_floor_bp=50,
+                ios_keydown_floor_bp=180,
+                bulk_paste_max_keydown=bulk_paste_max_keydown,
+            )
+        )
         tok = encode_sg2_token(
             elapsed_ms=full_row["elapsed_ms"],
             min_screen_ms=full_row["min_screen_ms"],
@@ -354,23 +414,42 @@ def _audit_cohort_records(records: list[dict], *, include_cf_lit5: bool = False)
             cf_naive_chunk_exempt_flag = 0 if diag_chunk else v21["sig_sg21_all"]
             entry["diag_chunk_dictation"] = diag_chunk
             entry["cf_lit5_naive_chunk_exempt_flag"] = cf_naive_chunk_exempt_flag
+        if include_r30_bulk_sweep:
+            v21_kd0 = score_paradata_v21_candidate_row(
+                full_row, ime_comp_floor_bp=50, ios_keydown_floor_bp=180, bulk_paste_max_keydown=0
+            )
+            v21_kd1 = score_paradata_v21_candidate_row(
+                full_row, ime_comp_floor_bp=50, ios_keydown_floor_bp=180, bulk_paste_max_keydown=1
+            )
+            v21_kd2 = score_paradata_v21_candidate_row(
+                full_row, ime_comp_floor_bp=50, ios_keydown_floor_bp=180, bulk_paste_max_keydown=2
+            )
+            entry["sg21_r30_bulk_kd0_hist"] = v21_kd0["sig_bulk_paste_or_fill"]
+            entry["sg21_r30_bulk_kd_le1"] = v21_kd1["sig_bulk_paste_or_fill"]
+            entry["sg21_r30_bulk_kd_le2"] = v21_kd2["sig_bulk_paste_or_fill"]
+            entry["sg21_r30_cand_kd_le2_flagged"] = v21_kd2["sig_sg21_all"]
         rows.append(entry)
     return rows
 
 
 def build_real21_cohort_audit_rows() -> list[dict]:
     """Audit historical cumulative n=21 real-human strata + token clamping + CF_LIT4 upper-bound cutoff failure."""
-    return _audit_cohort_records(REAL21_COHORT_RECORDS, include_cf_lit5=False)
+    return _audit_cohort_records(REAL21_COHORT_RECORDS, include_cf_lit5=False, bulk_paste_max_keydown=0)
 
 
 def build_real25_cohort_audit_rows() -> list[dict]:
     """Audit cumulative n=25 real-human strata, 30s Q3 re-edit tails, external iOS streaming voice, and CF_LIT5."""
-    return _audit_cohort_records(REAL25_COHORT_RECORDS, include_cf_lit5=True)
+    return _audit_cohort_records(REAL25_COHORT_RECORDS, include_cf_lit5=True, bulk_paste_max_keydown=0)
 
 
 def build_real26_cohort_audit_rows() -> list[dict]:
     """Audit cumulative n=26 (n_indep=23) real-human strata including 12/18 Android 30s 2beolsik QWERTY."""
-    return _audit_cohort_records(REAL26_COHORT_RECORDS, include_cf_lit5=True)
+    return _audit_cohort_records(REAL26_COHORT_RECORDS, include_cf_lit5=True, bulk_paste_max_keydown=0)
+
+
+def build_real30_cohort_audit_rows() -> list[dict]:
+    """Audit cumulative n=30 (n_indep=27, 2026-12-18 evening) real-human strata & COH-R30b default K=2 audit."""
+    return _audit_cohort_records(REAL30_COHORT_RECORDS, include_cf_lit5=True, include_r30_bulk_sweep=True)
 
 
 def run_lit_r3() -> dict:
@@ -378,26 +457,30 @@ def run_lit_r3() -> dict:
     real21_rows = build_real21_cohort_audit_rows()
     real25_rows = build_real25_cohort_audit_rows()
     real26_rows = build_real26_cohort_audit_rows()
+    real30_rows = build_real30_cohort_audit_rows()
     _write_csv(OUT_PPV_CSV, ppv_rows)
     _write_csv(OUT_STRATEGY_CSV, STRATEGY_COVERAGE_ROWS)
     if not OUT_REAL21_CSV.exists():
         _write_csv(OUT_REAL21_CSV, real21_rows)
     if not OUT_REAL25_CSV.exists():
         _write_csv(OUT_REAL25_CSV, real25_rows)
-    _write_csv(OUT_REAL26_CSV, real26_rows)
+    if not OUT_REAL26_CSV.exists():
+        _write_csv(OUT_REAL26_CSV, real26_rows)
+    _write_csv(OUT_REAL30_CSV, real30_rows)
     return {
         "ppv_rows": ppv_rows,
         "strategy_rows": STRATEGY_COVERAGE_ROWS,
         "real21_rows": real21_rows,
         "real25_rows": real25_rows,
         "real26_rows": real26_rows,
+        "real30_rows": real30_rows,
     }
 
 
 def main() -> int:
     res = run_lit_r3()
-    print("=== KBD-R1 REAL n=26 (n_indep=23) CUMULATIVE AUDIT & CF_LIT4/CF_LIT5 CHECK ===")
-    for r in res["real26_rows"]:
+    print("=== COH-R30 REAL n=30 (n_indep=27) CUMULATIVE AUDIT & BULK_KD SWEEP ===")
+    for r in res["real30_rows"]:
         print(
             f"{r['stratum']:40s} | age={r['age_band']:19s} | ime={r['ime_comp_bp_raw']:4d}bp (tok={r['sg2_token_ime_bp_clamped']:3d}) | "
             f"SG2.0={r['sg20_flagged']} | SG2.1={r['sg21_cand_flagged']} | chunk={r['diag_chunk_dictation']} | "

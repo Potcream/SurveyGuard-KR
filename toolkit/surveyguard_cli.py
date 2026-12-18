@@ -2731,7 +2731,7 @@ let curFieldStat=null;
 function medianArr(a){if(!a.length)return 0;const s=[...a].sort((x,y)=>x-y),m=Math.floor(s.length/2);return s.length%2===1?s[m]:(s[m-1]+s[m])/2;}
 
 const kstIso=()=>new Date(Date.now()+32400000).toISOString().slice(0,19)+'+09:00';
-document.addEventListener('focusin',e=>{if(inSurvey&&isTxtBox(e.target)){lastTextFocusTs=performance.now();curFieldStat={el:e.target,kd:0,inp:0};}},true);
+document.addEventListener('focusin',e=>{if(inSurvey&&isTxtBox(e.target)){lastTextFocusTs=performance.now();curFieldStat={el:e.target,kd:0,inp:0,dictTr:0};}},true);
 document.addEventListener('keydown',e=>{if(inSurvey&&e.isTrusted&&(e.key==='Enter'||e.key===' '||e.key==='Spacebar'||(e.key&&e.key.indexOf('Arrow')===0)))lastActKeyTs=performance.now();if(inSurvey&&isTxtBox(e.target)&&!e.ctrlKey&&!e.metaKey&&!e.altKey){meta.keydownTotal++;if(curFieldStat&&curFieldStat.el===e.target)curFieldStat.kd++;}if(inSurvey&&!e.ctrlKey&&!e.metaKey&&!e.altKey&&e.key&&e.key.length===1)meta.keydownPrintable++;},true);
 document.addEventListener('keyup',e=>{if(inSurvey&&e.isTrusted&&(e.key==='Enter'||e.key===' '||e.key==='Spacebar'||(e.key&&e.key.indexOf('Arrow')===0)))lastActKeyTs=performance.now();},true);
 document.addEventListener('pointerdown',e=>{if(inSurvey&&e.pointerType==='touch')meta.touchSession=1;},{passive:true});
@@ -2753,11 +2753,11 @@ document.addEventListener('input',e=>{
  if(!inSurvey) return;
  const t=e.target;if(!isTxtBox(t))return;
  meta.inputEvents++;
- if(!curFieldStat||curFieldStat.el!==t) curFieldStat={el:t,kd:0,inp:0};
+ if(!curFieldStat||curFieldStat.el!==t) curFieldStat={el:t,kd:0,inp:0,dictTr:0};
  curFieldStat.inp++;
  const it=e.inputType||'';
  if(it==='insertFromPaste'){meta.pasteCount++;return;}
- if(it==='insertDictationResult'){if(e.isTrusted)meta.dictationChunks++;else meta.programmaticInserts++;return;}
+ if(it==='insertDictationResult'){if(e.isTrusted){meta.dictationChunks++;curFieldStat.dictTr++;}else meta.programmaticInserts++;return;}
  const sinceFocus=lastTextFocusTs>0?(performance.now()-lastTextFocusTs):9999;
  const data=typeof e.data==='string'?e.data:'';
  const hm=data.match(/[가-힣]/g);const hLen=hm?hm.length:0;
@@ -2807,7 +2807,7 @@ function renderQ(){
  }
  document.querySelector('#prev').onclick=()=>{screenMs[idx]+=performance.now()-screenStart;if(idx>0){idx--;renderQ();}else showIntro();};
  document.querySelector('#next').onclick=()=>{
-  if(isOpenText&&curFieldStat&&curFieldStat.el===document.querySelector('#txt-ans')){const hm=String(answers[idx]||'').match(/[가-힣]/g);if(hm&&hm.length>=6&&curFieldStat.inp===1&&curFieldStat.kd===0)meta.bulkNoKdFields++;curFieldStat=null;}
+  if(isOpenText&&curFieldStat&&curFieldStat.el===document.querySelector('#txt-ans')){const hm=String(answers[idx]||'').match(/[가-힣]/g);if(hm&&hm.length>=6&&curFieldStat.inp===1&&curFieldStat.kd<=2&&!curFieldStat.dictTr)meta.bulkNoKdFields++;curFieldStat=null;}
   if(q.type!=='optional_tail'&&!String(answers[idx]||'').trim()){document.querySelector('#err').textContent='응답을 입력하거나 선택해 주세요.';return;}
   screenMs[idx]+=performance.now()-screenStart;
   if(++idx>=qs.length) finish(); else renderQ();

@@ -18,6 +18,11 @@ for p in (str(DETECTOR_DIR), str(TOOLKIT_DIR)):
     if p not in sys.path:
         sys.path.insert(0, p)
 
+from coh_r30_gate_audit import (  # noqa: E402
+    COH_R30_CDP_PROBE_CSV,
+    OUT_BULK_KD_SENS_CSV,
+    run_coh_r30_audit,
+)
 from conformal_and_r4_planner import (  # noqa: E402
     OUT_LAYOUT_PRIOR_CSV,
     OUT_PLAN_CSV,
@@ -39,6 +44,7 @@ from literature_synthesis_and_ppv import (  # noqa: E402
     OUT_REAL21_CSV,
     OUT_REAL25_CSV,
     OUT_REAL26_CSV,
+    OUT_REAL30_CSV,
     OUT_STRATEGY_CSV,
     run_lit_r3,
 )
@@ -124,16 +130,20 @@ class Ss5CampaignIntegrityTests(unittest.TestCase):
         self.assertEqual(params["ios_keydown_floor_bp"].default, 180)
         self.assertEqual(params["ime_comp_floor_bp"].default, 50)
         self.assertEqual(params["bulk_paste_min_hangul"].default, 6)
+        self.assertEqual(params["bulk_paste_max_keydown"].default, 2)
         self.assertTrue(OUT_REAL21_CSV.exists())
         self.assertTrue(OUT_REAL25_CSV.exists())
         self.assertTrue(OUT_REAL26_CSV.exists())
+        self.assertTrue(OUT_REAL30_CSV.exists())
         self.assertTrue(CDP_PROBE_CSV.exists())
+        self.assertTrue(COH_R30_CDP_PROBE_CSV.exists())
 
         lit = run_lit_r3()
         ss2 = run_ss_r2()
         ss3 = run_ss_r3()
         ss4 = run_ss4()
         kbd_rows = run_kbd_layout_inference()
+        coh30 = run_coh_r30_audit()
 
         pairs: list[tuple[Path, str, list[dict]]] = [
             (OUT_TAXONOMY_CSV, "utf-8", build_external_typing_taxonomy()),
@@ -152,10 +162,12 @@ class Ss5CampaignIntegrityTests(unittest.TestCase):
             (OUT_PPV_CSV, "utf-8-sig", lit["ppv_rows"]),
             (OUT_STRATEGY_CSV, "utf-8-sig", lit["strategy_rows"]),
             (OUT_REAL26_CSV, "utf-8-sig", lit["real26_rows"]),
+            (OUT_REAL30_CSV, "utf-8-sig", lit["real30_rows"]),
             (OUT_INFERENCE_CSV, "utf-8-sig", kbd_rows),
+            (OUT_BULK_KD_SENS_CSV, "utf-8-sig", coh30["bulk_rows"]),
             (OUT_MATRIX_CSV, "utf-8", build_multilayer_matrix()),
         ]
-        self.assertEqual(len(pairs), 18)
+        self.assertEqual(len(pairs), 20)
         for csv_path, enc, mem_rows in pairs:
             self.assertTrue(csv_path.exists(), f"Missing {csv_path}")
             with csv_path.open("r", encoding=enc, newline="") as fh:

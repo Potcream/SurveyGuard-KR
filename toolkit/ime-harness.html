@@ -651,7 +651,7 @@
         rec.ime_comp_bp = hCnt > 0 ? Math.min(999, Math.round((rec.comp_update / hCnt) * 100)) : 0;
         rec.keydown_per_syl_bp = hCnt > 0 ? Math.min(999, Math.round((rec.keydown_total / hCnt) * 100)) : 0;
         rec.input_per_syl_bp = hCnt > 0 ? Math.min(999, Math.round((rec.input_events / hCnt) * 100)) : 0;
-        rec.bulk_no_kd = (hCnt >= 6 && rec.input_events === 1 && rec.keydown_total === 0 &&
+        rec.bulk_no_kd = (hCnt >= 6 && rec.input_events === 1 && rec.keydown_total <= 2 &&
           rec.beforeinput_dictation_trusted === 0) ? 1 : 0;
         var pasteAny = rec.paste_events + rec.beforeinput_paste;
         rec.voice_dictation_sg2 = (pasteAny === 0 && rec.programmatic_inserts === 0 &&
@@ -776,7 +776,7 @@
       '<h1>캘리브레이션 수치 요약 (Zero-PII)</h1>' +
       '<div class="notice"><b>참고용 민감도·기준선 진단치 (자동 배제 금지):</b> 아래 플래그는 <code>SG2.0</code>과 <code>SG2.1-candidate</code> 규칙 비교 연구용이며 원문 텍스트는 이미 파기되었습니다.</div>' +
       '<code class="tok" id="session-sg2-token">' + esc(sessionSg2) + '</code>' +
-      '<table><thead><tr><th>과제</th><th class="num">음절</th><th class="num">조합(bp)</th><th class="num">키다운(bp)</th><th class="num">input</th><th class="num">bulk_0kd / chunk</th><th>진단 참고 (`SG2.0` / `SG2.1`)</th></tr></thead><tbody>' +
+      '<table><thead><tr><th>과제</th><th class="num">음절</th><th class="num">조합(bp)</th><th class="num">키다운(bp)</th><th class="num">input</th><th class="num">bulk_kd<=2 / chunk</th><th>진단 참고 (`SG2.0` / `SG2.1`)</th></tr></thead><tbody>' +
       '<tr><td>T1 자연 타이핑</td><td class="num">' + t1.hangul_cnt + '</td><td class="num">' + t1.ime_comp_bp + '</td><td class="num">' + t1.keydown_per_syl_bp + '</td><td class="num">' + t1.input_events + '</td><td class="num">' + t1.bulk_no_kd + ' / ' + t1.chunk_dictation_candidates + '</td><td>' + sg20T1Flag + ' / ' + sg21T1Flag + '</td></tr>' +
       '<tr><td>T2 음성 입력' + (sessionState.t2_skipped ? ' (건너뜀)' : '') + '</td><td class="num">' + t2.hangul_cnt + '</td><td class="num">' + t2.ime_comp_bp + '</td><td class="num">' + t2.keydown_per_syl_bp + '</td><td class="num">' + t2.input_events + '</td><td class="num">' + t2.bulk_no_kd + ' / ' + t2.chunk_dictation_candidates + '</td><td>0x800=' + t2.voice_dictation_sg2 + ' (신뢰=' + t2.beforeinput_dictation_trusted + ')</td></tr>' +
       '<tr><td>T3 붙여넣기</td><td class="num">' + t3.hangul_cnt + '</td><td class="num">' + t3.ime_comp_bp + '</td><td class="num">' + t3.keydown_per_syl_bp + '</td><td class="num">' + t3.input_events + '</td><td class="num">' + t3.bulk_no_kd + ' / ' + t3.chunk_dictation_candidates + '</td><td>' + sg20T3Flag + ' / ' + sg21T3Flag + '</td></tr>' +

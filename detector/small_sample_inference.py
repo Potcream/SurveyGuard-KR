@@ -1,7 +1,7 @@
 """Five-guardrail syllable-structure offset & exposure-aware small-sample inference (SS-R3 / SS-R3R, stdlib only).
 
 Implements deterministic numerical quadrature (grid Bayes over Negative Binomial and unclamped
-signed log-ratio Student-t models) on the 12/17 locked-snapshot n=25 (n_indep=22) human cohort (current baseline: 12/18 n=26, n_indep=23) without third-party
+signed log-ratio Student-t models) on the 12/17 locked-snapshot n=25 (n_indep=22) human cohort (current baseline: 2026-12-18 evening n=30, n_indep=27) without third-party
 dependencies or raw PII:
   (a) Structural-zero iOS separation (kd vs comp).
   (b) Automata-derived text-complexity offset M_i(L_i, Delta_i), empirical IME cu/kd non-1:1
@@ -172,6 +172,82 @@ R26_RECORD: dict[str, Any] = {
     "min2b": None,
 }
 LOCKED_N26_RECORDS: list[dict[str, Any]] = [dict(r) for r in LOCKED_N25_RECORDS] + [R26_RECORD]
+
+# 2026-12-18 evening 27th-30th real-human cohort additions (Zero-PII aggregate counts only; external friend-link responses).
+R27_RECORD: dict[str, Any] = {
+    "obs_id": "R27",
+    "date_kst": "2026-12-18",
+    "os": "ios",
+    "reported_layout": "잘 모름",
+    "effective_layout": "ios_jamo_kd",
+    "age_band": "20s",
+    "is_self": 0,
+    "L": 9,
+    "total_chars": 12,
+    "cs": 0,
+    "cu": 0,
+    "ce": 0,
+    "kd": 26,
+    "inp": 44,
+    "min2b": None,
+}
+R28_RECORD: dict[str, Any] = {
+    "obs_id": "R28",
+    "date_kst": "2026-12-18",
+    "os": "android",
+    "reported_layout": "천지인",
+    "effective_layout": "cheonjiin",
+    "age_band": "30s",
+    "is_self": 0,
+    "L": 3,
+    "total_chars": 3,
+    "cs": 1,
+    "cu": 10,
+    "ce": 1,
+    "kd": 10,
+    "inp": 10,
+    "min2b": None,
+}
+R29_RECORD: dict[str, Any] = {
+    "obs_id": "R29",
+    "date_kst": "2026-12-18",
+    "os": "ios",
+    "reported_layout": "2벌식",
+    "effective_layout": "ios_jamo_kd",
+    "age_band": "30s",
+    "is_self": 0,
+    "L": 15,
+    "total_chars": 19,
+    "cs": 0,
+    "cu": 0,
+    "ce": 0,
+    "kd": 63,
+    "inp": 98,
+    "min2b": None,
+}
+R30_RECORD: dict[str, Any] = {
+    "obs_id": "R30",
+    "date_kst": "2026-12-18",
+    "os": "android",
+    "reported_layout": "잘 모름",
+    "effective_layout": "unknown_android",
+    "age_band": "30s",
+    "is_self": 0,
+    "L": 10,
+    "total_chars": 12,
+    "cs": 3,
+    "cu": 23,
+    "ce": 3,
+    "kd": 25,
+    "inp": 25,
+    "min2b": None,
+}
+LOCKED_N30_RECORDS: list[dict[str, Any]] = [dict(r) for r in LOCKED_N26_RECORDS] + [
+    R27_RECORD,
+    R28_RECORD,
+    R29_RECORD,
+    R30_RECORD,
+]
 
 # Deprecated legacy fixed constants retained strictly as rejected counterfactual T1 benchmarks.
 LEGACY_FIXED_CONSTANTS_REJECTED = {

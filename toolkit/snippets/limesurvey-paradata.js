@@ -259,7 +259,7 @@
   function getFieldStat(el) {
     var st = fieldStats.get(el);
     if (!st) {
-      st = { kd: 0, inp: 0, countedBulk: false };
+      st = { kd: 0, inp: 0, dictTr: 0, countedBulk: false };
       fieldStats.set(el, st);
       textTargets.add(el);
     }
@@ -298,8 +298,12 @@
       return;
     }
     if (it === 'insertDictationResult') {
-      if (e.isTrusted) state.dictationChunks = (state.dictationChunks || 0) + 1;
-      else state.programmaticInserts = (state.programmaticInserts || 0) + 1;
+      if (e.isTrusted) {
+        state.dictationChunks = (state.dictationChunks || 0) + 1;
+        fs.dictTr += 1;
+      } else {
+        state.programmaticInserts = (state.programmaticInserts || 0) + 1;
+      }
       return;
     }
     var sinceFocus = lastTextFocusTs > 0 ? (performance.now() - lastTextFocusTs) : 9999;
@@ -329,7 +333,7 @@
       if (el === target || el.offsetParent === null) return;
       var fs = fieldStats.get(el);
       var m = String(el.value || '').match(/[가-힣]/g);
-      if (fs && !fs.countedBulk && m && m.length >= 6 && fs.inp === 1 && fs.kd === 0) {
+      if (fs && !fs.countedBulk && m && m.length >= 6 && fs.inp === 1 && fs.kd <= 2 && !fs.dictTr) {
         fs.countedBulk = true;
         state.bulkNoKdFields = (state.bulkNoKdFields || 0) + 1;
       }

@@ -241,7 +241,7 @@
       var hm = String(ta.value || '').match(/[가-힣]/g);
       var hCnt = hm ? hm.length : 0;
       state.hangulCnt += hCnt;
-      if (hCnt >= 6 && localInp === 1 && localKd === 0 && localDictTr === 0) {
+      if (hCnt >= 6 && localInp === 1 && localKd <= 2 && localDictTr === 0) {
         state.bulkNoKdFields++;
       }
       // Immediate Zero-PII scrub: wipe textarea value before moving on

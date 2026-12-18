@@ -310,7 +310,41 @@ class ImeHarnessAnalyzerTests(unittest.TestCase):
             recs = load_harness_records([p2, p1])
             self.assertEqual(len(recs), 3)
             self.assertEqual([r["kbd_layout"] for r in recs], ["천지인", "cohort_unspecified", "2벌식"])
+            self.assertEqual(recs[0]["t3_bulk_no_kd"], 1)
             self.assertEqual(recs[1]["t2_chunk_dictation_candidates"], 1)
+
+            # COH-R30b default K=2 catches kd=1..2 bulk_no_kd, skips kd=3, and exempts trusted 0x800 dictation
+            s_kd2 = sanitize_cohort_json_payload(
+                {
+                    "source": "friend",
+                    "touch_device": True,
+                    "metrics": {
+                        "q1": {"hangulSyllables": 10, "compositionUpdateCount": 30, "keydownCount": 30, "inputCount": 30},
+                        "q2": {"hangulSyllables": 10, "compositionUpdateCount": 0, "keydownCount": 2, "inputCount": 1, "pasteCount": 0, "dictationTrustedCount": 0},
+                        "q3": {"hangulSyllables": 10, "compositionUpdateCount": 0, "keydownCount": 2, "inputCount": 1, "pasteCount": 0, "dictationTrustedCount": 1},
+                    },
+                },
+                source_label="synthetic-kd2-0x800",
+            )
+            self.assertEqual(s_kd2["t3_bulk_no_kd"], 1)
+            self.assertEqual(s_kd2["t2_bulk_no_kd"], 0)
+            sc_kd2 = score_harness_row(s_kd2)
+            self.assertEqual(sc_kd2["t3_bulk_no_kd"], 1)
+            self.assertEqual(sc_kd2["t2_sg21_cand_flagged"], 0)
+
+            s_kd3 = sanitize_cohort_json_payload(
+                {
+                    "source": "friend",
+                    "touch_device": True,
+                    "metrics": {
+                        "q1": {"hangulSyllables": 10, "compositionUpdateCount": 30, "keydownCount": 30, "inputCount": 30},
+                        "q2": {"hangulSyllables": 10, "compositionUpdateCount": 0, "keydownCount": 3, "inputCount": 1, "pasteCount": 0, "dictationTrustedCount": 0},
+                        "q3": {"hangulSyllables": 10, "compositionUpdateCount": 0, "keydownCount": 30, "inputCount": 30, "pasteCount": 0},
+                    },
+                },
+                source_label="synthetic-kd3",
+            )
+            self.assertEqual(s_kd3["t3_bulk_no_kd"], 0)
 
             res = summarize_harness_records(recs, promotion_min_n=30)
             out_dir = d / "out"

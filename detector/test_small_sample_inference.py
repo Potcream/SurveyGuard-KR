@@ -14,6 +14,7 @@ if str(DETECTOR_DIR) not in sys.path:
 from small_sample_inference import (  # noqa: E402
     LOCKED_N25_RECORDS,
     LOCKED_N26_RECORDS,
+    LOCKED_N30_RECORDS,
     OUT_CF_MODELS_CSV,
     OUT_POSTERIOR_CSV,
     OUT_SENS_CSV,
@@ -55,6 +56,17 @@ class SmallSampleInferenceTests(unittest.TestCase):
         self.assertEqual(r26["obs_id"], "R26")
         self.assertEqual(r26["effective_layout"], "2beolsik_qwerty")
         self.assertEqual((r26["L"], r26["cu"], r26["kd"]), (11, 68, 78))
+
+    def test_locked_n30_preserves_n26_and_adds_r27_to_r30(self) -> None:
+        self.assertEqual(len(LOCKED_N26_RECORDS), 26)
+        self.assertEqual(len(LOCKED_N30_RECORDS), 30)
+        self.assertEqual(sum(1 for r in LOCKED_N30_RECORDS if r["is_self"] == 0), 27)
+        self.assertEqual(sum(1 for r in LOCKED_N30_RECORDS if r["os"] == "ios"), 17)
+        self.assertEqual(sum(1 for r in LOCKED_N30_RECORDS if r["os"] == "android"), 10)
+        self.assertEqual(sum(1 for r in LOCKED_N30_RECORDS if r["os"] == "android" and r["is_self"] == 0), 7)
+        self.assertEqual([r["obs_id"] for r in LOCKED_N30_RECORDS[-4:]], ["R27", "R28", "R29", "R30"])
+        self.assertEqual(LOCKED_N30_RECORDS[-3]["effective_layout"], "cheonjiin")
+        self.assertEqual(LOCKED_N30_RECORDS[-1]["effective_layout"], "unknown_android")
 
     def test_locked_n25_five_guardrails_truncation_sensitivity_and_unknown_pi_grid(self) -> None:
         self.assertEqual(len(LOCKED_N25_RECORDS), 25)

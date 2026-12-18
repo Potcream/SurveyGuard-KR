@@ -1,0 +1,43 @@
+﻿bulk_max_kd,group_id,data_origin,eval_role,n_rows,sg20_flagged_n,sg20_flagged_pct,sg21_bulk_n,sg21_bulk_pct,sg21_all_n,sg21_all_pct,diagnostic_note
+0,real_n30_q1_natural,real_human_cohort_n30,fpr_target_0,30,17,56.67,0,0.0,0,0.0,Q1 natural typing (iOS 17 + Android 10 + PC 3)
+0,real_n29_no_r28_q1_natural,real_human_cohort_n29_excl_r28,fpr_target_0,29,17,58.62,0,0.0,0,0.0,Q1 natural typing excluding R28 sensitivity
+0,real_n30_q2_all,real_human_cohort_n30,catch_target_100,30,30,100.0,26,86.67,30,100.0,Q2 all (25 paste + 5 paste-less clipboard panel)
+0,real_n29_no_r28_q2_all,real_human_cohort_n29_excl_r28,catch_target_100,29,29,100.0,26,89.66,29,100.0,Q2 all excluding R28 (25 paste + 4 paste-less)
+0,real_n30_q2_pasteless_panel,real_human_cohort_n30,catch_target_100,5,5,100.0,1,20.0,5,100.0,Q2 paste-less only (1 kd=0 + 3 kd=1 incl. R28 + 1 R30 kd=2)
+0,real_n29_no_r28_q2_pasteless_panel,real_human_cohort_n29_excl_r28,catch_target_100,4,4,100.0,1,25.0,4,100.0,Q2 paste-less excl. R28 (1 kd=0 + 2 kd=1 + 1 R30 kd=2)
+0,real_n9_q3_typed_and_ios_voice,real_human_cohort_n30,bulk_fp_target_0,9,4,44.44,0,0.0,2,22.22,Q3 logged rows (7 typed edits + 2 external iOS streaming voice)
+0,synthetic_trackc2_ios_moakey_ctrl,synthetic_trackc2_edge_cdp,fpr_target_0,30,15,50.0,0,0.0,0,0.0,Track C-2 synthetic mobile touch controls (iOS 15 + MoaKey 15)
+0,synthetic_trackc2_mic_chunks,synthetic_trackc2_edge_cdp,bulk_fp_target_0,15,10,66.67,0,0.0,10,66.67,"Track C-2 synthetic streaming mic chunks (15; bulk_fp=0%, baseline SG2.1=66.67%)"
+0,synthetic_edge_cdp_clip_long18,synthetic_edge_cdp_ime_harness,catch_target_100,3,3,100.0,1,33.33,3,100.0,Edge+CDP 18-syl paste-less insertText kd=0/1/2 (voice=0)
+0,synthetic_edge_cdp_clip_short10,synthetic_edge_cdp_ime_harness,catch_target_100,3,0,0.0,1,33.33,1,33.33,Edge+CDP 10-syl paste-less insertText kd=0/1/2 (triggers voice=1)
+0,synthetic_edge_cdp_controls,synthetic_edge_cdp_ime_harness,fpr_target_0,5,1,20.0,0,0.0,0,0.0,Edge+CDP synthetic controls (Android IME + iOS jamo + 2-chunk voice kd=0..2)
+0,synthetic_edge_cdp_voice_short10_oneshot_overlap,synthetic_edge_cdp_ime_harness,overlap_risk_boundary,2,0,0.0,0,0.0,0,0.0,Edge+CDP 10-syl unflagged single-shot voice kd=1..2 (insertDictationResult=0; overlaps clip_short10 at K<=2; no real-human data)
+0,synthetic_trusted_0x800_short10_oneshot_kd0_2,synthetic_unit_0x800_boundary,fpr_target_0,3,0,0.0,0,0.0,0,0.0,Synthetic trusted insertDictationResult (0x800) 10-syl single-shot kd=0/1/2 (exempt across K=0/1/2)
+1,real_n30_q1_natural,real_human_cohort_n30,fpr_target_0,30,17,56.67,0,0.0,0,0.0,Q1 natural typing (iOS 17 + Android 10 + PC 3)
+1,real_n29_no_r28_q1_natural,real_human_cohort_n29_excl_r28,fpr_target_0,29,17,58.62,0,0.0,0,0.0,Q1 natural typing excluding R28 sensitivity
+1,real_n30_q2_all,real_human_cohort_n30,catch_target_100,30,30,100.0,29,96.67,30,100.0,Q2 all (25 paste + 5 paste-less clipboard panel)
+1,real_n29_no_r28_q2_all,real_human_cohort_n29_excl_r28,catch_target_100,29,29,100.0,28,96.55,29,100.0,Q2 all excluding R28 (25 paste + 4 paste-less)
+1,real_n30_q2_pasteless_panel,real_human_cohort_n30,catch_target_100,5,5,100.0,4,80.0,5,100.0,Q2 paste-less only (1 kd=0 + 3 kd=1 incl. R28 + 1 R30 kd=2)
+1,real_n29_no_r28_q2_pasteless_panel,real_human_cohort_n29_excl_r28,catch_target_100,4,4,100.0,3,75.0,4,100.0,Q2 paste-less excl. R28 (1 kd=0 + 2 kd=1 + 1 R30 kd=2)
+1,real_n9_q3_typed_and_ios_voice,real_human_cohort_n30,bulk_fp_target_0,9,4,44.44,0,0.0,2,22.22,Q3 logged rows (7 typed edits + 2 external iOS streaming voice)
+1,synthetic_trackc2_ios_moakey_ctrl,synthetic_trackc2_edge_cdp,fpr_target_0,30,15,50.0,0,0.0,0,0.0,Track C-2 synthetic mobile touch controls (iOS 15 + MoaKey 15)
+1,synthetic_trackc2_mic_chunks,synthetic_trackc2_edge_cdp,bulk_fp_target_0,15,10,66.67,0,0.0,10,66.67,"Track C-2 synthetic streaming mic chunks (15; bulk_fp=0%, baseline SG2.1=66.67%)"
+1,synthetic_edge_cdp_clip_long18,synthetic_edge_cdp_ime_harness,catch_target_100,3,3,100.0,2,66.67,3,100.0,Edge+CDP 18-syl paste-less insertText kd=0/1/2 (voice=0)
+1,synthetic_edge_cdp_clip_short10,synthetic_edge_cdp_ime_harness,catch_target_100,3,0,0.0,2,66.67,2,66.67,Edge+CDP 10-syl paste-less insertText kd=0/1/2 (triggers voice=1)
+1,synthetic_edge_cdp_controls,synthetic_edge_cdp_ime_harness,fpr_target_0,5,1,20.0,0,0.0,0,0.0,Edge+CDP synthetic controls (Android IME + iOS jamo + 2-chunk voice kd=0..2)
+1,synthetic_edge_cdp_voice_short10_oneshot_overlap,synthetic_edge_cdp_ime_harness,overlap_risk_boundary,2,0,0.0,1,50.0,1,50.0,Edge+CDP 10-syl unflagged single-shot voice kd=1..2 (insertDictationResult=0; overlaps clip_short10 at K<=2; no real-human data)
+1,synthetic_trusted_0x800_short10_oneshot_kd0_2,synthetic_unit_0x800_boundary,fpr_target_0,3,0,0.0,0,0.0,0,0.0,Synthetic trusted insertDictationResult (0x800) 10-syl single-shot kd=0/1/2 (exempt across K=0/1/2)
+2,real_n30_q1_natural,real_human_cohort_n30,fpr_target_0,30,17,56.67,0,0.0,0,0.0,Q1 natural typing (iOS 17 + Android 10 + PC 3)
+2,real_n29_no_r28_q1_natural,real_human_cohort_n29_excl_r28,fpr_target_0,29,17,58.62,0,0.0,0,0.0,Q1 natural typing excluding R28 sensitivity
+2,real_n30_q2_all,real_human_cohort_n30,catch_target_100,30,30,100.0,30,100.0,30,100.0,Q2 all (25 paste + 5 paste-less clipboard panel)
+2,real_n29_no_r28_q2_all,real_human_cohort_n29_excl_r28,catch_target_100,29,29,100.0,29,100.0,29,100.0,Q2 all excluding R28 (25 paste + 4 paste-less)
+2,real_n30_q2_pasteless_panel,real_human_cohort_n30,catch_target_100,5,5,100.0,5,100.0,5,100.0,Q2 paste-less only (1 kd=0 + 3 kd=1 incl. R28 + 1 R30 kd=2)
+2,real_n29_no_r28_q2_pasteless_panel,real_human_cohort_n29_excl_r28,catch_target_100,4,4,100.0,4,100.0,4,100.0,Q2 paste-less excl. R28 (1 kd=0 + 2 kd=1 + 1 R30 kd=2)
+2,real_n9_q3_typed_and_ios_voice,real_human_cohort_n30,bulk_fp_target_0,9,4,44.44,0,0.0,2,22.22,Q3 logged rows (7 typed edits + 2 external iOS streaming voice)
+2,synthetic_trackc2_ios_moakey_ctrl,synthetic_trackc2_edge_cdp,fpr_target_0,30,15,50.0,0,0.0,0,0.0,Track C-2 synthetic mobile touch controls (iOS 15 + MoaKey 15)
+2,synthetic_trackc2_mic_chunks,synthetic_trackc2_edge_cdp,bulk_fp_target_0,15,10,66.67,0,0.0,10,66.67,"Track C-2 synthetic streaming mic chunks (15; bulk_fp=0%, baseline SG2.1=66.67%)"
+2,synthetic_edge_cdp_clip_long18,synthetic_edge_cdp_ime_harness,catch_target_100,3,3,100.0,3,100.0,3,100.0,Edge+CDP 18-syl paste-less insertText kd=0/1/2 (voice=0)
+2,synthetic_edge_cdp_clip_short10,synthetic_edge_cdp_ime_harness,catch_target_100,3,0,0.0,3,100.0,3,100.0,Edge+CDP 10-syl paste-less insertText kd=0/1/2 (triggers voice=1)
+2,synthetic_edge_cdp_controls,synthetic_edge_cdp_ime_harness,fpr_target_0,5,1,20.0,0,0.0,0,0.0,Edge+CDP synthetic controls (Android IME + iOS jamo + 2-chunk voice kd=0..2)
+2,synthetic_edge_cdp_voice_short10_oneshot_overlap,synthetic_edge_cdp_ime_harness,overlap_risk_boundary,2,0,0.0,2,100.0,2,100.0,Edge+CDP 10-syl unflagged single-shot voice kd=1..2 (insertDictationResult=0; overlaps clip_short10 at K<=2; no real-human data)
+2,synthetic_trusted_0x800_short10_oneshot_kd0_2,synthetic_unit_0x800_boundary,fpr_target_0,3,0,0.0,0,0.0,0,0.0,Synthetic trusted insertDictationResult (0x800) 10-syl single-shot kd=0/1/2 (exempt across K=0/1/2)

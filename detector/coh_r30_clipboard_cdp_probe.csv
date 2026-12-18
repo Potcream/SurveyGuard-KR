@@ -1,0 +1,14 @@
+﻿scenario_id,data_origin,scenario_group,platform_bucket,ua_ios_webkit,touch_session,hangul_cnt,comp_update,ime_comp_bp,keydown_total,keydown_per_syl_bp,input_events,paste_events,beforeinput_paste,beforeinput_dictation_trusted,bulk_no_kd,voice_dictation_sg2,chunk_dictation_candidates
+cdp_clip_panel_long18_kd0,synthetic_edge_cdp_ime_harness,clip_long18,android_browser,0,1,18,0,0,0,0,1,0,0,0,1,0,0
+cdp_clip_panel_long18_kd1,synthetic_edge_cdp_ime_harness,clip_long18,android_browser,0,1,18,0,0,1,6,1,0,0,0,1,0,0
+cdp_clip_panel_long18_kd2,synthetic_edge_cdp_ime_harness,clip_long18,android_browser,0,1,18,0,0,2,11,1,0,0,0,1,0,0
+cdp_clip_panel_short10_kd0,synthetic_edge_cdp_ime_harness,clip_short10,android_browser,0,1,10,0,0,0,0,1,0,0,0,1,1,1
+cdp_clip_panel_short10_kd1,synthetic_edge_cdp_ime_harness,clip_short10,android_browser,0,1,10,0,0,1,10,1,0,0,0,1,1,1
+cdp_clip_panel_short10_kd2,synthetic_edge_cdp_ime_harness,clip_short10,android_browser,0,1,10,0,0,2,20,1,0,0,0,1,1,1
+cdp_ctrl_android_normal_typing,synthetic_edge_cdp_ime_harness,control,android_browser,0,1,11,29,264,24,218,29,0,0,0,0,0,0
+cdp_ctrl_ios_normal_typing,synthetic_edge_cdp_ime_harness,control,ios_webkit,1,1,10,0,0,30,300,10,0,0,0,0,0,0
+cdp_ctrl_multichunk_voice_android,synthetic_edge_cdp_ime_harness,control,android_browser,0,1,10,0,0,0,0,2,0,0,0,0,1,2
+cdp_voice_overlap_short10_oneshot_kd1,synthetic_edge_cdp_ime_harness,voice_short10_overlap_unflagged,android_browser,0,1,10,0,0,1,10,1,0,0,0,1,1,1
+cdp_voice_overlap_short10_oneshot_kd2,synthetic_edge_cdp_ime_harness,voice_short10_overlap_unflagged,android_browser,0,1,10,0,0,2,20,1,0,0,0,1,1,1
+cdp_ctrl_multichunk_voice_short10_kd1,synthetic_edge_cdp_ime_harness,control,android_browser,0,1,10,0,0,1,10,2,0,0,0,0,1,2
+cdp_ctrl_multichunk_voice_short10_kd2,synthetic_edge_cdp_ime_harness,control,android_browser,0,1,10,0,0,2,20,2,0,0,0,0,1,2
