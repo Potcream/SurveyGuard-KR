@@ -8,12 +8,12 @@
 
 해외 실험에서 LLM 에이전트는 설문의 표준 주의력 점검을 99.8% 통과했고[^1], 미국 옵트인 온라인 표본에서는 응답자의 18%가 함정 문항에 걸렸습니다[^2]. 한국에는 공공 설문이나 온라인 패널의 봇·AI 응답 비율을 잰 공식 통계가 아직 없습니다[^3]. 2026년 12월 18일 진행 중인 공공 설문·이벤트 198건(정부 참여 포털 84건 포함)을 읽기 전용으로 살펴보니, 포털 밖 114건은 모두 경품을 걸었고, 그중 본인확인 방식을 확인한 66건의 69.7%(46건)는 본인확인 없이(무인증 또는 SNS 아이디만 입력) 응답할 수 있었습니다[^4].
 
-출처별 수치와 조사 방법은 [노출 근거 정리](docs/public-survey-exposure-evidence-ko.md)에 있습니다.
+출처별 수치와 조사 방법은 [노출 근거 정리](https://github.com/Potcream/SurveyGuard-KR/blob/main/docs/public-survey-exposure-evidence-ko.md)에 있습니다.
 
 [^1]: Westwood, S. J. (2025). *PNAS*, 122(47), e2518075122. `o4-mini` 합성 응답자 6,000회 표준 주의점검 99.8% 통과.
 [^2]: Mercer, A. / Pew Research Center (2026.8.27.). *No Easy Fix for Bogus Respondents in Online Opt-In Polls*. 미국 성인 옵트인 `N=11,114` 중 1,963건(18%)이 함정 문항에 '예' 응답.
 [^3]: 한국조사협회 조사품질위원회 (2024.12.30.), 국가승인통계 12개 회원사 품질보고 내 봇·AI 통계 0건; 두잇서베이 (2026.12.14.·15.), 매크로·생성형 AI 응답 금지 공지(정량 비율 비공개).
-[^4]: SurveyGuard-KR 2026-12-18 실시간 스냅샷 [auditor/public_live_snapshot_20261218.csv](auditor/public_live_snapshot_20261218.csv) (`N=198` = 포털 84 + 비포털 114, 165개 기관; 첫 화면 내용을 볼 수 없어 29건 제외). 비포털 114건 모두 경품, 비포털 중 인증 방식을 확인한 66건 가운데 비인증·SNS 핸들만 46건(69.7%). 근거 문서: [docs/public-survey-exposure-evidence-ko.md](docs/public-survey-exposure-evidence-ko.md).
+[^4]: SurveyGuard-KR 2026-12-18 실시간 스냅샷 [auditor/public_live_snapshot_20261218.csv](https://github.com/Potcream/SurveyGuard-KR/blob/main/auditor/public_live_snapshot_20261218.csv) (`N=198` = 포털 84 + 비포털 114, 165개 기관; 첫 화면 내용을 볼 수 없어 29건 제외). 비포털 114건 모두 경품, 비포털 중 인증 방식을 확인한 66건 가운데 비인증·SNS 핸들만 46건(69.7%). 근거 문서: [docs/public-survey-exposure-evidence-ko.md](https://github.com/Potcream/SurveyGuard-KR/blob/main/docs/public-survey-exposure-evidence-ko.md).
 
 이 프로젝트의 앞선 공개 설문 점검, 정책 투표 시뮬레이션, 에이전트 투입 실험에서도 같은 취약성이 나타났습니다.
 
