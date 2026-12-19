@@ -3,6 +3,9 @@ import csv
 import math
 from pathlib import Path
 from random import Random
+from itertools import combinations
+
+from threads7_audit import audit
 
 ROOT = Path(__file__).parent
 CELLS = ("android_q", "android_c", "android_minor", "ios", "win", "mac")
@@ -120,5 +123,54 @@ def main():
                             ("synthetic_shift", [.1]*6, [.01]*6)]])
 
 
+def combined(omit=(), include_self=False):
+    ns = counts(include_self)
+    for r in audit():
+        if r["task"] != "Q1" or r["pid"] in omit:
+            continue
+        if r["sg21"]:
+            raise ValueError("Nonzero public Q1")
+        idx = 3 if r["os"] == "ios" else {"q": 0, "c": 1, "moakey": 2, "unknown": 6}[r["layout"]]
+        ns[idx] += 1
+    return ns
+
+
+def worst(ns):
+    return max(exact_zero(weights(c), ns) for c in GRID)
+
+
+def threads_analysis():
+    scenarios = dict(a=counts(), b=combined(), c=combined(include_self=True),
+                     d=combined(("P2",)))
+    rows, dist, sensitivity = [], [], []
+    for label, ns in scenarios.items():
+        *base, unknown = ns
+        for c in GRID:
+            for i in (None, 0, 1, 2):
+                n = base.copy()
+                if i is not None:
+                    n[i] += unknown
+                rows.append(dict(sample=label, c=c, unknown=unknown,
+                                 unknown_to="omit" if i is None else CELLS[i],
+                                 **dict(zip(CELLS, n)), **summary(weights(c), n)))
+        for a, b, k in [(1, 1, 10), (.5, .5, 10), (1, 4, 10), (1, 1, 1), (1, 1, 100)]:
+            draws = list(posterior(base, a, b, k))
+            for c in GRID:
+                w = weights(c)
+                values = sorted(sum(x*y for x, y in zip(w, d)) for d in draws)
+                dist.append(dict(sample=label, c=c, a=a, b=b, concentration=k,
+                                 q95=values[int(.95*len(values))-1]))
+    ids = [r["pid"] for r in audit() if r["task"] == "Q1"]
+    for k in range(len(ids)+1):
+        for omit in combinations(ids, k):
+            n = combined(omit)[:-1]
+            sensitivity.append(dict(k=k, omit="+".join(omit), exact=exact_zero(weights(GRID[0]), n),
+                                    worst=worst(n)))
+    write("threads_bounds", rows)
+    write("threads_posterior", dist)
+    write("threads_sensitivity", sensitivity)
+
+
 if __name__ == "__main__":
     main()
+    threads_analysis()

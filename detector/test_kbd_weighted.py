@@ -32,3 +32,29 @@ class WeightedTests(unittest.TestCase):
         draws = list(model.posterior([0, 0], 1, 1, 10, 5000))
         for col in zip(*draws):
             self.assertAlmostEqual(sum(col)/len(col), .5, delta=.025)
+
+    def test_threads(self):
+        rows = list(model.audit())
+        with (model.ROOT / "threads7_cohort_sg21_audit.csv").open() as f:
+            self.assertEqual(list(csv.DictReader(f)),
+                             [{k: str(v) for k, v in r.items()} for r in rows])
+        self.assertEqual(len(rows), 21)
+        for task, old, new in [("Q1", "", ""), ("Q2", "1234567", "1234567"),
+                               ("Q3", "147", "45")]:
+            for key, expected in [("sg20", old), ("sg21", new)]:
+                self.assertEqual("".join(r["pid"][1] for r in rows
+                                         if r["task"] == task and r[key]), expected)
+        self.assertEqual([r["paste_count"] for r in rows if r["bulk"]], [1,0,0,1,0,0,1])
+
+    def test_threads_bounds(self):
+        self.assertEqual(model.combined(), [2,4,1,20,3,0,4])
+        self.assertEqual(model.combined(("P2",)), [1,4,1,20,3,0,4])
+        self.assertEqual(model.combined(include_self=True), [3,5,2,20,3,0,4])
+        for n, extra in [(model.counts(), [9,3,1,0,3,2]), (model.combined(), [8,2,0,0,3,2])]:
+            self.assertAlmostEqual(model.worst([x+y for x,y in zip(n, extra)]), .097240308)
+        with (model.ROOT / "kbd_r2_threads_sensitivity.csv").open() as f:
+            rows = list(csv.DictReader(f))
+        self.assertEqual(len(rows), 128)
+        for r in rows:
+            self.assertAlmostEqual(float(r["worst"]), model.worst(model.combined(
+                r["omit"].split("+"))[:-1]))
