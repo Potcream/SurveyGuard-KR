@@ -101,6 +101,7 @@ async function runScenario(browser, spec) {
   await page.locator('#chk-consent').tap();
   await page.locator('#btn-start').tap();
 
+  const extra = spec.exercise ? await spec.exercise(page, cdp) : {};
   if (spec.kind === 'clip_panel') {
     await runClipboardPanelInsert(page, cdp, spec.text, spec.keydowns);
   } else if (spec.kind === 'android_typing') {
@@ -134,6 +135,7 @@ async function runScenario(browser, spec) {
   const r = Object.fromEntries(headers.map((h, i) => [h, vals[i]]));
 
   return {
+    ...extra,
     scenario_id: spec.id,
     data_origin: 'synthetic_edge_cdp_ime_harness',
     scenario_group: spec.group,
@@ -155,7 +157,8 @@ async function runScenario(browser, spec) {
   };
 }
 
-(async () => {
+module.exports = { runScenario, loadPlaywright, sendKeyDownUp };
+if (require.main === module) (async () => {
   const { chromium } = loadPlaywright();
   const browser = await chromium.launch({ channel: 'msedge', headless: true });
   try {

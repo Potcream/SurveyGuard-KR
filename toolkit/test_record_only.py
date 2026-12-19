@@ -182,12 +182,22 @@ class RecordOnlyHelperTests(unittest.TestCase):
 
 
 class RecordOnlySplitAndOrthogonalTests(unittest.TestCase):
+    def test_missing_outcome_preserves_baseline(self):
+        rows = _android_rows(4)
+        for row, value in zip(rows, ["", "A", "A", "B"]):
+            row["outcome"] = value
+        result = record_only_baseline_report(_make_loaded(rows), baseline_n=2, outcome_col="outcome")
+        self.assertEqual(result["complete_rows"], 4)
+        self.assertEqual(result["followup_rows_n"], 2)
+        self.assertEqual(int(result["sensitivity_rows"][0]["n"]), 3)
+        self.assertEqual(result["sensitivity_rows"][0]["top1_top2_margin_pp"], "33.33")
+
     def test_baseline_n_split_and_followup_shift(self) -> None:
         base = _android_rows(20, bp_start=200, step=10)
         # 2 incomplete rows must not enter complete_rows or baseline_n
         incomplete = [
             {"Finished": "0", "os_stratum": "android_ime", "hangul_cnt": "10", "ime_comp_bp": "99", "outcome": "A"},
-            {"Finished": "1", "os_stratum": "android_ime", "hangul_cnt": "10", "ime_comp_bp": "99", "outcome": ""},
+            {"Finished": "false", "os_stratum": "android_ime", "hangul_cnt": "10", "ime_comp_bp": "99", "outcome": ""},
         ]
         # Followup: 1 below Q05 (150 < 209.5) and 2 normal (300, 350)
         followup = [

@@ -761,9 +761,10 @@ const QUALTRICS_CSV = path.join(TOOLKIT_DIR, 'examples', 'qualtrics_sample_expor
         `p${i + 1}`, ts, 'android_ime', 16, 32, bp, q1, q2,
       ].join(','));
     }
+    p32Lines.push('missing,2026-12-10 11:55:00,android_ime,16,32,280,,3');
     fs.writeFileSync(parity32Path, '\uFEFF' + p32Lines.join('\r\n') + '\r\n', 'utf8');
     await page.setInputFiles('#ro-csv-file', parity32Path);
-    await page.waitForFunction(() => (document.querySelector('#ro-csv-meta').textContent || '').includes('32행'));
+    await page.waitForFunction(() => (document.querySelector('#ro-csv-meta').textContent || '').includes('33행'));
     await page.fill('#ro-inp-baseline-n', '');
     await page.fill('#ro-inp-baseline-until', '2026-12-10 10:30:00');
     await page.selectOption('#ro-sel-outcome', 'Q1_choice');
@@ -804,6 +805,7 @@ const QUALTRICS_CSV = path.join(TOOLKIT_DIR, 'examples', 'qualtrics_sample_expor
     const p32StudioStrata = parseCsvObjects(p32StrataCsv);
     const p32CliAnd = p32CliStrata.find((r) => r.os_stratum === 'android_ime');
     const p32StuAnd = p32StudioStrata.find((r) => r.os_stratum === 'android_ime');
+    for (const row of [p32CliAnd, p32StuAnd]) assert.equal(Number(row.followup_n_all), 11);
     assert.equal(Number(p32StuAnd.baseline_q05), 100.03, 'Expected ROUND_HALF_UP Q05 100.025 -> 100.03');
     assert.equal(Number(p32StuAnd.baseline_q25), 200.13, 'Expected ROUND_HALF_UP Q25 200.125 -> 200.13');
     assert.equal(Number(p32StuAnd.baseline_q05), Number(p32CliAnd.baseline_q05), 'Q05 .xx5 parity mismatch with CLI');
@@ -813,6 +815,8 @@ const QUALTRICS_CSV = path.join(TOOLKIT_DIR, 'examples', 'qualtrics_sample_expor
     const p32StudioSens = parseCsvObjects(p32SensCsv);
     assert.equal(p32StudioSens.length, p32CliSens.length);
     const allCatRow = p32StudioSens.find((r) => r.outcome_col === 'Q1_choice' && r.subset.includes('전체 원본'));
+    assert.equal(Number(allCatRow.n), 32);
+    assert.equal(Number(allCatRow.top1_top2_margin_pp), 28.13);
     assert.equal(JSON.parse(allCatRow.option_shares_json)['C · 기타'], 3.13, 'Expected 1/32 = 3.125% -> 3.13% ROUND_HALF_UP');
     for (let i = 0; i < p32CliSens.length; i++) {
       const cs = p32CliSens[i];

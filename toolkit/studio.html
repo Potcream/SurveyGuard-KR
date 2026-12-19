@@ -3009,7 +3009,7 @@
       if (rv) rawValsAll.push(rv);
     }
     var isNumeric = forceNumeric || (rawValsAll.length > 0 && rawValsAll.every(function (v) { return parseLikertScore(v) !== null; }));
-    var baseN = allRows.length;
+    var baseN = rawValsAll.length;
     var baseMean = null;
     var baseSd = null;
     var baseNumN = 0;
@@ -3025,7 +3025,7 @@
         if (v) vals.push(v);
       }
       var n = vals.length;
-      var exclN = baseN - sub.rows.length;
+      var exclN = baseN - n;
 
       if (isNumeric) {
         var nums = [];
@@ -3070,7 +3070,7 @@
         };
         out.push({
           subset: sub.label,
-          n: sub.rows.length,
+          n: n,
           excluded_n: exclN,
           outcome_col: col,
           outcome_type: 'likert',
@@ -3108,7 +3108,7 @@
         var top2Cnt = orderList.length > 1 ? orderList[1].cnt : 0;
         var top1Pct = n > 0 ? roRound2((100 * top1Cnt) / n) : 0;
         var top2Pct = n > 0 ? roRound2((100 * top2Cnt) / n) : 0;
-        var margin = roRound2(top1Pct - top2Pct);
+        var margin = n ? roRound2(100 * (top1Cnt - top2Cnt) / n) : 0;
         if (sIdx === 0) {
           baseTop1 = top1Opt;
           baseTop1Pct = top1Pct;
@@ -3127,7 +3127,7 @@
         }
         out.push({
           subset: sub.label,
-          n: sub.rows.length,
+          n: n,
           excluded_n: exclN,
           outcome_col: col,
           outcome_type: 'categorical',
@@ -3239,9 +3239,6 @@
       if (finishedCol) {
         var fVal = String(r[finishedCol] || '').trim().toLowerCase();
         if (fVal === '0' || fVal === 'false' || fVal === 'no') isComplete = false;
-      }
-      if (isComplete && outcomeCol && !String(r[outcomeCol] || '').trim()) {
-        isComplete = false;
       }
       if (!isComplete) {
         incompleteN++;

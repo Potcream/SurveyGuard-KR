@@ -1354,7 +1354,7 @@ def _compare_outcome_subsets(
             top2_opt, top2_cnt = ranked[1] if len(ranked) > 1 else ("", 0)
             top1_pct = round(100.0 * top1_cnt / n, 2) if n else 0.0
             top2_pct = round(100.0 * top2_cnt / n, 2) if n else 0.0
-            margin = round(top1_pct - top2_pct, 2)
+            margin = round(100.0 * (top1_cnt - top2_cnt) / n, 2) if n else 0.0
             if label == "전체 완료":
                 base_top1 = top1_opt
             flipped = bool(base_top1 and top1_opt and top1_opt != base_top1)
@@ -1925,7 +1925,7 @@ def _compare_record_only_outcome(
     if review_col_rows is not None:
         subsets.append(("검토 열 제외 비교 (Excl. Review Col)", review_col_rows))
 
-    base_n = len(complete_rows)
+    base_n = len(raw_vals)
     out: list[dict[str, Any]] = []
     base_top1: str | None = None
     base_top1_pct: float | None = None
@@ -1936,7 +1936,7 @@ def _compare_record_only_outcome(
     for label, sub in subsets:
         vals = [str(r.get(col, "")).strip() for r in sub if str(r.get(col, "")).strip()]
         n = len(vals)
-        excl_n = base_n - len(sub)
+        excl_n = base_n - n
         if is_numeric:
             nums = [nval for nval in (parse_likert_value(v) for v in vals) if nval is not None]
             mean_v, sd_v, med_v = _numeric_summary(nums)
@@ -1959,7 +1959,7 @@ def _compare_record_only_outcome(
             out.append(
                 {
                     "subset": label,
-                    "n": len(sub),
+                    "n": n,
                     "excluded_n": excl_n,
                     "outcome_col": col,
                     "outcome_type": "likert",
@@ -1985,7 +1985,7 @@ def _compare_record_only_outcome(
             top2_opt, top2_cnt = ranked[1] if len(ranked) > 1 else ("", 0)
             top1_pct = _round_half_up(100.0 * top1_cnt / n, 2) if n else 0.0
             top2_pct = _round_half_up(100.0 * top2_cnt / n, 2) if n else 0.0
-            margin = _round_half_up(top1_pct - top2_pct, 2)
+            margin = _round_half_up(100.0 * (top1_cnt - top2_cnt) / n, 2) if n else 0.0
             if label == "전체 원본 (All)":
                 base_top1 = top1_opt
                 base_top1_pct = top1_pct
@@ -1995,7 +1995,7 @@ def _compare_record_only_outcome(
             out.append(
                 {
                     "subset": label,
-                    "n": len(sub),
+                    "n": n,
                     "excluded_n": excl_n,
                     "outcome_col": col,
                     "outcome_type": "categorical",
@@ -2080,8 +2080,6 @@ def record_only_baseline_report(
             fval = (row.get(finished_col, "") or "").strip().lower()
             if fval in ("0", "false", "no"):
                 is_complete = False
-        if r_outcome and not (row.get(r_outcome, "") or "").strip():
-            is_complete = False
         if is_complete:
             complete_rows.append(row)
 
