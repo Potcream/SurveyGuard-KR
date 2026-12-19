@@ -136,11 +136,11 @@ class CitationAndLabelIntegrityTests(unittest.TestCase):
                     violations.append(f"{rel}:{idx}")
         self.assertEqual(violations, [], f"Minute-level cohort timestamps found (use '12/18 밤 기준'): {violations}")
 
-    def test_references_doc_has_131_verified_entries_and_is_linked(self) -> None:
+    def test_references_doc_has_141_verified_entries_and_is_linked(self) -> None:
         ref_text = REFERENCES_DOC.read_text(encoding="utf-8")
         # Count bulleted bibliographic references in sections 1..18 (lines starting with '- ' inside numbered sections)
         entries = re.findall(r"^- .+ \[확인:", ref_text, flags=re.M)
-        self.assertEqual(len(entries), 131)
+        self.assertEqual(len(entries), 141)
         readme = (ROOT_DIR / "README.md").read_text(encoding="utf-8")
         roadmap = (ROOT_DIR / "docs" / "research-roadmap-ko.md").read_text(encoding="utf-8")
         synthesis = (ROOT_DIR / "docs" / "literature-insights-synthesis-ko.md").read_text(encoding="utf-8")

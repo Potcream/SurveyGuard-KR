@@ -1,14 +1,16 @@
 # SurveyGuard-KR 참고문헌 목록
 
-작성: 2026-12-17 (마스터, 전방위 조사; 2026-12-18 `LIT-R6` 봇·AI 설문 노출 근거 19건 추가)
+작성: 2026-12-17 (마스터, 전방위 조사; 2026-12-18 `LIT-R6` 봇·AI 설문 노출 근거 19건 추가; 2026-12-19 `LIT-R7` 주간 점검 10건 추가)
 범위: 저장소의 연구 트랙(현장 감사·역전 시뮬레이션·Tier 1~3·변형 인지함정·Paradata·스텔스 베지어·Track B/C/Z·툴킷·외부 봇·AI 노출 실태 `LIT-R6`)에 맞춰 18개 분야로 나눠 조사했다. 학술지 투고용이 아니라 작업용 문헌 목록이다. (이 목록을 `SurveyGuard-KR` 설계·수리적 PPV 하한·폐쇄형 심리측정 실험과 연결한 종합 정리는 [literature-insights-synthesis-ko.md](literature-insights-synthesis-ko.md), 외부 봇·AI 설문 오염 노출 실태 정리는 [public-survey-exposure-evidence-ko.md](public-survey-exposure-evidence-ko.md) 참조)
-수록: 131건. 각 항목 끝의 [확인: …]은 실재를 확인한 경로(crossref = DOI 메타데이터, arxiv, psyarxiv, publisher, pmc, pew, usenix, w3c, koreascience, gov·pdf, press·2차자료 등)다. 대부분 서지 정보와 초록 수준까지 확인했고(`LIT-R6` 및 일부 핵심 논문은 원문·XML·PDF 직접 확인) 본문 전체를 읽은 것은 아니다. "?"는 확인 못 한 저자 이름이다.
+수록: 141건. 각 항목 끝의 [확인: …]은 실재를 확인한 경로(crossref = DOI 메타데이터, arxiv, psyarxiv, publisher, pmc, pew, usenix, w3c, koreascience, gov·pdf, press·2차자료 등)다. 대부분 서지 정보와 초록 수준까지 확인했고(`LIT-R6`·`LIT-R7` 및 일부 핵심 논문은 원문·XML·PDF 직접 확인; 프리프린트·언론 보도는 항목에 그렇게 표시) 본문 전체를 읽은 것은 아니다. "?"는 확인 못 한 저자 이름이다.
 
 ## 1. AI 에이전트·LLM의 설문 오염 위협
 
 - Westwood, S. J. (2025). The potential existential threat of large language models to online survey research. PNAS, 122(47), e2518075122. https://doi.org/10.1073/pnas.2518075122 — 관련성: LLM 에이전트가 주의 점검을 99.8%(6,000회 중 오류 10회) 통과한다는 결과(`PMC12663962`). 위협 모델의 출발점 [확인: crossref·pmc]
 - Zhang, G., Walatka, R., Chen, S. Y., Moore, A. K., Urminsky, O., Fernandez, K., Low, A., Bogard, J. E., & Fox, C. R. (2026). Estimating the threat of AI-agent responding across online survey platforms. PNAS, 123(42), e2606460123. https://doi.org/10.1073/pnas.2606460123 — 관련성: 온라인 패널 7곳 응답자의 AI 시험 실패율 Prolific 6.0%, Verasight 8.6%, CR Connect 10.8%, Cint 11.8%, Clickworker 14.3%, Qualtrics 19.6%, CR Standard/MTurk 41.0%(원문은 Prolific을 "comparable to verified humans"로 봄), 대면 검증 인간 2.4%(`PMC13684237`). 툴킷 오탐률 가정의 출처 [확인: crossref·pmc·osf]
-- Affonso, F. M. (2026). Brief Commentary: A Framework for Detecting AI Agents in Online Research. Journal of Consumer Research, 53(3), 619–633. https://doi.org/10.1093/jcr/ucag006 — 관련성: 인지함정 6종 AI 탐지 97.1%, 인간 표시 4.1%, MTurk 76.0% vs Connect 1.8%(PsyArXiv 원고 `enuqj` 확인). 변형 인지함정(E1~E4) 실험의 비교 기준 [확인: crossref·psyarxiv]
+- Affonso, F. M. (2026). Brief Commentary: A Framework for Detecting AI Agents in Online Research. Journal of Consumer Research, 53(3), 619–633. https://doi.org/10.1093/jcr/ucag006 — 관련성: 인지함정 6종 AI 탐지 97.1%, 인간 표시 4.1%, MTurk 76.0% vs Connect 1.8%(PsyArXiv 원고 `enuqj` 확인). 변형 인지함정(E1~E4) 실험의 비교 기준. 단, 함정 검증에 쓴 모델은 2026년 2월까지 출시된 34개 모델 구성이다(아래 Malshe & Mariappan 2026 재시험 참조) [확인: crossref·psyarxiv]
+- Malshe, A., & Mariappan, S. S. (2026). Evaluating Cognitive Traps for Detecting AI Agents in Online Surveys. Research Square 프리프린트(심사 전, 2026-12-03 게시). https://doi.org/10.21203/rs.3.rs-11777113/v1 — 관련성: Affonso(2026)가 공개한 인지함정 7종을 2026년 10월까지 출시된 멀티모달 모델 15종에 API로 100회씩 시험(10,500회). 유지 함정 6종 평균 통과율이 이 연구의 15개 모델은 74.2%, Affonso 게재본의 34개 모델 구성(2024년 3월~2026년 2월 출시)은 25.9%였고, 저자는 모델·절차가 달라 조심해서 비교하라고 적었다(p.8, Table 2). 5개 모델이 93% 이상이고 GPT-6 Astra는 600회를 모두 통과했다(p.7–8, Table 2). Qualtrics 보조 시험에서는 보이지 않는 CAPTCHA(reCAPTCHA v3)가 에이전트 응답 100건 중 93%를 사람일 가능성이 높다고 분류했다(0.5 미만 봇 판정 7%, p.12–13, Table 4). Affonso 탐지율이 "2026년 2월까지 출시 모델 기준"이라는 근거 [확인: crossref·researchsquare PDF]
+- Topinkova, R., & Schwemmer, C. (2026). "Fill Out this Survey": Capabilities and Detection of Agentic Browsers. SocArXiv 프리프린트(working paper, 2026-11-16 게시). https://doi.org/10.31235/osf.io/tc5zq — 관련성: 소비자용 에이전트 브라우저 3종(Comet, OpenAI Atlas, Opera Neon)에 "Fill out this survey" 한 줄만 지시해 Qualtrics 설문을 시험했다. 기록된 브라우저 헤더·OS 메타데이터는 에이전트를 드러내지 않았고, reCAPTCHA v3는 Comet이 모든 실행에서·Opera Neon이 1회를 빼고 통과했으며 OpenAI Atlas는 완료한 모든 실행에서 실패했다(점수 약 0.1)(p.10). 세 브라우저 모두 링크 3개를 준 한 번의 지시로 설문 3개를 끝냈다(브라우저당 1회 탐색 시험, p.9·p.12). UA·메타데이터 신호(`sig_env`)만으로는 소비자용 에이전트 브라우저를 가를 수 없다는 근거 [확인: crossref·osf PDF]
 - Wang, Q., Mamaev, B., & Leckie, C. (2026). Towards Detecting AI-Assisted Responses in Online Surveys (ASURRE). arXiv:2609.17317; EMNLP 2026 채택(arXiv 표기). https://arxiv.org/abs/2609.17317 — 관련성: 페르소나형 에이전트는 기존 텍스트 탐지를 우연 수준(AUROC 0.50~0.65, 평균 0.606)으로 떨어뜨림. 저오염 정밀도 논지와 직결 [확인: arxiv]
 - Veselovsky, V., Horta Ribeiro, M., & West, R. (2023). Artificial Artificial Artificial Intelligence: Crowd Workers Widely Use Large Language Models for Text Production Tasks. arXiv:2306.07899. https://arxiv.org/abs/2306.07899 — 관련성: MTurk 크라우드워커 33~46%가 LLM 사용 추정(44명·46건 요약). 사람 경유 AI 응답(copy-type)의 실태 근거 [확인: arxiv]
 - Veselovsky, V., Horta Ribeiro, M., Cozzolino, P., Gordon, A., Rothschild, D., & West, R. (2025). Prevalence and Prevention of Large Language Model Use in Crowd Work. Communications of the ACM, 68(3), 42–47. https://doi.org/10.1145/3685527 (프리프린트 `arXiv:2310.15683`: https://arxiv.org/abs/2310.15683) — 관련성: 2023년 연구의 정식 게재 확장판. Prolific 표본(n=168) LLM 사용 추정 33.3%(95% CI [25.9%, 40.1%]) 및 복사·붙여넣기 차단 억제 효과 실증 [확인: crossref·arxiv]
@@ -69,6 +71,7 @@
 - Kirchenbauer, J., Geiping, J., Wen, Y., Katz, J., Miers, I., & Goldstein, T. (2023). A Watermark for Large Language Models. arXiv:2301.10226. https://arxiv.org/abs/2301.10226 — 관련성: 워터마크 방식은 설문 응답자 쪽 모델을 통제할 수 없어 적용 한계 [확인: arxiv]
 - Krishna, K., Song, Y., Karpinska, M., Wieting, J., & Iyyer, M. (2023). Paraphrasing evades detectors of AI-generated text, but retrieval is an effective defense. arXiv:2303.13408. https://arxiv.org/abs/2303.13408 — 관련성: 바꿔 쓰기로 탐지 우회 가능 [확인: arxiv]
 - Sadasivan, V. S., Kumar, A., Balasubramanian, S., Wang, W., & Feizi, S. (2023). Can AI-Generated Text be Reliably Detected? arXiv:2303.11156. https://arxiv.org/abs/2303.11156 — 관련성: 텍스트 탐지의 이론적 한계 [확인: arxiv]
+- Li, M. (2026). Too Perfect to Be Human: Detecting LLM Contamination in Survey Open-Ends Depends on Respondent Satisficing. arXiv:2612.09082 (AAAI-27 논문의 확장판, arXiv 표기). https://arxiv.org/abs/2612.09082 — 관련성: LLM 이전(2022년 말 이전) 영어·스페인어·독일어 설문의 사람 주관식 답변 10,669건(중앙값 9단어)으로 본 결과(3절), 탐지기는 주로 문장부호·대소문자·불용어 비율 같은 겉모양 특징에 기대며, 겉모양 특징 14개만 준 모델의 AUROC 0.92가 전체 탐지기 0.94에 가깝다(1절·부록). 탐지기를 피하도록 강화학습한 공격 모델(성의 없는 답으로 회피)에 대해 고정 탐지기는 오탐률 1%에서 포착률 0.008, 봇 비율 10% 가정 정밀도 0.08이었다(4.2절, Table 1). 저자는 짧은 주관식의 진위 점수는 판정이 아니라 사람 검토로만 보내라고 결론짓는다. 저오염 정밀도 붕괴와 "AI스러운 표현으로 플래그하지 않는다" 원칙의 직접 근거 [확인: arxiv PDF]
 
 ## 6. LLM 응답의 동질성·실리콘 샘플·모드 붕괴
 
@@ -113,7 +116,8 @@
 - 박영주 (2026. 9. 7.). 천지인 보다 터치횟수 줄였다…효율 높인 ‘마침 자판’ 특허출원. 파이낸셜리뷰 (2차 자료 · 언론 보도). https://www.financialreview.co.kr/news/articleView.html?idxno=44647 — 관련성: 특허 출원인이 제시한 〈국기에 대한 맹세〉 63글자 기준 자판별 타건 횟수 비교(천지인 186회, 나랏글 173회, 베가 156회, 한손모아키 125회, 단모음 124회, 쿼티 121회; 동료심사 실험이 아닌 언론 보도 2차 자료이므로 오토마타 이론 타수와의 방향성 대조 참고로만 한정) [확인: press·2차자료]
 - Roh, D. H., Kumar, R., & Ngo, A. (2025). LLM-Assisted Cheating Detection in Korean Language via Keystrokes. In 2025 IEEE International Joint Conference on Biometrics (IJCB) (pp. 1–10). https://doi.org/10.1109/ijcb65343.2025.11411145 (arXiv:2507.22956) — 관련성: 한국어 키 입력으로 LLM 도움 작성을 가린 가장 가까운 선행연구. 한국 대학생 69명을 연구실에서 직접 수집했고, 물리 키보드의 KeyDown/KeyUp를 자모 단위로 기록했다. 조건은 직접 작성·ChatGPT 답 바꿔 쓰기·옮겨 치기 3가지이며, 옮겨 치기는 Track D Copy-Type과 같은 상황이다. 조합 이벤트·모바일·설문 에이전트는 다루지 않는다. 논문은 데이터 공개라고 적었으나 저장소(https://github.com/rajeshjnu2006/kkcd-ijcb2025)에는 README만 있고 저자에게 요청하는 방식이다(2026-12-17 확인) [확인: crossref, arxiv]
 - Roh, D. H., & Kumar, R. (2025). Active Authentication via Korean Keystrokes Under Varying LLM Assistance and Cognitive Contexts. In 2025 International Conference on Machine Learning and Applications (ICMLA) (pp. 682–689). https://doi.org/10.1109/icmla66185.2025.00098 (arXiv:2509.24807) — 관련성: 같은 연구진이 같은 한국어 키 입력 데이터의 50명으로 한 사용자 인증 후속 연구. LLM 도움 조건에서도 한국어 타이핑 신호가 사람을 가르는지에 대한 참고 [확인: crossref]
-- (공백) 한글·CJK IME 조합 이벤트(compositionstart/update)를 사람/에이전트 판별 신호로 쓴 동료심사 연구는 이번 조사에서 찾지 못함. 가장 가까운 Roh 외(2025)는 물리 키보드의 키 누름 시간을 쓰고 조합 이벤트·모바일·설문 상황은 다루지 않음 — 포지셔닝 메모의 "공개 사례 없음" 판단과 일치
+- Asher, M. W., Gold, G., Chen, E., & Carvalho, P. F. (2026). Chatbots Are Undermining Crowdsourced Research in the Behavioral Sciences: Detecting Artificial Intelligence–Assisted Cheating With a Keystroke-Based Tool. Advances in Methods and Practices in Psychological Science, 9(1). https://doi.org/10.1177/25152459261424723 (OSF 프리프린트 v3: https://doi.org/10.31219/osf.io/a3pzx_v3) — 관련성: Prolific 3개 연구(N=928, 2025년 5~7월, 미국 거주 성인, 진정성 기준을 충족한 참여자에게 $6.00 지급)의 Qualtrics 주관식 사후검사에 JavaScript 키 입력 기록 도구를 넣고, 키 입력 수가 최종 답의 글자 수보다 적거나 붙여넣기가 있으면 표시했다(프리프린트 p.11). 연구진 수동 검토 뒤 80명(9%)을 반려했다(p.16). 표시 유형별 반려는 키 입력 부족만 30명 중 7명(23%), 붙여넣기만 37명 중 2명(5%), 둘 다 83명 중 71명(Table 2 86%, 본문 표기 85%)이다(p.16). 저자는 붙여넣기 없는 키 입력 부족은 기록 오류나 브라우저 자동 고침(autocorrect)·텍스트 완성 기능 때문일 수 있어 단정하기 어렵다고 적었다(p.16). 정답이 알려진 사람 대조는 연구보조원 4명 통제 검증뿐이다(문자 단위 일치 99%, 분류 기준 민감도·특이도 완벽 보고, p.12). 실제 참여자 표본의 오탐률은 보고하지 않았다. 응답 길이에 비해 키 입력이 적은 것을 보는 `bulk_paste_max_keydown`·`kd_bp` 하한의 가장 가까운 선행 연구(조합 이벤트·한글 IME·모바일은 다루지 않음) [확인: crossref(출판본 초록)·osf 프리프린트 v3 PDF; 출판사 본문은 봇 차단(403)으로 미열람]
+- (공백) 한글·CJK IME 조합 이벤트(compositionstart/update)를 사람/에이전트 판별 신호로 쓴 동료심사 연구는 이번 조사에서 찾지 못함. 가장 가까운 Roh 외(2025)는 물리 키보드의 키 누름 시간을 쓰고 조합 이벤트·모바일·설문 상황은 다루지 않음 — 포지셔닝 메모의 "공개 사례 없음" 판단과 일치. 2026-12-19(`LIT-R7`) 재확인: Asher 외(2026)는 키 입력 수와 붙여넣기, Nilforushan 외(2026, 13절)는 키 입력 타이밍 위조를 다루지만 두 원문 모두 조합 이벤트·IME를 언급하지 않음
 
 ## 10. 접근성·취약 사용자 오탐
 
@@ -148,6 +152,8 @@
 - Vastel, A., et al. (2018). FP-Scanner: The Privacy Implications of Browser Fingerprint Inconsistencies. USENIX Security 2018. https://www.usenix.org/conference/usenixsecurity18/presentation/vastel — 관련성: UA·브라우저 속성 모순으로 위장 탐지. webdriver/UA 모순 신호(sig_env) 근거 [확인: usenix]
 - Vastel, A., et al. (2020). FP-Crawlers: Studying the Resilience of Browser Fingerprinting to Block Crawlers. MADWeb 2020 (NDSS Workshop). https://doi.org/10.14722/madweb.2020.23010 — 관련성: 헤드리스 크롤러 차단의 견고성 측정 [확인: crossref]
 - Jonker, H., Krumnow, B., & Vlot, G. (2019). Fingerprint Surface-Based Detection of Web Bot Detectors. ESORICS 2019, LNCS. https://doi.org/10.1007/978-3-030-29962-0_28 — 관련성: 자동화 신호가 노출되는 지점(봇 탐지기가 보는 속성) 정리 [확인: crossref]
+- Nilforushan, P., Sugiura, G., Hashemi, K., Zhiani, P., & Tayebi, M. A. (2026). Are Web Agents Still Detectable? Stress-Testing Bot Defenses with Coordinated Evasion. arXiv:2611.31962. https://arxiv.org/abs/2611.31962 — 관련성: 자동화 흔적을 숨긴 Chromium 포크와, 키 이벤트와 타이밍을 함께 만드는 키보드 모델을 포함한 사람 같은 마우스·키보드 궤적 생성기를 결합한 DarkAgent가 Stealth Bench V1 80개 과제 중 71개(89%, 95% Wilson CI [80.0, 94.0])에서 페이지 접근 차단을 넘었다(5.1절; 이 판정은 페이지 접근만 보고 과제 완료는 보지 않음). 저자 벤치마크에서는 브라우저 위장과 행동 위장 중 하나만으로는 탐지되고 둘을 합쳐야 시험한 검사를 모두 통과했다(초록). 키 입력 타이밍 신호도 위조될 수 있다는 근거(원문에 IME 조합 이벤트 언급 없음) [확인: arxiv PDF]
+- Ali, M., Karim, N., Islam, R., Chauhan, J., Kuchhal, D., & Polakis, J. (2026). AgentShield: Fortifying Web Applications Against AI Agents and Agentic Browsers. arXiv:2610.41181; IEEE S&P 2027 게재 예정(arXiv 표기). https://arxiv.org/abs/2610.41181 — 관련성: 전통적 자동화용으로 설계된 안티봇 방어 다수가 에이전트 브라우저를 안정적으로 잡지 못한다는 실측과, 내용을 단계적으로 드러내는 동적 폼에서 세밀한 상호작용 기록으로 에이전트의 지각-추론-행동 루프 흔적을 잡는 방법, 방어용 프롬프트 인젝션을 제시(초록 수준 확인). 다단계 설문 화면 설계와 Track B 숨은 지시 미끼와 맞닿음 [확인: arxiv]
 
 ## 14. 시각-언어 모델과 착시
 
@@ -171,6 +177,10 @@
 - 한국조사협회(KORA) 조사품질위원회 (2024. 12. 30.). 2024년 조사품질위원회 활동보고서 및 국가승인통계 예산추적 조사보고서. https://ikora.or.kr/Notice/?bmode=view&idx=138109884 — 관련성: 12개 회원사 66/111건(60%) 단가·예산 추적 수록; 패널 불성실·봇 비율 통계 공백 확인 근거 [확인: publisher·pdf]
 - 정선아 (2026. 12. 17.). 시민 의견 묻는데 AI가 답했다… 경품 노린 ‘무성의 응답’ 골머리. 경인일보 (언론 보도). https://www.kyeongin.com/article/1777018 — 관련성: 인천 익명 공공기관 1곳 응답자 약 60% AI 비서 답변 자체 판단 보도 [확인: press]
 - 김도연 (2026. 12. 16.) / 윤채현 (2026. 12. 17.). 개인용 AI 비서 '봇테크' 공공기관 퀴즈 참여 규모 보도. 서울경제 / 비즈한국 (언론 보도). https://www.sedaily.com/article/20127666 ; https://bizhankook.com/articles/ai-survey-bot-tech.html — 관련성: AI 비서 앱 '피클' DAU 150만여 명 및 공공기관 퀴즈 참여 표시 25만여 명 보도(응답 오염률과 구분) [확인: press]
+- 김유진 (2026. 12. 15.). 공공기관 설문·공모전까지 번진 '딸깍' 응모…AI가 흔드는 공공조사 신뢰도. 아주경제 (2차 자료 · 언론 보도). https://www.ajunews.com/view/20261215152155504 — 관련성: X 등 SNS에서 '피클' 등 AI 에이전트로 공공기관 만족도 조사와 온라인 설문에 자동으로 참여하는 방법이 팁처럼 공유된다는 보도(오염률 수치 없음) [확인: press·2차자료]
+- 박순엽 (2026. 12. 16.). 설문조사도 AI가 대신한다…세금으로 마련한 경품까지 '싹쓸이'?. 이데일리 (2차 자료 · 언론 보도). https://edaily.co.kr/News/Read?mediaCodeNo=257&newsId=01154566645679176 — 관련성: '피클' 일간 이용자 120만7,587명(와이즈앱·리테일 추정, 12/13 기준), 12/10 관계부처 회의가 이달 말까지 공공부문 전화 상담 중심의 임시 가이드라인을 마련하기로 했고 웹 기반 공공 설문·이벤트에는 AI 에이전트 접근을 식별·제한할 구체적 기준이 아직 없다는 보도(정부 종합 대응 방안은 내년 1분기 예정; 오염률 수치 아님) [확인: press·2차자료]
+- 손수형 (2026. 12. 16.). "한 달에 100만원 벌었다"⋯공공기관 설문 싹쓸이한 AI '경품 부업', 법적 책임은. 로톡뉴스 (2차 자료 · 언론 보도). https://lawtalknews.co.kr/article/W9FWJUA054M5 — 관련성: 12/15 MBC 라디오 출연 작가가 AI 비서 '피클'에 주관식 문항이 있는 공공기관 설문 10곳을 맡기자 15분 만에 답변을 다 썼고, 한 중앙부처의 업소 이용 관련 설문에서 가 보지 않은 가게의 방문 체험기를 지어냈다는 보도(기관명은 비식별 원칙에 따라 생략)(1인 시연이며 오염률 수치 아님) [확인: press·2차자료]
+- 신은서 (2026. 12. 17.). "가만히 있어도 돈이 굴러들어와"…공짜 경품 쓸어담는 'AI 딸깍 재테크'에 업체 초비상. 아시아경제 (2차 자료 · 언론 보도). https://view.asiae.co.kr/article/2026121714070669334 — 관련성: '피클' 일간 이용자 150만4,543명(와이즈앱·리테일, 12/15 기준; 위 서울경제·비즈한국 "150만여 명"과 같은 12/15 기준 값이고, 이데일리 120만7,587명은 이틀 앞선 12/13 기준 값), 두잇서베이 12/14 AI 에이전트·자동화 참여 금지 공지, 12/10 관계부처 회의의 임시 가이드라인은 전화 상담에 초점을 둬 공공 설문·이벤트 자동 응모 대책은 과제로 남았다는 보도 [확인: press·2차자료]
 
 ## 16. 국내 주민참여·전자 참여
 
@@ -192,7 +202,7 @@
 
 ## 조사에서 드러난 빈 곳
 
-- 한글·CJK IME 조합 이벤트를 사람/에이전트 판별 신호로 쓴 동료심사 연구는 찾지 못했다. 한국어 키 입력으로 LLM 도움 작성을 가린 연구(Roh 외 2025)는 있으나, 연구실 물리 키보드의 키 누름 시간 기반이고 모바일·조합 이벤트·설문 에이전트는 다루지 않는다. SG2의 고유 기여는 이 차이에 있다.
+- 한글·CJK IME 조합 이벤트를 사람/에이전트 판별 신호로 쓴 동료심사 연구는 찾지 못했다. 한국어 키 입력으로 LLM 도움 작성을 가린 연구(Roh 외 2025)는 있으나, 연구실 물리 키보드의 키 누름 시간 기반이고 모바일·조합 이벤트·설문 에이전트는 다루지 않는다. SG2의 고유 기여는 이 차이에 있다. 2026-12-19(`LIT-R7`)에 새로 넣은 논문·프리프린트 6편(Malshe & Mariappan·Topinkova & Schwemmer·Li·Asher 외·Nilforushan 외·Ali 외 AgentShield 2026)도 원문에서 조합 이벤트·IME를 다루지 않아 이 판단을 유지한다. 다만 "응답 길이에 비해 키 입력 수가 적으면 표시"라는 생각 자체는 Asher 외(2026)가 먼저 썼으므로(미국 Prolific 참여자 대상 영어 Qualtrics 설문), SG2의 차별점은 키 입력 수 비교가 아니라 조합 이벤트 층과 모바일 한글 IME에 있다.
 - 모바일 한글 키보드(천지인·모아키·삼성 키보드·Gboard)와 스크린리더 사용자의 브라우저 입력 이벤트를 담은 공개 데이터는 찾지 못했다. 이 층의 사람 기준선은 직접 수집이나 기기별 시험으로만 얻을 수 있다.
 - 주민참여예산 온라인 투표의 대표성·조작 위험을 직접 다룬 국내 논문, 소표본 투표에 가짜 표를 넣었을 때의 순위 민감도를 다룬 연구는 찾지 못했다. 역전 시뮬레이션(271문항)이 채우는 공백이다.
 - 『조사연구』 등 국내 학술지에서 봇·AI 응답을 다룬 논문은 찾지 못했다. 국내 문헌은 응답시간·불성실 응답 연구까지만 있다.
@@ -208,6 +218,8 @@
 - 드루킹(2020도16062) 등 판결: 검색 요약만 있어 제외. 생명윤리법 원문·공용IRB 면제 기준: 원문 미열람
 - WebArena(ICLR 2024)·EIA(ICLR 2025)·WASP·Gavrikov 외: 학회 게재 미확인이라 arXiv로만 적음
 - 방송통신위원회 (2010) 「한글자판 표준화 방안 관련 선호도 분석」 1차 원문 보고서/보도자료: 방통위 아카이브에서 원문 미열람(헤럴드경제 2011-01-17 보도의 2차 인용으로만 표시)
+- Asher 외(2026) SAGE 출판본 본문: 출판사 페이지·PDF가 봇 차단(403)으로 열리지 않아 수치·쪽·표 번호는 OSF 프리프린트 v3(`10.31219/osf.io/a3pzx_v3`, "in press" 표기) 기준이다. 출판본과 쪽 번호가 다를 수 있다
+- Malshe & Mariappan(2026) 웹 부록(추가 분석·신뢰구간 절차): 본문 PDF만 열었고 부록은 미열람이라 부록 수치는 쓰지 않음
 
 ## 저장소 인용과 맞춰 볼 점
 
