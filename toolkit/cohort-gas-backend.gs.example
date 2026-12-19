@@ -53,7 +53,7 @@ function doPost(e) {
     const ss = SpreadsheetApp.getActiveSpreadsheet();
     const sheet = ss.getSheetByName(targetSheetName) || ss.insertSheet(targetSheetName);
     if (sheet.getLastRow() === 0) {
-      sheet.appendRow(["received_at", "source", "duration_ms", "touch_device", "payload_json"]);
+      sheet.appendRow(["received_at", "source", "duration_ms", "touch_device", "payload_json", "form_version", "q1b_json"]);
     }
     sheet.appendRow([
       new Date().toISOString(),
@@ -61,6 +61,8 @@ function doPost(e) {
       Number(payload.durationMs || 0),
       Boolean(payload.touch_device),
       raw,
+      payload.form_version === "copy-r1" ? "copy-r1" : "",
+      payload.form_version === "copy-r1" ? JSON.stringify((payload.metrics || {}).q1b || null) : "",
     ]);
     return jsonResp({ ok: true, bucket: targetSheetName });
   } catch (err) {

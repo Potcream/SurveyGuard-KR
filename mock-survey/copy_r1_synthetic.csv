@@ -1,0 +1,5 @@
+synthetic,case,paste,pasteChars,insertFromPaste,keydown,compStart,compUpdate,compEnd,input,editDistance
+1,paste,1,22,1,2,0,0,0,1,0
+1,keys,0,0,0,22,16,32,16,38,0
+1,mixed,1,6,1,18,12,24,12,29,0
+1,insertText,0,0,0,0,0,0,0,1,0
