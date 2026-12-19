@@ -1,0 +1,4 @@
+scenario,android_q,android_c,android_minor,ios,win,mac,target,prob_zero
+synthetic_empty,0,0,0.8,0,0,0.8,0.0741536,1
+synthetic_q,0.3,0,0,0,0,0,0.0990912,0.7
+synthetic_shift,0.1,0.1,0.1,0.1,0.1,0.1,0.1,0.78567814

@@ -200,6 +200,15 @@
 - Wilks, S. S. (1941). Determination of sample sizes for setting tolerance limits. The Annals of Mathematical Statistics, 12(1), 91–96. https://doi.org/10.1214/aoms/1177731788 — 관련성: 비모수 허용구간(Beta(1,n)) 원전; 고정 보정표본 1개 배포 시 95% 신뢰수준 조건부 오탐률 <=5% 보장에 n >= 59가 필요한 수리적 근거 [확인: crossref]
 - Tibshirani, R. J., Foygel Barber, R., Candès, E., & Ramdas, A. (2019). Conformal Prediction Under Covariate Shift. Advances in Neural Information Processing Systems (NeurIPS), 32. https://arxiv.org/abs/1904.06019 — 관련성: 지인 편의표본과 공공설문 모집단 간 공변량 이동 시 중요도 가중 컨포멀 예측 및 유효 표본 수(N_eff) 손실 정량화 근거 [확인: arxiv·publisher]
 
+### KBD-R2 방법 주석 (기존 141선 외 보충 원문)
+
+[NIST/SEMATECH, e-Handbook §7.4.7.3](https://www.itl.nist.gov/div898/handbook/prc/section4/prc473.htm)의 Bonferroni 부등식과 동시 신뢰수준을 위 Clopper–Pearson 단측 한계에 적용했다.
+
+[Decrouez & Robinson (2012), Aust. N. Z. J. Stat. 54, 281–299](https://gwern.net/doc/statistics/2012-decrouez.pdf) §2–3은 독립 이항 비율 두 개의 가중합 구간과 포함률을 다룬다. 여섯 층 무오탐 사건 역산은 이 저장소에서 별도로 유도했다.
+
+[Carpenter (2016), Hierarchical Partial Pooling for Repeated Binary Trials](https://mc-stan.org/learn-stan/case-studies/pool-binary-trials.html)의 베타 사전·이항 관측 및 부분 풀링 모형을 참고했다. 고정 집중도와 격자는 자체 설정이다.
+
+
 ## 조사에서 드러난 빈 곳
 
 - 한글·CJK IME 조합 이벤트를 사람/에이전트 판별 신호로 쓴 동료심사 연구는 찾지 못했다. 한국어 키 입력으로 LLM 도움 작성을 가린 연구(Roh 외 2025)는 있으나, 연구실 물리 키보드의 키 누름 시간 기반이고 모바일·조합 이벤트·설문 에이전트는 다루지 않는다. SG2의 고유 기여는 이 차이에 있다. 2026-12-19(`LIT-R7`)에 새로 넣은 논문·프리프린트 6편(Malshe & Mariappan·Topinkova & Schwemmer·Li·Asher 외·Nilforushan 외·Ali 외 AgentShield 2026)도 원문에서 조합 이벤트·IME를 다루지 않아 이 판단을 유지한다. 다만 "응답 길이에 비해 키 입력 수가 적으면 표시"라는 생각 자체는 Asher 외(2026)가 먼저 썼으므로(미국 Prolific 참여자 대상 영어 Qualtrics 설문), SG2의 차별점은 키 입력 수 비교가 아니라 조합 이벤트 층과 모바일 한글 IME에 있다.

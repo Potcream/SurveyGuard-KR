@@ -87,3 +87,7 @@
 - **Tibshirani, R. J., Foygel Barber, R., Candès, E., & Ramdas, A. (2019).** Conformal Prediction Under Covariate Shift. *Advances in Neural Information Processing Systems (NeurIPS)*, 32. https://arxiv.org/abs/1904.06019
 - **AI Hub (2023).** 인터페이스(자판/음성)별 고빈도 오류 교정 데이터 (데이터셋 번호 71560). 한국지능정보사회진흥원(NIA). https://aihub.or.kr/aihubdata/data/view.do?dataSetSn=71560
 - **박일섭 외 21명 (2019) · 박일섭 외 16명 (2021).** 국립국어원 〈메신저 대화 자료 수집 및 말뭉치 구축〉(`10,083`명) · 〈2021년 온라인 대화 자료 수집 및 정제〉(`3,514`명, 표 3-16·3-17) — 세부 서지 및 청년·여성 편중 한계는 [references-ko.md](references-ko.md) 참조.
+
+## KBD-R2 후속 분석
+
+12/18 밤 기준 외부 27건 중 층이 정해지는 24건으로 계산하면 가정한 목표 비중의 90.73%에 관측이 있다. 빈 층과 층간 차이를 허용한 고정 시점 단측 95% 상한은 43.49%다. [가중 추론과 운영 제안](weighted-stratum-inference-ko.md)에서 부분 풀링 결과와 적용 조건을 비교한다.
