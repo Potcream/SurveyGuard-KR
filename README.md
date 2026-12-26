@@ -72,7 +72,7 @@
 - **아직 비어 있는 환경**: macOS Safari, 외부 참여자의 실제 음성 받아쓰기 표본, 50~60대 아이폰·PC 표본 등 핵심 교차 셀은 아직 비어 있습니다. 그 공백은 외부 공개 타이핑 연구(`Moon et al., 2025`, Aalto `Typing37K`/`ITE`, 국립국어원 `2019`·`2021` 자판 분포)를 결합한 소표본 분포 추론과 `SG2.1-candidate` 하한·접근성(`Tab`/스크린리더)·다층 커버리지 검증으로 보완하고 있습니다. 층별 잔여 필요 표본 수는 [소표본 분포 추론 검토](docs/small-sample-distribution-inference-ko.md)에서 확인할 수 있습니다.
 - **원리적 탐지 경계**: 입력 패러데이터가 보여 주는 것은 "해당 기기에서 물리적 입력 과정이 일어났는가"이지 "응답 내용을 사람이 스스로 생각했는가"가 아닙니다. 사람이 다른 화면에 띄운 AI 답변을 보고 손으로 직접 따라 치는 경우(Copy-Type)나 운영체제 수준에서 정교하게 입력기를 모사하는 에이전트는 입력 신호만으로 가려낼 수 없어, 서술형 표현 동형성 검사와 입구 본인확인·유입 통제를 함께 써야 합니다.
 
-세부 실측 기록은 [초기 실측 결과](docs/cohort-early-findings-ko.md)(`12/18 밤 기준` 누적 30건, 외부 독립 27건)에, 소표본에서 통계 기법으로 보완할 수 있는 범위와 한계는 [소표본 분포 추론 검토](docs/small-sample-distribution-inference-ko.md)에 정리했습니다. 기관별 초기 응답으로 자체 기준선을 세우는 방법은 [기록만 모드 설계·구현 안내](docs/record-only-baseline-mode-ko.md), 플랫폼별 이벤트 기록은 [플랫폼 기록 및 이상치 기준](docs/platform-records-and-outlier-criteria-ko.md), 관련 문헌은 [참고문헌(141선)](docs/references-ko.md)과 [참고문헌 종합 인사이트](docs/literature-insights-synthesis-ko.md)에서 볼 수 있습니다.
+세부 실측 기록은 [초기 실측 결과](docs/cohort-early-findings-ko.md)(`12/18 밤 기준` 누적 30건, 외부 독립 27건)에, 소표본에서 통계 기법으로 보완할 수 있는 범위와 한계는 [소표본 분포 추론 검토](docs/small-sample-distribution-inference-ko.md)에 정리했습니다. 기관별 초기 응답으로 자체 기준선을 세우는 방법은 [기록만 모드 설계·구현 안내](docs/record-only-baseline-mode-ko.md), 플랫폼별 이벤트 기록은 [플랫폼 기록 및 이상치 기준](docs/platform-records-and-outlier-criteria-ko.md), 관련 문헌은 [참고문헌(147선)](docs/references-ko.md)과 [참고문헌 종합 인사이트](docs/literature-insights-synthesis-ko.md)에서 볼 수 있습니다.
 
 ## 바로 써 보기
 
@@ -94,7 +94,7 @@
 | `benchmark/` | AI 에이전트 투입 실측 실험 (Track Z 함정 문항, Track B 행동 미끼, Track C/C2 브라우저·IME·음성 신호, Track D Copy-Type) |
 | `field-study/` | 공개 설문 환경 분포·시뮬레이션 취약성 분석 |
 | `mock-survey/`, `templates/`, `spreadsheet/` | 로컬 실험용 모의 설문 환경(Track B 후속 라운드 `TB-R1`~`TB-R5` 탐침과 결과 CSV 포함), 설문 템플릿, 스프레드시트 진단 도구 |
-| `docs/` | 초기 실측 기록, 플랫폼별 이벤트 공개기록, 소표본 추론·기록만 모드 설계·구현 안내, 문헌(141선) 및 연구 로드맵 |
+| `docs/` | 초기 실측 기록, 플랫폼별 이벤트 공개기록, 소표본 추론·기록만 모드 설계·구현 안내, 문헌(147선) 및 연구 로드맵 |
 
 ## 라이선스 안내
 
